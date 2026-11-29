@@ -1,7 +1,7 @@
 # TUI 与 Desktop 共享运行时与宿主治理
 
 创建时间：2026-07-23
-最后更新：2026-11-29（对齐 ADR 129 / 131 原生 CLI 契约、ADR 133 双宿主终局与 ADR 136 渠道退役）
+最后更新：2026-11-29（对齐 ADR 129 / 131 原生 CLI 契约、ADR 133 双宿主终局与 ADR 136 渠道退役；归档 2026-07 Provider wire 缺口映射）
 状态：架构总览 / 长期治理基线  
 关联代码仓：`peer_agent`
 
@@ -21,7 +21,7 @@
 - `knowledge/architecture/20-architecture-governance.md` — 全局架构治理准则
 - `knowledge/architecture/01-project-structure.md` — 仓库双宿主结构与包边界
 - `knowledge/architecture/desktop-cli-local-capability-parity.md` — 本地能力对齐矩阵
-- `knowledge/architecture/tui-desktop-provider-wire-gap-map.md` — Provider wire 分叉映射
+- [Provider wire 缺口映射（2026-07 历史快照）](./archive/tui-desktop-provider-wire-gap-map.md)
 - `knowledge/architecture/19-system-prompt-context-architecture.md` — System Context / 提示词组装
 - `knowledge/architecture/21-auto-context-compaction-run-resume.md` — 压缩与 run 续接
 - `knowledge/architecture/23-compaction-path-root-governance.md` — 压缩路径根治理(单闸门 + 双端一致)
@@ -29,7 +29,7 @@
 - `knowledge/specifications/06-version-management.md` — 版本与发版面
 - `knowledge/specifications/15-goal-plan-lifecycle-governance.md` — Goal 生命周期
 - `knowledge/decisions/48-cli-first-class-release.md` — CLI 一等发布与 npm 安装面
-- `knowledge/decisions/65-cli-headless-exec.md` — CLI 无头发起（`peer exec`）
+- [ADR 65 CLI 无头发起（`peer exec`）](../decisions/65-cli-headless-exec.md)
 - `knowledge/decisions/54-open-runtime-public-packages-and-release-policy.md` — 开放 Runtime 公开包与版本/发布策略
 - `knowledge/decisions/35-mode-scoped-tool-projection.md` — 模式工具投影
 - `knowledge/decisions/37-provider-channel-and-wire-protocol-separation.md` — channel / wire 分离
@@ -257,24 +257,9 @@ Desktop 注入宿主 source      TUI 注入宿主 source
 
 ### 5.5 Provider / 模型请求路径
 
-核心现状一句话（见 `tui-desktop-provider-wire-gap-map.md`）：
+Desktop 与原生 CLI 通过同一 Rust Core 执行模型请求。共享 Provider 适配器处理渠道与 wire，宿主承担各自的交互和装配职责。新增渠道须遵守跨宿主契约与 [ADR 37 的 channel / wire 划分](../decisions/37-provider-channel-and-wire-protocol-separation.md)，当前渠道范围见 [ADR 136](../decisions/136-retire-qoder-cli-provider-and-gemini-oauth.md)。[双宿主终局](../decisions/133-unified-rust-core-and-dual-host-architecture.md)记录了共享边界。
 
-> **配置共享了，请求路径没共享。**
-
-| 层 | 共享？ |
-|----|--------|
-| `~/.peer-agent/llm-providers.json` | 是 |
-| channel / auth 解析 | 部分 |
-| wire protocol adapter | 否（Desktop 多 wire；TUI 常压成 OpenAI-compatible） |
-| agent-loop 实现 | 否 |
-
-**后果：** 同一模型可能 Desktop 可用、TUI 报兼容层 HTTP 错误——属于架构缺口，不是用户配错。
-
-**治理要求：**
-
-1. 新 provider 必须同时声明 Desktop wire 与 TUI wire，或明确 “TUI unsupported”
-2. 禁止只修 Desktop adapter 而让 TUI 静默走错误兼容层
-3. 长期：wire 解析与请求执行下沉到 `runtime-node` / 独立 provider 包，宿主只选 channel
+Electron/TS 双轨期间同一配置可能因宿主 wire 不同触发兼容层错误，现场见 [2026-07 Provider wire 缺口映射](./archive/tui-desktop-provider-wire-gap-map.md)。
 
 ### 5.6 Goal
 
@@ -401,7 +386,7 @@ Desktop 注入宿主 source      TUI 注入宿主 source
 |------|--------|----------|
 | **本文** | 总览、共享/分叉边界、长期治理优先级 | 单个工具字段细节、单个 wire 的 HTTP 表 |
 | `desktop-cli-local-capability-parity.md` | 工具/capability 对齐矩阵与实现切片 | Provider 协议细节 |
-| `tui-desktop-provider-wire-gap-map.md` | channel/wire 缺口与现象 | 工具集合 |
+| [Provider wire 缺口映射（归档）](./archive/tui-desktop-provider-wire-gap-map.md) | 2026-07 双轨时期的 channel / wire 缺口与现象 | 当前渠道准入与工具集合 |
 | `runtime-sdk-boundary-architecture.md` | 包分层与 Pipeline 边界 | 产品能力清单 |
 | `19-system-prompt-context-architecture.md` | Prompt/Context 组装 | 宿主 UI |
 | `21-auto-context-compaction-run-resume.md` | 压缩与 run 续接协议 | 工具 parity |

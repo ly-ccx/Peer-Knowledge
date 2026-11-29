@@ -1,12 +1,15 @@
 # TUI 与 Desktop Provider Wire 缺口映射
 
+> [!NOTE]
+> 归档说明（2026-11-29）。本文保留 2026-07 TUI 与 Desktop 的 Provider wire 分叉，反映 Electron/TS 双轨早期的历史快照。当前统一 Rust Core（`crates/peer-*`）与 Bot List Shell 的入口见 [项目结构](../01-project-structure.md)、[双宿主治理](../22-tui-desktop-shared-runtime-and-host-governance.md)、[现行 ADR 133](../../decisions/133-unified-rust-core-and-dual-host-architecture.md)与 [ADR 图谱](../../decisions/00-adr-map.md)。
+
 创建时间：2026-07-20  
 最后更新：2026-07-23
 
 > 性质：架构现状与缺口映射（只读结论，不改代码）  
 > 关联代码仓：`peer_agent`（`/Users/liangyin/Documents/DEV/github/peer_agent`）  
 > 关联 ADR：`knowledge/decisions/37-provider-channel-and-wire-protocol-separation.md`  
-> 关联总览：`knowledge/architecture/22-tui-desktop-shared-runtime-and-host-governance.md`  
+> 关联总览：[双宿主治理](../22-tui-desktop-shared-runtime-and-host-governance.md)
 > 本机配置样本：`~/.peer-agent/llm-providers.json`  
 > 本机观测样本：`~/.peer-agent/provider-traces/`
 
