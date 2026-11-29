@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## ADR 142 渠道月度预算与校准（2026-11-30，规范已接受）
+
+P33/P36、C002/C026。渠道条与用量卡独立显示本地预算、来源、范围和覆盖，即使厂商探针失败。同步、手动校准、官方入口与清除登录态由用户触发，预览确认后才写入，失败保留非敏感输入。待实现及候选验收。[ADR 142](../../knowledge/decisions/142-channel-local-monthly-spend-budget-and-isolated-sync.md)
+
 ## ADR 141 任务书与工作现场（2026-11-30，规范已接受）
 
 P06/P10、C216–C218，待实现及候选验收。Phase 1 沿用 PR #390 紧凑壳，只按可信会话身份与替代关系折叠历史。Phase 2 依 `project.matter.*` 投影事项状态和活动，原执行详情与 Evidence 继续由宿主提供。[ADR 141](../../knowledge/decisions/141-bot-matter-brief-work-panel-and-thread-architecture.md) · [交互设计](./peer-matter-brief-and-work-panel-design.md)
