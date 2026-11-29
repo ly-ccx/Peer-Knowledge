@@ -1,7 +1,7 @@
 # ADR 文档图谱
 
 创建时间：2026-11-06
-最后更新：2026-11-29（逐篇校验目录、状态、替代关系与修订记录。ADR 128–139 全部入图，登记 ADR 137 合入、ADR 133 终局与桥接历史、ADR 58 的 2026-11-27 技能安装修订及 ADR 140 正式接受与关联契约修订）
+最后更新：2026-11-29（逐篇校验目录、状态、替代关系与修订记录。ADR 128–139 全部入图，登记 ADR 137 合入、ADR 133 终局与桥接历史、ADR 58 的 2026-11-27 技能安装修订及 ADR 140 正式接受、关联契约及体验规范）
 
 > 这是 `knowledge/decisions/` 的索引，不是一条新的架构决定。
 > 2026-11-15 全量跨 ADR 对齐以 `7600b00` / `923fb71` 为历史基线；原生 CLI 与现行双宿主决策已纳入下列目录。
@@ -93,7 +93,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`68`](./68-goal-delivery-mode-contract.md) / [`69`](./69-handoff-triage-classifier.md) | 2026-11-15 | Project Bot 模式下默认 `direct` 写回、无确认直落与静默 `AUTO_MERGE` 已被 [ADR 80](./80-project-agent-delegation-model.md) 决策 7–8 取代，并受 [ADR 116](./116-session-control-and-resource-settlement.md)/[127](./127-unknown-outcome-reconciliation-and-delegated-resolution.md) 资源锁约束。ADR 68 的预配置基准分支另由 [ADR 79](./79-remove-preconfigured-base-branch.md) 收窄为绑定工作区实时 HEAD。 |
 | [`74-deployment-surfaces-and-local-storage.md`](./74-deployment-surfaces-and-local-storage.md) | 2026-11-15、2026-11-29 | 本机数据根按 [ADR 81](./81-project-agent-memory-system.md)、[ADR 85](./85-project-agent-hosts-inputs-and-surfaces.md) 落地项目分层，远程项目动作沿后者决策 8 的授权边界。内网自托管与远程 Gateway 拓扑分阶段演进。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 细化项目与全局 Ledger、可读投影、索引和设备运行状态的存储分类，延续数据根及 Vault 边界。 |
 | [`80-project-agent-delegation-model.md`](./80-project-agent-delegation-model.md) | 2026-10-10、2026-11-26 | [ADR 91](./91-project-bot-autonomous-coordination.md) 部分覆盖第 4–6 条及决策 7 的调度 / 取代政策；[ADR 138](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) §5 改为自然回复为主、`post_reply` 可选和唤醒整包直投。 |
-| [`81-project-agent-memory-system.md`](./81-project-agent-memory-system.md) | 2026-11-29 | [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 局部替代 6,000 字符简报、自动准入计数、衰减、JSONL/索引、记忆工具与快照交接，承接 L7、trust、Evidence、Curator 与 workspace 身份。旧架构说明已添加对应条款指向。 |
+| [`81-project-agent-memory-system.md`](./81-project-agent-memory-system.md) | 2026-11-29 | [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 局部替代 6,000 字符简报、自动准入计数、衰减、JSONL/索引、记忆工具与快照交接，承接 L7、trust、Evidence、Curator 与 workspace 身份。通道 C 达阈值只进入待确认。旧架构说明已添加对应条款指向。 |
 | [`83`](./83-model-routing-by-role.md) / [`99`](./99-authoritative-reply-receipts-and-model-recovery.md) | 2026-11-15 | 三层切换契约明确：[ADR 30](./30-provider-recovery-broker.md) 负责同模型重试；ADR 83 负责档位备选境界切换（`work_session` 子任务开任务冻结）；ADR 99 仅对主 Bot 生效会话模型重基。[ADR 139](./139-worker-inference-resilience-and-usage-recovery.md) 细化冻结绑定与旧记录唯一还原准入，主 Bot 模型重基继续沿 ADR 99 §2.2。 |
 | [`84-bot-list-shell.md`](./84-bot-list-shell.md) | 2026-11-23、2026-11-25、2026-11-29 | [ADR 134](./134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md) 部分修订侧栏任务、全宽任务工作台和右侧抽屉职责；[ADR 135](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md) §3 在其上升级为侧栏树、主对话内联任务流和输入框上方汇总条。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 细化决策 5 的 Bot 详情「记忆」标签与来源定位，原任务壳与导航由现行 ADR 管理。 |
 | [`85-project-agent-hosts-inputs-and-surfaces.md`](./85-project-agent-hosts-inputs-and-surfaces.md) | 2026-11-09、2026-11-29 | 展示交接条款由 [ADR 87](./87-user-turn-live-process-presentation.md) D1–D11 修订；公开 delta 归过程，正式正文由已准入的 canonical 回复承接。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 补充统一有效记忆策略及档案分类，决策 11 的记忆档案迁移与回退采用单写者、隔离兼容导出，经典历史和远程授权依原边界。 |
@@ -207,7 +207,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`77-image-generation-capability.md`](./77-image-generation-capability.md) | 2026-09-15 | 2026-11-15 | 明确工作区外生成图片的会话 `imageReadGrant` 边界对齐 [ADR 90](90-local-image-capability-and-product-review.md) / [ADR 92](92-scoped-permission-inheritance.md)；状态仍为 Proposed |
 | [`78-intake-ui-delivery-arm.md`](./78-intake-ui-delivery-arm.md) | 2026-09-23 | 2026-11-15 | 标明与 Project Agent 连续核验及意图闭环的衔接 |
 | [`80-project-agent-delegation-model.md`](./80-project-agent-delegation-model.md) | 2026-09-24 | 2026-10-10 | ADR 91 补充自主协调、目标修订与取消重派 |
-| [`81-project-agent-memory-system.md`](./81-project-agent-memory-system.md) | 2026-09-24 | 2026-11-29 | 对齐 ADR 85 存储根 `<dataRoot>/projects/<workspaceId>/memory/` 与 `<dataRoot>/memory/`；2026-09-26 P0-2 评审结论不变。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 局部替代 6,000 字符简报、自动准入计数、衰减、JSONL/索引、记忆工具与快照交接，承接 L7、trust、Evidence、Curator 与 workspace 身份。旧架构说明已添加对应条款指向。 |
+| [`81-project-agent-memory-system.md`](./81-project-agent-memory-system.md) | 2026-09-24 | 2026-11-29 | 对齐 ADR 85 存储根 `<dataRoot>/projects/<workspaceId>/memory/` 与 `<dataRoot>/memory/`；2026-09-26 P0-2 评审结论不变。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 局部替代 6,000 字符简报、自动准入计数、衰减、JSONL/索引、记忆工具与快照交接，承接 L7、trust、Evidence、Curator 与 workspace 身份。通道 C 达阈值只进入待确认。旧架构说明已添加对应条款指向。 |
 | [`82-project-objectives-and-watches.md`](./82-project-objectives-and-watches.md) | 2026-09-24 | 2026-11-15 | 对齐 `watches` 仅限本机执行、`act` 写盘走资源 claim 锁，以及用户目标作为持续委派锚点的地位 |
 | [`83-model-routing-by-role.md`](./83-model-routing-by-role.md) | 2026-09-24 | 2026-11-15 | 明确三层模型切换边界：同模型单次重试 / 档位边界切换 / 主 Bot 重基 vs 子任务冻结；对齐 effort 全词表、渠道能力裁剪及专用通道归属 |
 | [`84-bot-list-shell.md`](./84-bot-list-shell.md) | 2026-09-26 | 2026-11-29 | 补充 [ADR 109](109-resource-reference-preview-and-artifact-collaboration.md) 与 [ADR 125](125-resource-window-directory-tabs.md) 新增第 4 栏可展开资源工作区与独立资源窗口 `NativeResourceWindow`；原 2026-09-30 角色更新保留。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 细化决策 5 的 Bot 详情「记忆」标签与来源定位，原任务壳与导航由现行 ADR 管理。 |
@@ -262,7 +262,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`137-web-research-verifier-floor-and-preparation-recovery.md`](./137-web-research-verifier-floor-and-preparation-recovery.md) | 2026-11-25 | 2026-11-25 | 新增已接受的联网只读核验下限及准备失败回执，原文记录推送候选和合并后复验。 |
 | [`138-project-bot-unified-scheduling-followup-and-natural-reply.md`](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) | 2026-11-26 | 2026-11-29 | 新增已接受的自然回复与静默、整包唤醒、同 Worker 续作、单源终态及失败暂挂。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 补充 D3 续作撤销复核、D4 终态与验证交付只读消费、D5 增量指纹依据，保留唯一终态发射者、自然回复与 Failure Hold。 |
 | [`139-worker-inference-resilience-and-usage-recovery.md`](./139-worker-inference-resilience-and-usage-recovery.md) | 2026-11-26 | 2026-11-29 | 项目主人审定转为 Accepted，授权 Wave 2 A 级实施。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 细化 D2 单步重试、D3 原地恢复的发送前记忆准入，保留模型冻结、尝试预算和副作用重放屏障。 |
-| [`140-bot-layered-readable-memory-and-long-term-governance.md`](./140-bot-layered-readable-memory-and-long-term-governance.md) | 2026-11-29 | 2026-11-29 | 项目主人正式接受 D1–D5。登记双层可读、统一策略、Worker 撤销与长期治理，并同步 [关联契约](./140-bot-layered-readable-memory-and-long-term-governance.md#53-关联契约与同步修订范围)。实施、迁移和发布另记。 |
+| [`140-bot-layered-readable-memory-and-long-term-governance.md`](./140-bot-layered-readable-memory-and-long-term-governance.md) | 2026-11-29 | 2026-11-29 | 项目主人正式接受 D1–D5。登记双层可读、统一策略、Worker 撤销与长期治理，并同步 [关联契约](./140-bot-layered-readable-memory-and-long-term-governance.md#53-关联契约与同步修订范围)。补充[产品形态与交互体验规范](../specifications/adr-140-memory-experience-and-interaction.md)与跨项目偏好显式确认。实施、迁移和发布另记。 |
 
 ## 过时引用
 
@@ -433,7 +433,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 137 | [ADR 137：联网只读任务的独立核验下限与核验准备失败回执](./137-web-research-verifier-floor-and-preparation-recovery.md) | 2026-11-25 | 2026-11-25 | Accepted（`not_required` 适用于限定联网只读任务；准备失败可回给核验模型更正；候选 `8451826c` 已推送，未并入开发线、未经安装版验收） |
 | 138 | [ADR 138：主 Bot 统一唤醒直投、同 Worker 全生命周期续作与自然回复静默契约](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) | 2026-11-26 | 2026-11-29 | Accepted（确立自然回复为主通道 + `NO_REPLY` 静默协议、唤醒整包直投、同 Worker 全生命周期续作、单真源终态发射与增量上下文/Failure Hold；局部修订 ADR 80 / 88 / 94 / 95 / 111；配套 [实施设计文档](../specifications/adr-138-implementation-design.md)）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 续作、终态消费与记忆指纹 |
 | 139 | [ADR 139：Worker 单步推理重试、用量缺失与原地恢复](./139-worker-inference-resilience-and-usage-recovery.md) | 2026-11-26 | 2026-11-29 | Accepted（项目主人已审定，拆分用量观测与执行副作用、限定单步重放和只读重连活动、按冻结绑定启动与恢复，并规定 Responses WebSocket 后续准入）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 重试及恢复时的记忆发送准入 |
-| 140 | [ADR 140：Peer Bot 下一代双层可读与长期受治理记忆体系](./140-bot-layered-readable-memory-and-long-term-governance.md) | 2026-11-29 | 2026-11-29 | Accepted（2026-11-29 项目主人正式接受 D1–D5。单一 Ledger、双层投影、统一策略、Worker 撤销、三通道学习及隐私治理。实现、迁移和发布验收另记） |
+| 140 | [ADR 140：Peer Bot 下一代双层可读与长期受治理记忆体系](./140-bot-layered-readable-memory-and-long-term-governance.md) | 2026-11-29 | 2026-11-29 | Accepted（2026-11-29 项目主人正式接受 D1–D5。单一 Ledger、双层投影、统一策略、Worker 撤销、三通道学习及隐私治理。配套[产品形态与交互体验规范](../specifications/adr-140-memory-experience-and-interaction.md)。实现、迁移和发布验收另记） |
 
 ## 维护
 
@@ -480,7 +480,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 
 2026-11-27 修订 [ADR 58：本地 Skill 范围与工作空间挂载](./58-local-skill-scope-and-workspace-mounting.md)（项目主人已确认，维持 `Accepted`）。市场候选、主进程准入与「已安装」视图统一消费有效的 Bot 及经典兼容目标集合。Bot 模式的一次多选安装复用同一份已校验包，逐目标复核、写入和回执。代码落地与发布验收另行核实。
 
-2026-11-29 [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 正式转为 Accepted。项目主人接受全部 D1–D5，详见 [正式回执](./140-bot-layered-readable-memory-and-long-term-governance.md#54-项目主人正式接受回执2026-11-29)。按 §5.3 同步关联 ADR、记忆架构文档与现行替代关系。Peer-Agent 代码、迁移与运行门禁另记。
+2026-11-29 [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 正式转为 Accepted。项目主人接受全部 D1–D5，详见 [正式回执](./140-bot-layered-readable-memory-and-long-term-governance.md#54-项目主人正式接受回执2026-11-29)。按 §5.3 同步关联 ADR、记忆架构文档与现行替代关系。同日录入[产品形态与交互体验规范](../specifications/adr-140-memory-experience-and-interaction.md)，明确通道 C 达阈值只进入待审。Peer-Agent 代码、迁移与运行门禁另记。
 
 ## 原生 CLI 迁移（2026-11-14）
 

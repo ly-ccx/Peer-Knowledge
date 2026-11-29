@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## ADR 140 项目手册与记忆治理（2026-11-29，规范已接受）
+
+[ADR 140 记忆体验规范](../../knowledge/specifications/adr-140-memory-experience-and-interaction.md)登记 P07/P08/P11–P13/P16/P27/P62 与 C082/C152/C166。ReplyContext 消费真实使用与变更回执，原生任务现场消费已发送快照回执，记忆页首屏呈现手册，再到主题、条目和待审健康。⌘K 按对象 ID 定位，失败保源锚。偏好推断达到门槛仅入待审，本机确认后才生效。Phase 1–3 的 UX-01–UX-10 为候选验收要求，新增交互尚未实现或运行验收。
+
 ## 联网只读任务的核验结论表达（2026-11-25，候选，[ADR 137](../../knowledge/decisions/137-web-research-verifier-floor-and-preparation-recovery.md)）
 
 用户目标：拿到只读联网调研的结果时，分清哪些经过核验、哪些没有，并且不被核验员读不到的证据卡住签收。

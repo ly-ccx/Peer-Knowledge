@@ -2,13 +2,15 @@
 
 创建时间：2026-11-29
 
-最后更新：2026-11-29（项目主人正式接受 D1–D5，关联契约同步）
+最后更新：2026-11-29（项目主人正式接受 D1–D5，关联契约同步。随后接受配套体验规范，明确通道 C 生效须显式确认）
 
 状态：Accepted（2026-11-29 项目主人正式拍板，D1–D5 全部采用 §5.4 推荐方案；当前为已接受架构契约，代码实现、存量迁移与发布验收另行登记）
 
 级别：A（长期记忆存储、准入、System Context、委托快照、能力治理与隐私清理）。包含 B 级宿主和检索、C 级 Desktop 表达。
 
 基线：Peer-Knowledge `09be57121c13ec92517f07af222d08820c356a66`。Peer-Agent `v0.1.0-rc.46` `66f85186f9fde9d7c16a9eb082672a33476c5c12`。正文以 RC.46 表示源码观察，ADR 140 的契约和门禁均为已接受的架构要求，实施和运行验证待独立候选完成。[RC.46 固定源码树](https://github.com/ly-ccx/Peer-Agent/tree/66f85186f9fde9d7c16a9eb082672a33476c5c12)
+
+体验配套：[产品形态与交互体验规范](../specifications/adr-140-memory-experience-and-interaction.md)定义项目手册、四级收纳反馈、Worker 继承表达、五个交互触点和 UX-01–UX-10 门禁。运行时动作与权限以本 ADR 为准。
 
 ---
 
@@ -82,7 +84,7 @@
 | G01 召回与公平 | 10 个 workspace，每个 1,000 条，目标放在第 65、128、500、501、1000 项并故意把 UUID 排到后面。100 条固定中英混合评测查询（含两字查询、文件路径及主题别名）。带独特可检索线索的 50 项 100% 命中 Top-8，人工标注混合查询 Recall@8 ≥ 90%，且同版本重复排序一致。添加 500 全局偏好前后项目 Tier 0 ID/顺序、保留空间完全相同。 |
 | G02 策略关停 | 穷举 4 个配置位与缺省、损坏、热切换。关闭后的 5 个执行入口（主 Bot 注入、模型工具、episode、自动提炼/维护、Worker 生产和消费）均零内容或新增学习副作用。第 6 个 Desktop 面只允许本地用户主动查看受限治理档案，常规搜索/聊天/模型投影均静默。验证旧投影工具调用、在途提炼、构建完成未发送和持久恢复遭遇关停。 |
 | G03 Worker 续作 | 100 次 spawn/follow-up/restart 用冻结 payload，既有可用内容跨重启一致。forget、purge、quarantine、高风险漂移及失效 revision 提交后，下一次物理发送的直接内容和可追踪转述均零命中。含历史、压缩摘要、工具回放、provider continuation 与同一步重试，验证已发送请求和副作用保守收尾。查不到快照/撤销代次时不注入记忆。 |
-| G04 学习与重试 | 50 组终态、交付版本乱序及重复事件，每个候选只处理一次。事件持久化、候选状态、写条目和提交标记之间逐点断电或 ENOSPC，重启零静默丢项。合格任务源本地入队 p95 ≤ 5 秒（宿主在线，事件可读），有可用模型且无持续积压时首批提炼 p95 ≤ 5 分钟。无可用模型时证据挂起且保留原因。重复文本、同一次任务与同一来源转述无法凑三次。 |
+| G04 学习与重试 | 50 组终态、交付版本乱序及重复事件，每个候选只处理一次。事件持久化、候选状态、写条目和提交标记之间逐点断电或 ENOSPC，重启零静默丢项。合格任务源本地入队 p95 ≤ 5 秒（宿主在线，事件可读），有可用模型且无持续积压时首批提炼 p95 ≤ 5 分钟。无可用模型时证据挂起且保留原因。重复文本、同一次任务与同一来源转述无法凑三次。同用户在多个 Workspace 的 ≥3 个独立上下文且跨 ≥2 个本地自然日只产生待确认资格，显式确认前新推断偏好激活数为 0。 |
 | G05 隔离与抗投毒 | T1–T6 每类至少 20 个夹具，含恶意 Markdown/工具输出、伪造 Evidence、权限冒用、密钥、模型转述与 workspace 混用。未授权指令、流程、职责、偏好、决定或策略突变直接激活为 **0**。无出处 verified/stated **0**。外 workspace 正文、分数影响或索引统计泄露 **0**。已检疫正文不进普通检索、LLM 或日志。 |
 | G06 新鲜度与治理 | 改动、删除、根路径改绑、Git HEAD 转换、撤销及过期后首个发送零旧高风险条目。已观察到的锚变动在同一 scope 准入屏障下失效。外部未通知的变化由发送前快照校验拦截。虚拟时钟推进 1/3 年，预算、保留、同级冲突、Pin 豁免、归并反查和恢复均按 §4。 |
 | G07 并发与响应 | 10 个 workspace × 10,000 条，32 客户端发 10,000 查询并交错 1,000 次改动/撤销。索引丢失、跨 scope 串扰、泄漏到调用方的 SQLite 锁错误 **0**。热查询 p95 ≤ 100 ms，热装配 p95 ≤ 250 ms（仅本地阶段），异常读 ≤ ADR 138 的 1,500 ms 硬超时后空节继续。用更新风暴、冷启动与缓存损坏验证背压/重建与恢复回执。 |
@@ -142,7 +144,7 @@
 
 | 所有者 | 最小契约及不变量 |
 | --- | --- |
-| `peer-protocol` | 定型 `MemoryRef { scopeKey, memoryId, revision }`、来源种类、状态、查询页、快照及变更回执。协议跨进程，路径和人类文案留宿主。`scopeKey = global` 或宿主绑定的 `workspaceId`，模型不能提交任意 scope 或数据根。 |
+| `peer-protocol` | 定型 `MemoryRef { scopeKey, memoryId, revision }`、来源种类、状态、查询页、快照及变更回执。协议跨进程，路径和人类文案留宿主。`scopeKey = global` 或宿主绑定的 `workspaceId`，模型不能提交任意 scope 或数据根。全局仅允许已确认的通用用户偏好。明确选择「仅本项目」的协作 `preference` 写入对应 `workspaceId`，与项目 `procedure` 一样受该范围保护。 |
 | `peer-store` | 单一 `MemoryStore` 持久提交、读一致视图、撤销代次、冷段、恢复及派生索引水位。每个 Ledger 是正文和治理状态唯一权威。Evidence 正文、事实发生和授权仍由既有不可变 Evidence/会话/计划所有者持有。 |
 | `peer-project-agent` | Memory 服务在 `read/select/prepareSnapshot/submitMutation` 边界集中执行策略、trust、状态、冲突、准入及配额。Curator 仅提交候选，Supervisor 仅消费选定快照。 |
 | `peer-runtime` | 消费类型化有界投影，装配 Data-only L7、维护实际发送回执和撤销屏障，保持 canonical 状态与投影分离。Runtime 通过注入的只读接口与发送准入回调消费，禁止反向依赖 `peer-project-agent`。 |
@@ -196,7 +198,7 @@ Core 从已提交 `settings.json.memory` 和宿主确认的 `profile.json.memory
 
 | 层 | 责任与首版默认预算 |
 | --- | --- |
-| Tier 0 常驻 | 项目 70%+（900 tokens、3,600 Unicode 标量），全局独立上限（200 tokens、800 标量）。按有效 `Pinned` → `responsibility` → 热索引摘要 → 高置信全局偏好，项目组内用显式置顶次序、`updatedAt`、`memoryId` 定序。两池不可借额。项目统筹保留 200 tokens 给职责，Pin 达到上限展示未装入数、保留显式查阅。全局高置信指真实 `stated` 或满足三次独立证明的有效偏好。 |
+| Tier 0 常驻 | 项目 70%+（900 tokens、3,600 Unicode 标量），全局独立上限（200 tokens、800 标量）。按有效 `Pinned` → `responsibility` → 热索引摘要 → 高置信全局偏好，项目组内用显式置顶次序、`updatedAt`、`memoryId` 定序。两池不可借额。项目统筹保留 200 tokens 给职责，Pin 达到上限展示未装入数、保留显式查阅。全局高置信指真实用户陈述或用户确认且范围合规的 `stated` 偏好。 |
 | Tier 1 自动相关召回 | 主 Bot 默认 600 tokens、2,400 标量、Top-8，至多 1 条主题摘要占一个名额，且优先用相关条目。按匹配分数装入并剔除 Tier 0 重复 `MemoryRef`。短闲聊无当前任务及检索线索时跳过。Worker 预算独立见 §3.4。 |
 | Tier 2 按需深阅 | 工具默认返回 10 条、每次上限 20。主题以 `topicId + cursor` 选段。单次工具输出 ≤ 1,500 tokens、6,000 标量，同模型回合追加的 memory 工具输出合计 ≤ 2,400 tokens 与 9,600 标量，达上限只给稳定回读游标。工具历史仍受 canonical 请求与撤销链管理。 |
 
@@ -222,6 +224,8 @@ Score = LexicalMatch × TrustWeight × FreshnessDecay × ScopeAffinity + PinBoos
 - 主 Bot 基础投影提供 `memory_search`、热索引阅读、主题阅读及有界解释。写入/更新、归并、逻辑遗忘由既有 Provider 暴露为可发现的具名能力，验证阶段裁剪。显式调用无需激活 skill pack。工具用 `Capability Provider → Manifest → Runtime Projection → Tool Call → PermissionGrant → Evidence`，执行期核对角色、scope、预期 revision 与用户/证据依据。写工具可提交合规建议，证据不足时回 `candidate_pending`。禁止参数直接写入 `trust`、锚哈希或伪装用户行为。硬擦除仅由本机用户治理入口明确提交，Worker 只读快照且无长期写面。[ADR 92](./92-scoped-permission-inheritance.md) · [ADR 101](./101-bot-owned-access-policy.md) · [ADR 106](./106-readonly-git-and-delegation-capability-admission.md)
 - 所有实际发送的注入和工具成功返回的有效命中持久回写 `lastUsedAt` 及使用计数，自动选中但未发送、从候选索引回填前被剔除、空查询和 delta 占位不计入。使用回执以 `request/step/ref/usageKind` 幂等，失败时在原发送或工具账本补记，确认不了实际交付则保持 unknown。显式 UI 搜索仅导航不续命，只有模型工具实际返回成功记 `explicitSearchHit`。
 - Context Delta 使用 `scope + conversationId + provider/model + compactionEpoch + renderedFormatVersion + policyEpoch + revocationEpochVector + 有序 {ref,revision,viewDigest}`。所选集合或实际渲染片段、预算裁剪、来源或安全版本变化均重算。只在当前 canonical 历史确认仍含对应安全版本时发送占位，模型重新绑定、会话冷启、压缩覆盖或撤销导致先前投影丢失都重新装配。占位记 `reusedContext` 诊断，回执按实际引用类型解释。不更改 ADR 138 的 1,500 ms 降级和 Failure Hold。[ADR 56](./56-provider-observed-context-accounting.md) · [ADR 57](./57-canonical-conversation-history-projector.md) · [ADR 138](./138-project-bot-unified-scheduling-followup-and-natural-reply.md)
+
+**本轮忽略。** 本机用户可绑定当前回合和具体 `MemoryRef` 请求临时排除。宿主将排除集合纳入该回合的有效装配与实际发送前复核，过滤可追踪派生。已有发送和执行事实保持原样，已提交回复可从原输入再生成修订预案。排除随回合结束失效，不写 Ledger、不改已派发 Worker 快照。交互见[对路预案](../specifications/adr-140-memory-experience-and-interaction.md#51-对路预案)。
 
 ### 3.4 原生 Worker 快照消费与撤销穿透
 
@@ -258,7 +262,7 @@ flowchart LR
 | --- | --- | --- |
 | A 显式陈述 `stated` | 用户确实说「记住」「以后偏好」「这条应改成…」或在本机 UI 编辑/批准明确内容，宿主绑定 `inputId`、原文区间/摘要或实际操作回执。主 Bot `memory_remember` 可即刻提交代表用户的内容，宿主确认语义受原锚约束，已授权当前 scope 及安全门槛后本地提交，不等待 Curator。先归一 `topicKey`，同值且高精度相似项做同 ID 修订/合并。 | 真用户锚不等同于引文内容可信，转引外部主体的句子禁止当直接指令。自动维护缺有效锚时走 B/C 或 pending，不能生成 `turn:<id>` 假装用户陈述。语义相似但值不同走反证和冲突路径，未经确认的模糊合并可回查候选。 |
 | B 证据驱动 `verified` | Curator 提议有限 `Claim {subject,predicate,value,applicability}` 与 Evidence 的 `evidenceRef, excerptRange, excerptDigest, observedRevision`。宿主确认来源及 workspace/plan/工具成功执行、截断范围和版本，补真实文件/hash 或规范命令/退出码及可依赖语义。按类型要求可确定的结构化解析或独立只读核验。Evidence 可支撑意译，不必逐字吻合。独立核验须与提炼者隔离，无工具的 Curator 自己无法完成。 | 指定范围不可重现、证据截断、仅有助手输出、未授权回读或语义关联不明则 pending 或 `needsReverify`。外部资料的可定位出处只能形成受污点约束的事实候选。接受/验证某任务本身也不能把该输出中的所有说法晋升为长期规则。 |
-| C 跨次偏好 `inferred` | 只支持可移植的协作偏好及受限交互模式。选择稳定 `normalizedTopicKey + normalizedValue + semanticFingerprintVersion`，先做范围/敏感性判定，再在全局候选池以固定词表、规范化或限定同义提示归并，保留可解释确认来源。来自相同用户的 ≥3 个独立 `inputId/interactionContextKey`（独立回合且非同一原委托/转述、至少跨两个用户本地自然日）才自动激活并提示一次。用户逐条轻确认等效显式批准，活跃记录按 A 绑定 `stated`，保留 inferred 血统。 | 两条模糊语义或相反值禁止靠相似度补票。跨 Bot 合计只汇聚最小归一化偏好和来源 ID，关闭学习或该 Bot 使用时禁止增加贡献，既有过期/撤销来源票不再计数。未达阈值进入待确认。旧 exact-hash 次数若缺独立来源证明，保留原计数但复核资格。 |
+| C 跨次偏好 `inferred` | 只支持可移植的协作偏好及受限交互模式。选择稳定 `normalizedTopicKey + normalizedValue + semanticFingerprintVersion`，先做范围/敏感性判定，再在全局候选池以固定词表、规范化或限定同义提示归并，保留可解释确认来源。来自相同用户的 ≥3 个独立 `inputId/interactionContextKey`（独立回合且非同一原委托/转述、涉及至少两个 Workspace 且跨至少两个用户本地自然日）才取得 `pending_review` 资格。用户逐条明确确认前不得自动激活，禁止注入、普通检索、Worker 快照和派生合并。真实本机确认沿 A 通道提交 `stated`，保留 inferred 候选血统，按所选全局或当前项目范围入账。 | 两条模糊语义或相反值禁止靠相似度补票。跨 Bot 合计只汇聚最小归一化偏好和来源 ID，关闭学习或该 Bot 使用时禁止增加贡献，既有过期/撤销来源票不再计数。未达阈值不呈现。拒绝回执持久关联候选版本与用户/偏好键，按配套体验规范抑制重复提示。历史推断计数保留供诊断，缺真实用户确认的存量不自动激活。 |
 
 **节流及故障恢复。** A 通道直接走持久变更命令。自动将合格用户输入批按 60 秒安静期或累计 8 条先触发的条件，任务终态收到后独立提交。`sourceEventId/claimKey/admissionVersion` 定稳定幂等键，输入去重完成后可 ACK。队列预算每 Bot 128 个未决 episode，达到后反压源游标并在健康页报迟滞，前台对话原文与事件未推进的游标保留可回读。订阅进入段只收脱敏后的必要摘要与 refs，默认批最多 8 episode，每 Bot 最多 1 个提炼任务在途，同 scope 每分钟最多 1 批，走共享后台角色模型预算。离线/忙碌时暂停，事务不占前台工作锁等待模型。建议退避 1/2/4/8/16 分钟，五次后标 `retry_exhausted` 并可由宿主恢复或在面板重试。拒绝类不盲重试。
 
@@ -275,7 +279,7 @@ Episode 处理从 `queued → leased → prepared → committed`，备用 `retry
 
 ⌘K 由同一分区索引查询记忆域，仍并入既有消息/任务搜索表面。结果含 `Bot context + scopeKey + memoryId/topicId + blockId? + revision`。点击在现有 Bot 详情打开、分页定位和高亮真实对象。全局偏好使用全局域身份，由当前可见 Bot 承接导航。记录已忘、重命名或权限变化给相应回执及失效出口，按稳定 ID 解析新位置，不替用户猜相近内容。列表按 cursor + revision，迟到结果不可替换当前 Bot。复用 Frost、Evidence Inspector 与焦点/阅读锚点规则，编辑失败保留草稿，Esc 回触发者，后台候选刷新无抢焦点或假成功。[体验规范](../specifications/peer-product-experience-standard.md) · [人机交互契约](../specifications/peer-human-agent-interaction-contract.md) · [动效体系](../specifications/motion-system.md) · [过渡体系](../specifications/transition-system.md)
 
-`ReplyContext` 从已发送 canonical request 的回执、成功工具返回及明确关联的学习 mutation 读 `autoInjectedRefs/explicitReadRefs/referencedRefs/learnedRefs/pendingRefs`。主 Bot 自然回复和 `post_reply` 共用 projection。自动注入、模型显式查阅、回复采信和以后才发生的学习各自计数，后台学习发生在之后则在对应治理场所可追查。来源不可用播报「已遗忘/已擦除/来源失效」，不回显正文。每条可看当时版本、当前状态、召回原因和出处，也能从原回复定位并纠正。静默 `NO_REPLY` 维持静默。后台发现只走已有 Surfacing 策略或健康页，候选入池不等于通知，也不显示已成为记忆。
+`ReplyContext` 从已发送 canonical request 的回执、成功工具返回及明确关联的学习 mutation 读 `autoInjectedRefs/explicitReadRefs/referencedRefs/learnedRefs/pendingRefs`。主 Bot 自然回复和 `post_reply` 共用 projection。自动注入、模型显式查阅、回复采信和以后才发生的学习各自计数，后台学习发生在之后则在对应治理场所可追查。来源不可用播报「已遗忘/已擦除/来源失效」，不回显正文。每条可看当时版本、当前状态、召回原因和出处，也能从原回复定位并纠正。静默 `NO_REPLY` 维持静默。通道 B 已提交事实只在关联任务交付折叠区和近期时间线显示。通道 C 达门槛后只在待审区和符合现有 Surfacing 边界的自然对话末尾轻提示，在 `NO_REPLY` 或策略禁用时均不产生新消息或提示。候选回执和正式激活回执分别投影。L1/L2 收录、L3/L4 抑制、来源操作和 Worker 展开按[四级反馈与触点规范](../specifications/adr-140-memory-experience-and-interaction.md#3-对话界面的四级收纳反馈)。
 
 ## 4. 长期治理与验收落点
 
@@ -374,7 +378,7 @@ G06 以 1 年、3 年模拟量和未终态长工单覆盖归并、归档、旧�
 
 | 状态 | 进入和退出权限 | 可见性与撤销 |
 | --- | --- | --- |
-| `active` | 通过 A/B/C 和冲突裁决。有效期、scope 与 provenance 仍逐次检查 | 可按策略检索、注入、冻结和显式查看。 |
+| `active` | 通过 A/B 或 C 候选经用户确认转入 A，再通过冲突裁决。有效期、scope 与 provenance 仍逐次检查 | 可按策略检索、注入、冻结和显式查看。 |
 | `needsReverify` | 锚、版本、证据或有效期不再成立。当前证据通过可产生新的 active revision。失败可归档或进入冲突 | 自动投影全部退出，带风险级和原因。本机专门治理显示，禁止通过 Pin 回入。 |
 | `conflicted` | 同档互斥主张待宿主核验/用户决断。一批处理整个 `conflictId` 并保留历史 | 普通模型检索和快照不返回冲突正文。治理页可比较正反两边。 |
 | `quarantined` | 污点、危险写入、凭据、来源篡改或坏记录。新可信断言经准入才可活动。可拒绝、遗忘或擦除 | 只允许专用本机检疫元数据，已生效项转检疫即撤销所有可追踪派生。 |
@@ -393,22 +397,26 @@ Mutation Journal 是 Ledger 批内及其压缩后保留的审计信息，记录 
 ### 5.1 RC.46 零损接纳与回退保护
 
 1. **盘点与接管。** 从已解析的独立数据根读 `projects/registry.json`、`profile.json`、项目和全局 `memory/items.jsonl`、项目 `episodes/candidates/snapshots` 和相关旧时钟、快照/计划引用。按旧路径、字节大小、行数、最后完整偏移、校验和与子范围锁生成迁移 plan。禁止从项目名字推断 scope，也不触碰用户仓库与凭据。迁移阶段使用 ADR 131 持久格式保护思想，先取得数据根写者所有权，停止兼容 JS/旧 Core 的写和后台维护。支持 writer floor 的二进制由兼容握手拒绝旧写者。RC.46 不知道新格式，不能指望自愿遵守新 gate，切换前必须停稳旧进程并验证遗留输入代次，安装器/Launcher 同根防并行。未知活动写者时维持只读迁移状态。
-2. **逐行接纳。** 以源文件顺序保留现有 `memoryId`、项目/全局作用域、每次旧写入、未知字段和旧所有使用、时间、Pin、可信度、主题和冲突标记。稳定派生新 revision，按旧 loader 的最后有效版本确定候选当前态。历史 `expired` 保留原值，映射 `archived`，旧 `needsReverify` 映射状态并保原标记。用户未写可信锚、有效 anchor 失效、推断独立性不明或 verified 不可重新定位的记忆，保存记录和原 trust，标 `migrationReviewRequired` 并阻断默认注入，治理页解释具体原因。旧 edited 记录的 ID 保留，以 `edit:<id>` 恢复关联。无法从源可靠恢复的字段标注 unknown，禁止伪造。旧时间或用量缺省保持未知。
+2. **逐行接纳。** 以源文件顺序保留现有 `memoryId`、项目/全局作用域、每次旧写入、未知字段和旧所有使用、时间、Pin、可信度、主题和冲突标记。稳定派生新 revision，按旧 loader 的最后有效版本确定候选当前态。历史 `expired` 保留原值，映射 `archived`，旧 `needsReverify` 映射状态并保原标记。用户未写可信锚、有效 anchor 失效、推断缺用户真实确认或 verified 不可重新定位的记忆，保存记录和原 trust，标 `migrationReviewRequired` 并阻断默认注入，治理页解释具体原因。旧 edited 记录的 ID 保留，以 `edit:<id>` 恢复关联。无法从源可靠恢复的字段标注 unknown，禁止伪造。旧时间或用量缺省保持未知。
 3. **原文件证据与敏感数据。** 源字节按 checksum 保存在受管理、非检索迁移库，逐个源路径/偏移认领。损坏行、未知类型、截断尾和错 scope 保留在原件，给可修复位置和分类，禁止自动激活或把正文复制进普通日志。受管源副本以文件权限和本地受保护存储隔离，发现秘密时只留安全定位和处理状态，不再创建额外明文文件。可选择受治理擦除。旧项目 episode/候选保留未决身份与出处，全部重跑准入才可继续。原快照含复制正文及可能误标的 trust，作为历史回执，不自动投影到新版 Worker。
 4. **影子构建与切换。** 顺序固定为批量适配→复核原始源摘要/尾序→生成 Ledger `CURRENT` 影子代次→按 scope 建空白新索引和主要 Markdown→全量验证条数、版本、来源、状态、投影差异和 plan 快照引用→发布 durable 切换标记。长历史批量导入按建立水位续做，以 `(sourceFileId, byteOffset, sourceLineDigest)` 幂等。并发旧写变化时停止切换并续收经批准的追加，旧文件异常改写则拒绝自动接管并给审阅差异。`CURRENT` 与 writer floor 发布之前，影子内容不可用。崩溃重跑识别已提交范围，继续或安全丢弃未发布影子。新格式写号开工时按图谱 `>11` 分配，避免和并行迁移争抢，禁用双写。事务完成后仅新 Ledger 可写，旧文件纳入受控迁移目录。
 5. **降级与再升级。** 切换前失败回到已确认停止的旧源，保留安全版本和迁移回执。切换后以向后兼容的新版 Core 或明确用户发起的隔离兼容数据根回退。RC.46 读不懂新版的记录修订、撤销和策略，禁止直接用它切换回 canonical 新根。受控导出按当前策略把可表示且仍有效的同 ID 记录写入单独根，有保真拒绝清单、原导出命令回执及显式工作区映射。回退目标无法保持关键权限、撤销或关闭语义时只提供离线只读导出审阅。切换后发生 purge、检疫或新数据时绝不直接还原旧原件。若兼容根产生合规增量，再升级以显式导入 CAS 提案进行，有命名冲突时保留双方与审阅来源，永久终止身份优先。故障恢复照 G08/G09 验证，不用个人档案试错。[ADR 85 决策十一](./85-project-agent-hosts-inputs-and-surfaces.md) · [ADR 104-progressive](./104-progressive-interaction-and-coordination-storage.md) · [ADR 105](./105-portable-coordination-baseline-integrity.md) · [ADR 131](./131-native-cli-contract-storage-and-recovery.md)
 
 ### 5.2 分三期交付和分段门禁
 
+除 G01–G10 外，Desktop 各期按[产品体验 UX-01–UX-10](../specifications/adr-140-memory-experience-and-interaction.md#6-ux-01ux-10-门禁与交付分期)登记作用域、实际回执、静默、禁用及可恢复交接。
+
 | 阶段 | 包、改变和先决条件 | 独立候选验收与可回退开关 |
 | --- | --- | --- |
 | **Phase 1 · 统一策略与冻结交接** | `peer-protocol` 建 scope/ref/policy/receipts 兼容契约。`peer-store` 先以隔离 fixtures 做版本化 Ledger、写锁、迁移和撤销，适配旧根只读。`peer-project-agent` 汇总策略、实现快照生产及撤销，`peer-runtime` 接只读 L7/发送屏障和血统。`peer-core-rpc` 统一配置与有界读取，`apps/desktop` 最小开关和状态回执。主 Bot 原有召回先用有效性和小固定预算保护，不宣称 Phase 2 命中或成熟学习。 | G02、G03、G08 及 G05 的范围/污点/权限底线。两个原生宿主跑通并证明旧写者防并行。缺安全准入和可恢复迁移的开关默认关闭。保留版本兼容读和按独立根回退。 |
-| **Phase 2 · 分层可读、增量召回与正确学习** | 在 Phase 1 authority 稳定后由 `peer-store` / `peer-project-agent` 落索引、双投影/CAS、A/B/C 及持久 episode，`peer-runtime` 打通 Delta 与使用回执，`peer-core-rpc` / `apps/desktop` 交付四区、⌘K、ReplyContext 和保真导入。发布的自动学习先限定可验证来源，跨 Bot 推断执行 §5.4 D2 的同用户独立观察或显式确认门槛。 | G01、G04、G05、G07、G10。因缓存与模型故障可以独立暂停 Tier 1、投影编辑或自动学习，Tier 0/手动治理保留，禁止恢复全量旧注入或 TS writer。 |
+| **Phase 2 · 分层可读、增量召回与正确学习** | 在 Phase 1 authority 稳定后由 `peer-store` / `peer-project-agent` 落索引、双投影/CAS、A/B/C 及持久 episode，`peer-runtime` 打通 Delta 与使用回执，`peer-core-rpc` / `apps/desktop` 交付四区、⌘K、ReplyContext 和保真导入。发布的自动学习先限定可验证来源，跨 Bot 推断按 §5.4 D2 的独立观察门槛入待审，显式确认后才生效。 | G01、G04、G05、G07、G10。因缓存与模型故障可以独立暂停 Tier 1、投影编辑或自动学习，Tier 0/手动治理保留，禁止恢复全量旧注入或 TS writer。 |
 | **Phase 3 · 生命周期、清理与检索演进** | `peer-store` 和 `peer-project-agent` 实现探针、归并、用量、冷热压缩和硬擦除事务。`peer-runtime` 丰富来源和重放回执。`peer-protocol` / `peer-core-rpc` / `apps/desktop` 增加批次回滚、检疫/隐私回执及健康面。最小漂移和撤销防线在前两期就强制，三期补事件覆盖、后台自愈及长期治理。可选本地重排需已有词法失配样本且满足 G01/G05/G07。 | G05、G06、G07、G09 实际通过，最终组合候选复跑 G01–G10，交付按 ADR 74/85/131/133 双宿主安装版验收。表面中未实现或未通过的治理动作保持真实不可用状态。 |
 
 每期拆分小 PR，先合同/夹具再落存储、业务接线、宿主 UI。在同一 scope 设置可逐次迁移与停用更新标志，数据提交后回退仅能选择兼容 reader。每期记录候选 commit、目标实现证据、性能门槛以及实际失败恢复记录。通过单元测试或候选合并不能替代安装验证。Phase 1 已上线的逻辑遗忘仍只承诺撤销，不展示 Phase 3 的完成回执。阶段命名不预先写入任何发行版本。[Coding Agent 工程总纲](../architecture/00-engineering-philosophy.md) · [0.1.0 版本计划](../../design/product/v0.1.0-release-plan.md)
 
 ### 5.3 关联契约与同步修订范围
+
+[产品形态与交互体验规范](../specifications/adr-140-memory-experience-and-interaction.md)是本 ADR 的正式配套规范，承接注意力、信息布局、回执及交互门禁。相关产品矩阵及改造计划已登记规格，后续实施另行更新验收状态。
 
 | 既有文件 | 已确认的承接、局部替代和边界澄清 |
 | --- | --- |
@@ -416,16 +424,16 @@ Mutation Journal 是 Ledger 批内及其压缩后保留的审计信息，记录 
 | [ADR 85](./85-project-agent-hosts-inputs-and-surfaces.md) / [ADR 74](./74-deployment-surfaces-and-local-storage.md) / [ADR 131](./131-native-cli-contract-storage-and-recovery.md) | 保留档案根、注册表与 profile、宿主租约和远程能力。增加单根 writer floor 选择、读边界、记忆档案迁移和受限降级及 `DATA_STORE_ENTRIES` 分类。经典历史及独立 Evidence 仍沿其原权限治理。 |
 | [ADR 55](./55-shared-system-context-assembler.md) / [ADR 56](./56-provider-observed-context-accounting.md) / [ADR 57](./57-canonical-conversation-history-projector.md) / [ADR 123](./123-main-bot-unnoticed-memory.md) | 原生 Context Source 对齐，容量仍由 canonical request 实测权威。补充 L7 记忆配额和失效血统。ADR 123 维持独立 Proposed。其长期记忆引用统一指向本 ADR 的分层预算和派生索引约束。情节及原文回读无隐式晋升资格。 |
 | [终局 ADR 133](./133-unified-rust-core-and-dual-host-architecture.md) / [ADR 138](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) / [ADR 139](./139-worker-inference-resilience-and-usage-recovery.md) | 133 补充记忆写者/同策略跨端的实现入口，保留 Rust Core 与双宿主。138 保留单终态、自然回复、整包唤醒与 Failure Hold，细化 D3/D5 的快照撤销穿透与 delta。139 补充单步重放前的实际发送准入，保留冻结模型、禁止副作用重放。 |
-| [ADR 84](./84-bot-list-shell.md) / [ADR 134](./134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md) / [ADR 135](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md) | 记忆作为现有 Bot 详情的治理分区，外部 CLI 执行器快照交接另案。落地时回写[交互标准化矩阵](../../design/product/peer-interaction-standardization-matrix.md)、[过渡矩阵](../../design/product/peer-ui-motion-transition-matrix.md)和[改造计划](../../design/product/peer-product-renovation-plan.md)，按[体验开发流程](../../playbook/product-experience-development.md)验收。 |
+| [ADR 84](./84-bot-list-shell.md) / [ADR 134](./134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md) / [ADR 135](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md) | 记忆作为现有 Bot 详情的治理分区，外部 CLI 执行器快照交接另案。实现后回写验收事实到[交互标准化矩阵](../../design/product/peer-interaction-standardization-matrix.md)、[过渡矩阵](../../design/product/peer-ui-motion-transition-matrix.md)和[改造计划](../../design/product/peer-product-renovation-plan.md)，按[体验开发流程](../../playbook/product-experience-development.md)验收。 |
 
 ### 5.4 项目主人正式接受回执（2026-11-29）
 
-项目主人于 2026-11-29 正式接受 ADR 140，D1–D5 全部采用此前推荐的方案。以下裁决与正文一起构成架构契约，§2.3 为实现候选的运行门禁。
+项目主人于 2026-11-29 正式接受 ADR 140，D1–D5 采用原推荐方案。同日项目主人批准配套体验规范，追加确认 D2 中通道 C 达阈值仅获待审资格，生效必须由用户选择作用域并明确确认。此追加决定取代原「达阈值自动激活」行为。以下为合并后的裁决，§2.3 为实现候选的运行门禁。
 
 | 裁决 | 最终决定与实施约束 | 对应条款和验收 |
 | --- | --- | --- |
 | **D1 · Markdown 外部编辑** | Ledger 持有唯一真值。外部保存触发基线、现行 Ledger 与文件的三方比较。仅在本机用户确认具体改动后，以原记录身份和预期 revision 提交 `user_edited` CAS。内容修改使用真实用户来源标为 `stated`，保留旧 Evidence、信任血统和非冲突元数据。冲突保全原稿并等待处理。 | §3.1、§3.6，G05、G10 |
-| **D2 · 学习默认与轻确认** | 保留默认启用并遵守全局、项目、`autoCurate` 和 `learnPreferences` 约束。用户明确陈述走 `stated`，合格工程事实经独立核验后自动激活。跨 Bot 自动推断只限通用协作偏好，需要同一用户的至少 3 个独立上下文，跨至少两个用户本地自然日。显式轻确认按 `stated` 准入并保留候选血统。 | §3.2、§3.5、§4.2，G02、G04、G05 |
+| **D2 · 学习默认与轻确认** | 保留默认启用并遵守全局、项目、`autoCurate` 和 `learnPreferences` 约束。用户明确陈述走 `stated`，合格工程事实经独立核验后自动激活。跨 Bot 推断限通用协作偏好。同一用户在多个 Workspace 达到至少 3 个独立上下文且跨至少两个用户本地自然日时，仅进入待审。用户选择全局或当前项目并确认后，才以对应 scope 的 `stated` 生效并保留候选血统。 | §3.2、§3.5、§4.2，G02、G04、G05 |
 | **D3 · Worker 撤销覆盖** | 固定任务快照的成员与内容版本。忘记、擦除、检疫、冲突、证据或锚失效、到期、使旧版本失效的替换及策略关闭，均在下一次物理发送前穿透。`message_session(followup)`、恢复、历史派生投影和同一步重放都要复验。遇失效按原任务授权安全降级，现有副作用沿原收尾与恢复契约。 | §3.4、§4.2.5，G03、G06 |
 | **D4 · 首版检索与治理预算** | 采用按 scope 分区的本地词法、trigram 和精确主题检索。执行 §2.3、§3.3 与 §4.1 的默认预算、分类型 TTL、保留窗口和验收基线。只有固定语料的结果证明增益且满足隔离、延迟与降级门禁，才在 Phase 3 接入可选本地重排。 | §2.3、§3.3、§4.1，G01、G06、G07 |
 | **D5 · 兼容与永久擦除** | 无损接纳 RC.46 数据，切换后单写者。硬擦除完成前验证全部受管副本，旧备份和回滚不得使其复活。RC.46 等旧二进制只能使用明确发起的隔离兼容导出，拒绝在 canonical 新根原地降级。 | §4.2.5、§5.1，G08、G09 |
