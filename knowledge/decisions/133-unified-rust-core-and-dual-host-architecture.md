@@ -1,7 +1,9 @@
 # ADR 133：全端统一 Rust Core 与双宿主融合终局架构
 
+> **2026-11-29 ADR 140 契约对齐。** §2 的 Rust 单核双宿主原则覆盖记忆策略、准入、索引与迁移。Desktop、CLI/TUI，以及 daemon、stdio 与 standalone 统一由 Rust Core 裁决和写入。Renderer 仅消费类型化投影与已提交回执。[ADR 140 §3.1–§3.2](./140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源)
+
 创建时间：2026-11-16
-最后更新：2026-11-29（登记 C0–C4d 过渡文档的取代关系与 RC46 落地基线；2026-11-16 补充定案方案 B：彻底退出嵌入式 JS/TS Runtime SDK，不再维护“JS 外壳包一层调 Rust”的 npm 运行库；外部集成收敛至 `peer acp` / `peer exec` / `@peer-agent/protocol` / Rust crate）
+最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-29 记录：登记 C0–C4d 过渡文档的取代关系与 RC46 落地基线；2026-11-16 补充定案方案 B：彻底退出嵌入式 JS/TS Runtime SDK，不再维护“JS 外壳包一层调 Rust”的 npm 运行库；外部集成收敛至 `peer acp` / `peer exec` / `@peer-agent/protocol` / Rust crate）
 状态：Accepted（2026-11-16 用户确定终局架构标准：后续以 Rust 为核心构建唯一运行时内核，桌面端复用同一套体系并叠加桌面专属效果；外部不另留 JS 薄壳嵌入 SDK；具体实现与发布验收逐项另记）
 级别：A（全产品运行时终局架构、Rust 单核收敛、Desktop/CLI 双宿主边界、公开 TS SDK 过渡与退场策略、在途方案冲突收口）
 关联：

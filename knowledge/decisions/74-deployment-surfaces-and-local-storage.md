@@ -1,7 +1,9 @@
 # 74. 部署面与本机存储策略
 
+> **2026-11-29 ADR 140 契约对齐。** 本机存储决策新增 Bot 记忆的分类指向。项目与全局 Ledger 和可读投影归 portable，检索索引归 cache，队列、治理草稿及维护状态归 device。沿用 `<dataRoot>`、注册表身份与凭据 Vault。[ADR 140 §3.1](./140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源)
+
 创建时间：2026-09-06
-最后更新：2026-11-16（对齐 [ADR 133](133-unified-rust-core-and-dual-host-architecture.md)：本机与各部署面承载的唯一核心 Runtime 终局统一为 Rust Core，`ADR 54` 的 TS SDK 仅作过渡兼容层；`<dataRoot>`、`~/.peer-agent`、Credential Helper v1 与按类混合存储边界不变；2026-11-15 规范状态为 Accepted）
+最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-16 记录：对齐 [ADR 133](133-unified-rust-core-and-dual-host-architecture.md)：本机与各部署面承载的唯一核心 Runtime 终局统一为 Rust Core，`ADR 54` 的 TS SDK 仅作过渡兼容层；`<dataRoot>`、`~/.peer-agent`、Credential Helper v1 与按类混合存储边界不变；2026-11-15 规范状态为 Accepted）
 
 状态：Accepted（本机 `<dataRoot>` 数据面分层、Desktop/CLI 共享规则与密钥进 Vault 已作为现行基线在 ADR [81](81-project-agent-memory-system.md)、[85](85-project-agent-hosts-inputs-and-surfaces.md)、[104-progressive](104-progressive-interaction-and-coordination-storage.md)、[121](121-desktop-session-windowing-contract.md) 采纳落地；内网自托管与远程连接 Gateway 部署拓扑仍按后续分阶段演进，不改变已生效的本机存储不变量）
 

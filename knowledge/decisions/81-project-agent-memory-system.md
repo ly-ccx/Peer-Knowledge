@@ -1,7 +1,9 @@
 # 81. 项目代理记忆体系：带来源的事实记录，只进事实层，自动但可撤
 
+> **2026-11-29 ADR 140 契约对齐。** 决策 1、3、5、7、12 的记忆层次、数据型 L7、后台 Curator、来源安全与 workspace 身份由 ADR 140 承接。旧 6,000 字符简报以及决策 4、8–11 涉及的准入计数、衰减、JSONL/索引格式、工具面与快照交接按 ADR 140 定稿。后者细化决策 6，偏好须经真实用户授权与既有策略链才可收紧执行。原 P0-2 正文是历史基线。[ADR 140 §3](./140-bot-layered-readable-memory-and-long-term-governance.md#3-统一架构与工程契约) · [§4](./140-bot-layered-readable-memory-and-long-term-governance.md#4-长期治理与验收落点)
+
 创建时间：2026-09-24
-最后更新：2026-11-15（对齐 ADR 85 存储根 `<dataRoot>/projects/<workspaceId>/memory/` 与 `<dataRoot>/memory/`；2026-09-26 P0-2 评审结论不变）
+最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-15 记录：对齐 ADR 85 存储根 `<dataRoot>/projects/<workspaceId>/memory/` 与 `<dataRoot>/memory/`；2026-09-26 P0-2 评审结论不变）
 
 ## 状态
 

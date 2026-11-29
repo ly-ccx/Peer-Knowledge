@@ -1,7 +1,9 @@
 # ADR 123：主 Bot 会话的无感上下文整理（情节压缩）
 
+> **2026-11-29 ADR 140 边界澄清。** 本文仍为 Proposed，只描述单会话情节整理及原文回读。§3 历史文字引用的 6,000 字符来自 ADR 81 旧基线。今后若接受情节整理，L7 须显式仲裁独立的情节和长期记忆配额，派生语料以 source kind 隔离并避免重复回读。情节与原文不得隐式晋升长期记忆。[ADR 140 §3.3](./140-bot-layered-readable-memory-and-long-term-governance.md#33-三层有界装配与相关性召回)
+
 创建时间：2026-11-06
-最后更新：2026-11-15（跨 ADR 对齐：更名为「无感上下文整理（情节压缩）」，增补 `L7_CONTINUITY` 与 [ADR 81](81-project-agent-memory-system.md) 预算仲裁、复用 [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) SQLite/FTS 及非阻塞回读约束；本文仍为 Proposed）
+最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-15 记录：跨 ADR 对齐：更名为「无感上下文整理（情节压缩）」，增补 `L7_CONTINUITY` 与 [ADR 81](81-project-agent-memory-system.md) 预算仲裁、复用 [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) SQLite/FTS 及非阻塞回读约束；本文仍为 Proposed）
 
 状态：Proposed（方案；未授权实现，也未验收）
 
