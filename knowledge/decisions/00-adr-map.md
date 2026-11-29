@@ -1,7 +1,7 @@
 # ADR 文档图谱
 
 创建时间：2026-11-06
-最后更新：2026-11-29（逐篇校验目录、状态、替代关系与修订记录。ADR 128–139 全部入图，登记 ADR 137 合入、ADR 133 终局与桥接历史、ADR 58 的 2026-11-27 技能安装修订及 ADR 140 v2 Markdown-First、关联契约及体验规范）
+最后更新：2026-11-29（逐篇校验目录、状态、替代关系与修订记录。ADR 128–139 全部入图，登记 ADR 137 合入、ADR 133 终局与桥接历史、ADR 58 的 2026-11-27 技能安装修订及 ADR 140 v2 Markdown-First、平台提交与前像清理、关联契约及体验规范）
 
 > 这是 `knowledge/decisions/` 的索引，不是一条新的架构决定。
 > 2026-11-15 全量跨 ADR 对齐以 `7600b00` / `923fb71` 为历史基线；原生 CLI 与现行双宿主决策已纳入下列目录。
@@ -433,7 +433,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 137 | [ADR 137：联网只读任务的独立核验下限与核验准备失败回执](./137-web-research-verifier-floor-and-preparation-recovery.md) | 2026-11-25 | 2026-11-25 | Accepted（`not_required` 适用于限定联网只读任务；准备失败可回给核验模型更正；候选 `8451826c` 已推送，未并入开发线、未经安装版验收） |
 | 138 | [ADR 138：主 Bot 统一唤醒直投、同 Worker 全生命周期续作与自然回复静默契约](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) | 2026-11-26 | 2026-11-29 | Accepted（确立自然回复为主通道 + `NO_REPLY` 静默协议、唤醒整包直投、同 Worker 全生命周期续作、单真源终态发射与增量上下文/Failure Hold；局部修订 ADR 80 / 88 / 94 / 95 / 111；配套 [实施设计文档](../specifications/adr-138-implementation-design.md)）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 续作、终态消费与记忆指纹 |
 | 139 | [ADR 139：Worker 单步推理重试、用量缺失与原地恢复](./139-worker-inference-resilience-and-usage-recovery.md) | 2026-11-26 | 2026-11-29 | Accepted（项目主人已审定，拆分用量观测与执行副作用、限定单步重放和只读重连活动、按冻结绑定启动与恢复，并规定 Responses WebSocket 后续准入）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 重试及恢复时的记忆发送准入 |
-| 140 | [ADR 140：Peer Bot 下一代双层可读与长期受治理记忆体系](./140-bot-layered-readable-memory-and-long-term-governance.md) | 2026-11-29 | 2026-11-29 | Accepted（2026-11-29 v2。Markdown 文件真源、可重建 FTS5/RRF、稳定 L7 前缀与渐进披露、先读后写、单点策略、原生 Worker 撤销及 L4 显式确认。配套[产品形态与交互体验规范](../specifications/adr-140-memory-experience-and-interaction.md)。实现、迁移和发布验收另记） |
+| 140 | [ADR 140：Peer Bot 下一代双层可读与长期受治理记忆体系](./140-bot-layered-readable-memory-and-long-term-governance.md) | 2026-11-29 | 2026-11-29 | Accepted（2026-11-29 v2。Markdown 文件真源、D1 平台提交与前像清理、可重建 FTS5/RRF、稳定 L7 前缀与渐进披露、先读后写、单点策略、原生 Worker 撤销及 L4 显式确认。配套[产品形态与交互体验规范](../specifications/adr-140-memory-experience-and-interaction.md)。实现、迁移和发布验收另记） |
 
 ## 维护
 
