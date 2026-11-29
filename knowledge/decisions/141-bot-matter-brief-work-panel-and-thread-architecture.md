@@ -1,0 +1,95 @@
+# ADR 141：Peer Bot 任务书（Matter）、工作现场与逻辑线程架构
+
+创建时间：2026-11-30
+
+最后更新：2026-11-30（定案）
+
+状态：Accepted（2026-11-30 项目主人拍板。架构与体验约束生效，代码实施和发布验收由独立候选承担）
+
+级别：A（事项存储、命令与协议、System Context、交付与执行准入）。包含 B 级宿主接线与 C 级界面表达。
+
+基线：Peer-Knowledge `main` `39d005ef`，含 ADR 140 v2。Peer-Agent `PeerAgent/dev/0.1.0` `15f4a144` 为开发线观察基线，紧凑工作现场取自开放中的 PR #390 `d46cd4a`。[开发线固定源码树](https://github.com/ly-ccx/Peer-Agent/tree/15f4a144c2a2923997f1744f33629c61af2e8e05) · [PR #390](https://github.com/ly-ccx/Peer-Agent/pull/390)
+
+配套：[产品与交互设计](../../design/product/peer-matter-brief-and-work-panel-design.md) · [ADR 图谱](./00-adr-map.md)
+
+## 1. 背景与问题
+
+一件工作经常跨实现、重试、审阅和补测。当前工作现场聚合会话和宿主卡片，重试可能换 `sessionId`，同 Worker 续作也可能复用它。交付承诺、讨论和证据因此散落在不同入口。新增任务书给这件工作一个稳定身份，让用户在同一处回看当前约定、为什么停下及如何验证交付。主聊天仍是发起、澄清、分流与接收交还的入口。
+
+## 2. 核心对象与五态
+
+- **Matter** 持有同 Bot 内稳定的 `matterId` 和显示编号 `#N`、来源、标题、目标、约束、`doneMeans`、状态及有序 `MatterActivity`。有独立可验证的交付、需要跨回合跟进，或用户明确要求立单时创建。普通问答直接回复。主聊天同时存在多个合理目标时先请用户选定。
+- **Run** 链接本事项的实际执行轮，定位到同 scope 的 `(sessionId, followUpEpoch)` 与来源版本。Session、GoalPlan、WorkingPlan 和 Evidence 保留各自事实。原地续作增 epoch 时保留前轮，轮内 steer 只追加活动，新 session 按宿主确认的替代谱系继承。Automation / Objective Watch 保留各自定义、长期意图与观察游标，通过获准的事件提供事项来源。
+- **完成标准** Phase 2 采用一句话或轻量清单 `doneMeans`，条目可选 `open | met | waived`。`briefRevision` 审计约定变化，裁决记录目标版本、原 Evidence、理由及裁决者。交付前复核旧证据是否覆盖当前标准与目标版本。Phase 3 仅在实测有需求时再评估结构化验收项。
+
+| 状态 | 进入规则 |
+|---|---|
+| `pending` | 新建、等调度或显式重排。已接收派发可显示排队。 |
+| `in_progress` | 主 Bot 或 Worker 实际在推进。仅剩外部等待时必须离开此态。 |
+| `waiting` | 我方无实际推进、等待一个明确唤醒源。绑定 PR/CI watch、timer、Objective Watch 或显式待用户回执，到达后按原队列唤醒。行内显示在等什么。进入恢复队列时可回 `pending`，实际推进才进入 `in_progress`。 |
+| `delivered` | 当前标准已有可核验的证据或经用户批准豁免，交付目标已冻结，相关派发、停止及决策均已结算。走 D4。 |
+| `cancelled` | 有取消权的用户或授权策略提出取消，宿主完成影响确认与原执行结算。过程显示「取消处理中」，原报告与证据保留。 |
+
+`needs-you` 是可叠加的置顶标记，来自未结算的宿主决策、问题或审批。仅剩等用户时，底层状态为 `waiting`，唤醒源为该回执。授权或执行效果未知时保留既有对账与恢复路径。Run 失败由主 Bot 裁决，迟到事实进入原有历史或显式风险提醒，终态重开需明确请求与原因。
+
+## 3. 核心决策
+
+### D1 · SQLite 事务单源与 Markdown 导出
+
+Rust Core 独占 `project-runtime/matters.sqlite`（SQLite WAL），`peer-store` 持有并以 `PRAGMA user_version` 管理 schema。创建、编辑、状态、活动、幂等回执与出站意图在同事务提交。按 scope 单调分配 `#N`，以 `UNIQUE(scope, number)` 约束，号码永不重用。整体 `revision` 和约定 `briefRevision` 用 CAS 保持当前性。每事项以唯一 `seq` 排活动。`(scope, operationId)` 重投相同请求返回原回执，异内容拒绝；编辑冲突返回现行版本并保留草稿。
+
+按 `DATA_STORE_ENTRIES` 登记为 `device`，与 `memory-governance.sqlite`、`execution-resources.sqlite`、`bot-access.sqlite` 同类。普通便携复制排除数据库及 WAL/SHM。用户可显式导出或复制经授权和脱敏的只读 Markdown 快照。Matter 只写事务库，禁止双写和自动向用户 Git 仓库落文件。ADR 140 v2 的人可直接编辑 Markdown 是长期记忆正文真源，事务与治理状态沿各自 SQLite。
+
+### D2 · 同 Bot 逻辑独立线程与共享稳定前缀
+
+主聊天与每个 Matter 共用同一项目主 Bot 的身份、记忆、权限、队列与宿主租约。宿主按主聊天或 `matterId` 路由持久输入、活动、自然回复、唤醒与历史投影，独立取回、独立压缩。旧输入默认主聊天。Matter 内有界 `WakeEnvelope` 按宿主确认的来源匹配轮次，继承 ADR 138 的事实围栏、总预算和 Failure Hold。
+
+**Prompt-Cache 优先。** 同一已准入配置、策略和记忆版本下，主聊天与全部 Matter 回合共享字节级一致的 System Prompt 前缀（Persona + 项目规则 + ADR 140 `L7_CONTINUITY` 的 `MEMORY.md` 索引）。Matter brief、`doneMeans`、近期评论/活动、唤醒事件及其索引放在独立线程首条上下文块或当轮尾区。发送前复核当前准入及记忆撤销代次。缓存收益用 Provider 实际计量。
+
+当轮尾区附同 Bot 活跃事项的一行只读目录，或提供有界只读 `list_matters` / `read_matter`，仅返回已授权的标题、状态和可公开的作用域线索，帮助发现重叠工作。宿主为既有事项写入冻结 `(botScope, matterId, sourceRef, revision)`，提交时复核；单回合限一个获准目标。建单以获准的显式来源创建唯一目标。跨事项读取、引用和 Worker 报告均不授予写权。
+
+### D3 · 以真实 worktree 隔离决定并发
+
+没有可靠独立 worktree 时，单事项写 Run 严格串行，写 Run 停稳后才串行审阅、补测。纯调研可并行，前提是完全不碰写 Run 的变动文件及相关共享活工作树状态。禁止共享活工作树上写入与基于这些变动的审阅或测试并发。
+
+Phase 2 有宿主可验证的 worktree 隔离时，可开 **1 写 + 1 只读审阅/补测**。只读针对冻结提交，需检出或运行测试时使用独立 worktree，禁止访问写 Run 的活工作树。已有 `deliveryBinding.executionIsolation === 'worktree'` 可作为门禁输入，宿主还须确认实际绑定。Phase 3 多写限于不重叠的隔离 worktree。所有阶段统一受 Bot/宿主全局并发配额、同写目标互斥和原执行准入约束。
+
+### D4 · 有据交付与 Needs You 快捷决策
+
+常规事项证据完整且无人类决策门时，主 Bot 可核验后直接置 `delivered`，向主聊天发一张带目标、依据和回链的轻卡。不可逆或外部副作用、用户签收、未通过标准的豁免、高风险越界变更须先挂 `needs-you`，原宿主批准先于受保护动作，交付须等相应确认与真实证据齐备。签收保留为回执。已交付可直接评论，用户也可显式重开为 `pending`，已有获准执行实际启动时可进入 `in_progress`，历史交付继续可查。
+
+遇到真实取舍时，主 Bot 可在事项内挂 `Needs You` 卡。卡片含精炼背景、一行聚焦提问、2–3 个快捷选项，最多一个推荐项，始终可自由文字回复。复用 ADR 118 原生交互卡与宿主回执，沿原审批权与版本守卫。有效选项或文字答复作为 `MatterActivity` 落库；宿主确认该决策已结算后，自动清掉对应的「需你处理」高亮并仅唤醒该 Matter 线程。其他未决来源继续显示。答复传达用户决定，受保护动作仍由原宿主完成授权检查。
+
+### D5 · 历史只读与显式来源规则
+
+旧历史默认只读聚合，永不批量回填 `#N`。用户或获授权的主 Bot 可显式认领挂载原会话，保留唯一归属、原回执和来源身份。Phase 1 从 PR #390 紧凑壳起步，只按可信 `sessionId` / `supersedes` 做轻量确定性折叠，引用发言沿现有入口回主聊天。
+
+Automation / Objective Watch 自动建单默认关闭。Phase 3 按单条规则显式启用，使用 `(scope, sourceDefinitionId, sourceEventId)` 幂等去重并设冷却窗口，默认向同类未关闭事项合并追加。保留触发来源和规则回链，触发事实不授予执行或交付权限。
+
+### D6 · 四个原子工具与全端同源
+
+| 主 Bot 写工具 | 宿主动作 |
+|---|---|
+| `create_matter` | 校验已获准来源，原子建单、分配编号并回传身份和版本。 |
+| `update_matter` | CAS 更新 brief / `doneMeans` / 状态或提出 `needs-you` 问题。实质放宽标准和豁免须核对用户原回执。 |
+| `comment_matter` | 幂等追加评论、跟进请求或裁决说明，校验引用；评论本身不授予执行。 |
+| `dispatch_matter_run` | 冻结 Matter 约定和执行关系，走统一 Supervisor。用 `message_session` 续作同 Worker，用 `spawn_session` 承接新任务。仅返回实际获准结果及来源身份。 |
+
+`peer-core-rpc` 的 `project.matter.*` 提供版本化读写契约，Desktop 通过受信桥接投影。Phase 2 同步提供 Native CLI `peer bots matter list/show/comment`（有界只读与同契约评论）及 TUI 只读视图，动作和回执统一由 Rust Core 判定。工作现场、事项及子 Agent 执行共享单顶栏面包屑，例如 `peer-dev > #27 标题 > 🐱 R3 实现`。
+
+## 4. 协议、恢复与关联边界
+
+- **持久副作用。** 事务 outbox 交给既有宿主执行调度、输入唤醒与交付轻卡。事实按原事件身份和 revision 去重，轻卡以 `(matterId, activityId)` 去重。调度、交付和取消争用同一准入条件，未决派发或停止结算阻止交付，迟到结果不能启动终态事项。中断后先用原回执对账，效果未知保全原记录并阻止盲重派。数据库事务不跨模型或 Worker 调用。
+- **读写边界。** `peer-project-agent` 负责 Matter 语义与宿主门禁，`peer-store` 负责写入。Scope、角色、来源、版本和现时权限由 Core 校验，Worker 无 Matter 写能力。读分页有界，游标绑定 scope，变更通知仅提示重读；重连按水位补读，撤权丢弃迟到投影。未知 schema 拒绝写入，旧桥保留可用历史入口。活动引用原报告和固定 Evidence，原源缺失、清理或撤权时明示原因，禁止由当前工作区补造。导出沿相同门禁。
+- **执行与输入。** [ADR 138](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) 的 `SessionSupervisor` 仍是执行终态唯一发射者，自然回复与 `NO_REPLY` 在目标线程消费。按 [终局 ADR 133](./133-unified-rust-core-and-dual-host-architecture.md)、[ADR 131](./131-native-cli-contract-storage-and-recovery.md) 和 [ADR 85](./85-project-agent-hosts-inputs-and-surfaces.md) 复用单核、writer floor、租约、持久输入和本机授权。按 [ADR 118](./118-openui-interactive-results-and-runtime-boundaries.md) 复用固定引用与原生动作，按 [ADR 137](./137-web-research-verifier-floor-and-preparation-recovery.md) 保持联网只读核验下限及普通 headless 范围。
+- **与记忆双向联动。** 交付中已验证的结论和有真实裁决回执的架构决定作为 [ADR 140 v2 Channel B](./140-bot-layered-readable-memory-and-long-term-governance.md#35-终态订阅与三通道学习准入) 的候选来源，按各自证据、来源身份和 Read-Before-Write 准入长期记忆。用户明确裁决保留原出处与信任级别，未经独立验证的工程断言不得标为 `verified`。过程碎评论不自动学习。[ADR 140 v2 G09](./140-bot-layered-readable-memory-and-long-term-governance.md#23-验收口径与-slo) 永久擦除同时使 Matter 引用墓碑化、清除受管派生中的受影响正文和转述，含库页/WAL/SHM、可恢复副本、消息、待投递、请求和导出投影。未完成时禁止回读和再次发送相关内容，完成回执须覆盖本域。保留允许的安全元数据和独立 Evidence，防止历史回放或受管恢复复活原记忆。
+
+## 5. 分期与门禁回执
+
+| 分期 | 交付范围与候选门禁 |
+|---|---|
+| Phase 1 · 紧凑壳 | 以 PR #390 为起点，保留现有历史、停止、审批与原详情。只做轻量可信折叠，缺链单列，无 Matter 编号、完整详情壳或临时重挂锚点。用真实已有回执核对折叠、原入口可达和原状态表达。 |
+| Phase 2 · Matter 主链 | Rust 事务 Store、四工具、快捷决策卡、独立线程、Desktop/Native CLI 联通与 TUI 只读。验证多客户端编号/CAS、同键回放、断流重启与未知副作用对账、权限与擦除反测、A/B 交错回复及前缀逐字节一致、等待唤醒与交付门、真实 worktree 才允许的 1 写 + 1 只读。 |
+| Phase 3 · 隔离扩展 | 不重叠 worktree 多写、来源冻结且口径可比的轮次对照、逐规则去重自动建单。验证共享活目录拒绝并发、全局配额/同目标互斥、不可比时注明原因与原证据可查，以及重放、冷却、暂停与默认合并。 |
+
+分别给源码实现、定向验证和最终组合发布候选登记回执。使用隔离数据根、真实 Core 协议和宿主入口验证权限、恢复与工作树行为。验收包括 Desktop 键盘、IME、焦点与读位，以及终端对等；正式发布沿全量门禁。本文交付范围为已接受的架构与体验约束。

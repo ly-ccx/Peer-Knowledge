@@ -1,7 +1,7 @@
 # ADR 文档图谱
 
 创建时间：2026-11-06
-最后更新：2026-11-29（逐篇校验目录、状态、替代关系与修订记录。ADR 128–139 全部入图，登记 ADR 137 合入、ADR 133 终局与桥接历史、ADR 58 的 2026-11-27 技能安装修订及 ADR 140 v2 Markdown-First、平台提交与前像清理、关联契约及体验规范）
+最后更新：2026-11-30（登记 ADR 141 与配套体验设计，复核编号、状态及 ADR 138 / 140 联动）
 
 > 这是 `knowledge/decisions/` 的索引，不是一条新的架构决定。
 > 2026-11-15 全量跨 ADR 对齐以 `7600b00` / `923fb71` 为历史基线；原生 CLI 与现行双宿主决策已纳入下列目录。
@@ -29,7 +29,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 - 2026-11-09 按 `origin/main` 重数：图谱之外为 **114** 个决策文件、**110** 个编号（含 `48` / `59` / `104` / `108` 四组同号双篇），已计入 ADR 126 / 127。
 - 2026-11-15 基于 `923fb71`（同步 `origin/main` `7600b00`）复核：本图谱之外仍为 **114** 个决策文件、**110** 个独立编号（`0001` + `15`–`127`；缺失 `2`–`14`、`19`、`20`、`23`、`107` 严禁回填或复用，历史悬空 `ADR 23` 引用已清理）。
 - 2026-11-16 新增 [ADR 133](./133-unified-rust-core-and-dual-host-architecture.md) 后（当时计入新增文件，未计尚在评审的 `128–132`）：本图谱之外为 **115** 个决策文件、**111** 个独立编号（`0001` + `15`–`127` + `133`；在途 `PR #132` 占 `128`，在途 `PR #133` 占 `129`–`132`）。
-- 2026-11-29 按本分支实际文件重数：图谱之外有 **128 个决策文件、123 个独立编号**。`0001` 单独计入，历史缺号 `2`–`14`、`19`、`20`、`23`、`107` 保留空缺。五组重号见下表。
+- 2026-11-30 按实际文件重数：图谱之外有 **129 个决策文件、124 个独立编号**。按目录「读取」栏的状态首项计，**Accepted 109 篇、Proposed 6 篇、其他状态 14 篇**（含早期草案、分阶段及保留有效条款的部分替代）。`0001` 单独计入，历史缺号 `2`–`14`、`19`、`20`、`23`、`107` 保留空缺。五组重号见下表。
 
 同一个编号有两篇时，引用必须带文件名或如下约定简名：
 
@@ -46,10 +46,10 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 133 | [133-unified-rust-core-and-dual-host-architecture.md](./133-unified-rust-core-and-dual-host-architecture.md) | Accepted，现行唯一权威 |
 | 133 | [133-unified-rust-core-and-desktop-bridge.md](./133-unified-rust-core-and-desktop-bridge.md) | Superseded，Classic 先行 C0–C4d 历史 |
 
-### 在途远端分支占号与重编规则（2026-11-29 复核）
+### 在途远端分支占号与重编规则（2026-11-30 复核）
 
 - ADR 128–136、138、139 已合入 `main`。本次将 [ADR 137](./137-web-research-verifier-floor-and-preparation-recovery.md) 合入后，ADR 128–139 全部在 `main` 落盘。ADR 128 仍为 Proposed，范围限于 Desktop Shell ↔ Rust Core 进程边界及有界查询契约。
-- `137` 正式归属联网只读任务独立核验下限与核验准备失败回执。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 占用 `140`，Markdown-First v2 为 Accepted。实现由后续候选验收。新立 ADR 从 **`141+`** 的下一未占用编号顺延。原拟议「Peer ACP 社区标准对齐与会话级 MCP / Skill 扩展契约」仍待起草，若后续定案也使用 `141+`，[ADR 76](./76-peer-acp-agent.md) 继续提供现行 ACP 基线。[ADR 104-visibility](./104-bot-capability-visibility.md) 提及的 Bot 专属自定义指令若单独定案，沿用同一编号规则。
+- `137` 正式归属联网只读任务独立核验下限与核验准备失败回执。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 占用 `140`，Markdown-First v2 为 Accepted。实现由后续候选验收。[ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md) 占用 `141`，任务书、工作现场与逻辑线程为 Accepted。新立 ADR 从 **`142+`** 的下一未占用编号顺延。原拟议「Peer ACP 社区标准对齐与会话级 MCP / Skill 扩展契约」仍待起草，若后续定案也使用 `142+`，[ADR 76](./76-peer-acp-agent.md) 继续提供现行 ACP 基线。[ADR 104-visibility](./104-bot-capability-visibility.md) 提及的 Bot 专属自定义指令若单独定案，沿用同一编号规则。
 - `origin/docs/persistent-shell-session` 的 `66-persistent-shell-session.md`、`67-read-file-line-range.md`，以及 `origin/docs/adr-123-tool-result-spill` 的 `123-oversized-tool-result-local-spill.md` 均与现行 ADR 重号，合入前须用下一未占用编号重编。
 - 持久化 / 格式兼容门槛代次 `6`–`11` 已被主线历史与 ADR 124 占用（未接受的 ADR 119 拟占 `10` 已作废且不得复用）；包括 [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 的迁移及 [ADR 113](./113-checkpoint-content-addressed-storage-and-retention.md)、[ADR 123](./123-main-bot-unnoticed-memory.md)、[ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md) 在内的后续特性门槛统一使用 `> 11`（即 `12+`）的下一个未占用整数。
 
@@ -124,7 +124,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md`](./134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md) | 2026-11-25、2026-11-29 | [ADR 135](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md) §3 在原结构上升级侧栏任务树、内联任务行与 Touch Bar 汇总，保留 ADR 134 的全宽任务工作台基础。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 细化 Bot 详情的「记忆」标签四区治理与定位，任务工作台和 Touch Bar 沿原契约。 |
 | [`135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md`](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md) | 2026-11-29 | [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 补充 §3 的 Bot 详情记忆入口和回复定位。§4 外部 CLI 快照交接保持独立决策，ADR 140 只覆盖原生 Worker。 |
 | [`139-worker-inference-resilience-and-usage-recovery.md`](./139-worker-inference-resilience-and-usage-recovery.md) | 2026-11-29 | [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 细化 D2 单步重试、D3 原地恢复的发送前记忆准入，保留模型冻结、尝试预算和副作用重放屏障。 |
-| [`138-project-bot-unified-scheduling-followup-and-natural-reply.md`](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) | 2026-11-26、2026-11-29 | [ADR 139](./139-worker-inference-resilience-and-usage-recovery.md) 细化 §3 D3–D4 的已结束 Worker 续作。`resumed_followup` 需重检六项条件，`started_fresh` 沿原替代准入，终态仍由 `SessionSupervisor` 单源发射。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 补充 D3 续作撤销复核、D4 终态与验证交付只读消费、D5 稳定记忆前缀与请求复核，保留唯一终态发射者、自然回复与 Failure Hold。 |
+| [`138-project-bot-unified-scheduling-followup-and-natural-reply.md`](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) | 2026-11-26、2026-11-29、2026-11-30 | [ADR 139](./139-worker-inference-resilience-and-usage-recovery.md) 细化 §3 D3–D4 的已结束 Worker 续作。`resumed_followup` 需重检六项条件，`started_fresh` 沿原替代准入，终态仍由 `SessionSupervisor` 单源发射。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 补充 D3 续作撤销复核、D4 终态与验证交付只读消费、D5 稳定记忆前缀与请求复核，保留唯一终态发射者、自然回复与 Failure Hold。[ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md) 承接有界唤醒及自然回复，在同 Bot 内按 Matter 目标路由。 |
 
 ## 不能整篇当作现行契约
 
@@ -142,7 +142,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 
 ## 修订记录
 
-列出历次已登记修订、页头更新日期晚于创建日的 ADR，以及 2026-11-16 及以后新增或同日定案的条目（共 117 条）。摘要按页头及对应修订节核对。
+列出历次已登记修订、页头更新日期晚于创建日的 ADR，以及 2026-11-16 及以后新增或同日定案的条目（共 118 条）。摘要按页头及对应修订节核对。
 
 | 文件 | 创建 | 最后更新 | 修订摘要 |
 | --- | --- | --- | --- |
@@ -260,9 +260,10 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md`](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md) | 2026-11-25 | 2026-11-29 | 新增已接受的绘本猫形象、侧栏与内联任务流，以及后续多 CLI 执行器边界。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 补充 §3 的 Bot 详情记忆入口和回复定位。§4 外部 CLI 快照交接保持独立决策，ADR 140 只覆盖原生 Worker。 |
 | [`136-retire-qoder-cli-provider-and-gemini-oauth.md`](./136-retire-qoder-cli-provider-and-gemini-oauth.md) | 2026-11-25 | 2026-11-25 | 新增已接受的 Qoder 本机 CLI 与 Gemini OAuth / Code Assist 退役，保留 Skills「Qoder 市场」与普通 Gemini API Key。 |
 | [`137-web-research-verifier-floor-and-preparation-recovery.md`](./137-web-research-verifier-floor-and-preparation-recovery.md) | 2026-11-25 | 2026-11-25 | 新增已接受的联网只读核验下限及准备失败回执，原文记录推送候选和合并后复验。 |
-| [`138-project-bot-unified-scheduling-followup-and-natural-reply.md`](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) | 2026-11-26 | 2026-11-29 | 新增已接受的自然回复与静默、整包唤醒、同 Worker 续作、单源终态及失败暂挂。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 补充 D3 续作撤销复核、D4 终态与验证交付只读消费、D5 稳定记忆前缀与请求复核，保留唯一终态发射者、自然回复与 Failure Hold。 |
+| [`138-project-bot-unified-scheduling-followup-and-natural-reply.md`](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) | 2026-11-26 | 2026-11-29 | 新增已接受的自然回复与静默、整包唤醒、同 Worker 续作、单源终态及失败暂挂。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 补充 D3 续作撤销复核、D4 终态与验证交付只读消费、D5 稳定记忆前缀与请求复核，保留唯一终态发射者、自然回复与 Failure Hold。[ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md) 承接有界唤醒及自然回复，在同 Bot 内按 Matter 目标路由。 |
 | [`139-worker-inference-resilience-and-usage-recovery.md`](./139-worker-inference-resilience-and-usage-recovery.md) | 2026-11-26 | 2026-11-29 | 项目主人审定转为 Accepted，授权 Wave 2 A 级实施。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 细化 D2 单步重试、D3 原地恢复的发送前记忆准入，保留模型冻结、尝试预算和副作用重放屏障。 |
 | [`140-bot-layered-readable-memory-and-long-term-governance.md`](./140-bot-layered-readable-memory-and-long-term-governance.md) | 2026-11-29 | 2026-11-29 | 项目主人正式接受 D1–D5。同日补充裁决采用 Markdown 真源、稳定 L7 前缀与尾区渐进披露、先读后写、单项目 L4 准入及原生 Worker 撤销，并同步 [关联契约](./140-bot-layered-readable-memory-and-long-term-governance.md#53-关联契约与同步修订范围)。补充[产品形态与交互体验规范](../specifications/adr-140-memory-experience-and-interaction.md)与跨会话偏好显式确认。实施、迁移和发布另记。 |
+| [`141-bot-matter-brief-work-panel-and-thread-architecture.md`](./141-bot-matter-brief-work-panel-and-thread-architecture.md) | 2026-11-30 | 2026-11-30 | 项目主人接受 D1–D6。Matter 采用 Rust 事务单源，主聊天与事项共享稳定前缀，独立线程沿原调度、原生决定回执和证据路径。记忆准入与擦除承接 ADR 140 v2。实现与发布验收另记。 |
 
 ## 过时引用
 
@@ -416,7 +417,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 126 | [ADR 126：执行资源 claim 的受控闭包、unknown 保留与隔离逃生](./126-execution-resource-claim-closure-and-unknown-retention.md) | 2026-11-09 | 2026-11-15 | Accepted（2026-11-15 与 ADR 127 一并转正，部分取代 ADR 116 / 124；尚未实现与发布验收） |
 | 127 | [ADR 127：未知执行结果的对账协议、策略化自主收口与资源范围收敛](./127-unknown-outcome-reconciliation-and-delegated-resolution.md) | 2026-11-09 | 2026-11-15 | Accepted（仅保留 `ask` / `bot_verified` 两档，`auto` 取消；部分取代 ADR 116 / 124；未实现） |
 
-### 128–140 Rust Core、宿主体验与项目运行治理
+### 128–141 Rust Core、宿主体验与项目运行治理
 
 | 编号 | 文件 | 创建 | 最后更新 | 读取 |
 |---|---|---|---|---|
@@ -431,9 +432,10 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 135 | [ADR 135：自然绘本猫形象体系、主对话内联任务流与可插拔 CLI 执行器架构](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md) | 2026-11-25 | 2026-11-29 | Accepted（路线 A 8 只自然毛色绘本猫、自家小猫 CLI `ExecutorIcon`、侧栏树 + 对话流内联任务动态 + Touch Bar 升级、抽屉收口及阶段 2–4 多 CLI Control Plane / WorkerExecutor 边界；配套 [实施设计文档](../specifications/adr-135-implementation-design.md)）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 原生 Worker 与外部执行器记忆边界 |
 | 136 | [ADR 136：下线 Qoder（本机 CLI）模型渠道与 Gemini OAuth 链路（核心瘦身）](./136-retire-qoder-cli-provider-and-gemini-oauth.md) | 2026-11-25 | 2026-11-25 | Accepted（全仓彻底移除 Qoder 本机 CLI 私有模型渠道与 Gemini OAuth / Code Assist 链路，同步裁剪 6 个 Rust 加密 crate 与 `@qoder-ai/qoder-agent-sdk`；强制保留 Skills「Qoder 市场」与普通 Gemini API Key；配套 [实施设计文档](../specifications/adr-136-implementation-design.md)） |
 | 137 | [ADR 137：联网只读任务的独立核验下限与核验准备失败回执](./137-web-research-verifier-floor-and-preparation-recovery.md) | 2026-11-25 | 2026-11-25 | Accepted（`not_required` 适用于限定联网只读任务；准备失败可回给核验模型更正；候选 `8451826c` 已推送，未并入开发线、未经安装版验收） |
-| 138 | [ADR 138：主 Bot 统一唤醒直投、同 Worker 全生命周期续作与自然回复静默契约](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) | 2026-11-26 | 2026-11-29 | Accepted（确立自然回复为主通道 + `NO_REPLY` 静默协议、唤醒整包直投、同 Worker 全生命周期续作、单真源终态发射与增量上下文/Failure Hold；局部修订 ADR 80 / 88 / 94 / 95 / 111；配套 [实施设计文档](../specifications/adr-138-implementation-design.md)）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 续作、终态消费与记忆指纹 |
+| 138 | [ADR 138：主 Bot 统一唤醒直投、同 Worker 全生命周期续作与自然回复静默契约](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) | 2026-11-26 | 2026-11-29 | Accepted（确立自然回复为主通道 + `NO_REPLY` 静默协议、唤醒整包直投、同 Worker 全生命周期续作、单真源终态发射与增量上下文/Failure Hold；局部修订 ADR 80 / 88 / 94 / 95 / 111；配套 [实施设计文档](../specifications/adr-138-implementation-design.md)）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 续作、终态消费与记忆指纹。[ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md) 事项目标路由与同 Worker 续作 |
 | 139 | [ADR 139：Worker 单步推理重试、用量缺失与原地恢复](./139-worker-inference-resilience-and-usage-recovery.md) | 2026-11-26 | 2026-11-29 | Accepted（项目主人已审定，拆分用量观测与执行副作用、限定单步重放和只读重连活动、按冻结绑定启动与恢复，并规定 Responses WebSocket 后续准入）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 重试及恢复时的记忆发送准入 |
-| 140 | [ADR 140：Peer Bot 下一代双层可读与长期受治理记忆体系](./140-bot-layered-readable-memory-and-long-term-governance.md) | 2026-11-29 | 2026-11-29 | Accepted（2026-11-29 v2。Markdown 文件真源、D1 平台提交与前像清理、可重建 FTS5/RRF、稳定 L7 前缀与渐进披露、先读后写、单点策略、原生 Worker 撤销及 L4 显式确认。配套[产品形态与交互体验规范](../specifications/adr-140-memory-experience-and-interaction.md)。实现、迁移和发布验收另记） |
+| 140 | [ADR 140：Peer Bot 下一代双层可读与长期受治理记忆体系](./140-bot-layered-readable-memory-and-long-term-governance.md) | 2026-11-29 | 2026-11-29 | Accepted（2026-11-29 v2。Markdown 文件真源、D1 平台提交与前像清理、可重建 FTS5/RRF、稳定 L7 前缀与渐进披露、先读后写、单点策略、原生 Worker 撤销及 L4 显式确认。配套[产品形态与交互体验规范](../specifications/adr-140-memory-experience-and-interaction.md)。实现、迁移和发布验收另记）。[ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md) 共享前缀、Channel B 与 G09 联动 |
+| 141 | [ADR 141：Peer Bot 任务书（Matter）、工作现场与逻辑线程架构](./141-bot-matter-brief-work-panel-and-thread-architecture.md) | 2026-11-30 | 2026-11-30 | Accepted（SQLite WAL 单源、五态与 Needs You、同 Bot 逻辑线程、真实 worktree 并发、四工具与全端同源。承接 ADR 138 / 140，配套[产品与交互设计](../../design/product/peer-matter-brief-and-work-panel-design.md)。实现和发布验收另记） |
 
 ## 维护
 
