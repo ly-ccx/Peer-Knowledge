@@ -3,7 +3,7 @@
 创建时间：2026-09-24
 最后更新：2026-11-29（登记 ADR 140 对记忆体系的局部替代。原 2026-11-14 更新仅修正历史文档引用）
 
-> **2026-11-29 契约对齐。** 本文保留 ADR 81 的原始设计正文。§5–§7 中的简报预算、学习准入、工具面、冻结及撤销按 [ADR 140 §3](../decisions/140-bot-layered-readable-memory-and-long-term-governance.md#3-统一架构与工程契约) 执行。存储与演进采用该 ADR 的 [Ledger 和双层投影](../decisions/140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源)、[生命周期与擦除](../decisions/140-bot-layered-readable-memory-and-long-term-governance.md#4-长期治理与验收落点)，实施和迁移另记。
+> **2026-11-29 契约对齐。** 本文保留 ADR 81 的原始设计正文。§5–§7 中的简报预算、学习准入、工具面、冻结及撤销按 [ADR 140 §3](../decisions/140-bot-layered-readable-memory-and-long-term-governance.md#3-统一架构与工程契约) 执行。存储与演进采用该 ADR 的 [Markdown 真源、派生索引及治理状态](../decisions/140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源)、[生命周期与擦除](../decisions/140-bot-layered-readable-memory-and-long-term-governance.md#4-长期治理与验收落点)，实施和迁移另记。
 >
 > 历史状态：随 ADR 81 Accepted（2026-09-26）。§16 已关闭，原简报预算为 6000 字符。
 > 级别：A 级（上下文准入、存储边界、System Context 来源、能力暴露）  
