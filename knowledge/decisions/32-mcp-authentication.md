@@ -2,13 +2,15 @@
 
 Status: Accepted
 Date: 2026-06-16
-最后更新：2026-11-15（跨 ADR 对齐：合入 `oauth2`、废止 `file-fallback` 明文降级、强制迁入跨宿主 `peer-credential-helper`）
+最后更新：2026-11-16（ADR 132 规范 Vault v2、新写入与旧凭据迁移；2026-11-15 合入 `oauth2`、废止 `file-fallback` 明文降级并统一 Helper）
 
 > [!NOTE] 与 ADR 0001 / ADR 45 对齐（2026-11-15）
 >
 > 1. **遵循失败关闭原则**：依据 [ADR 0001（跨平台凭证 Vault 与统一 Helper）](0001-cross-platform-credential-vault.md)，本 ADR 原 `file-fallback` 与代码遗留 `plaintext-fallback` 方案自 2026-11-15 起废止；系统安全存储或 Vault 不可用时必须失败关闭并报错，禁止写回明文或受限权限明文文件。
-> 2. **跨宿主统一 Helper 与迁移债务**：Desktop（及后续 CLI / TUI）共享 `mcp-registry` 与同一跨宿主 `peer-credential-helper` / 加密 Vault（参见 [ADR 31](31-mcp-connection-management.md)）；`apps/desktop/electron/main/mcp-credential-store.mjs` 当前仍使用 Electron `safeStorage` + `PLAINTEXT_FALLBACK_SCHEME = 'plaintext-fallback'`，属于待完成的**迁移债务（migration debt）**，必须按 ADR 0001 §4 迁移路径迁入 `peer-credential-helper`。
+> 2. **跨宿主统一 Helper 与迁移债务**：Desktop（及后续 CLI / TUI）共享 `mcp-registry` 与同一跨宿主 `peer-credential-helper` / 加密 Vault（参见 [ADR 31](31-mcp-connection-management.md)）；`apps/desktop/electron/main/mcp-credential-store.mjs` 在 2026-11-15 审计时仍使用 Electron `safeStorage` + `PLAINTEXT_FALLBACK_SCHEME = 'plaintext-fallback'`，属于待完成的**迁移债务（migration debt）**，必须按 ADR 0001 §4 迁移路径迁入 `peer-credential-helper`。
 > 3. **认证模式合入 OAuth 2.0**：结合 [ADR 45](45-mcp-oauth-config-ux-simplification.md)，`McpAuthBinding.mode` 正式包含 `'oauth2'`（配合 PKCE / discovery / loopback 回调，OAuth client secret 与 tokens 同属不透明凭证，不回传渲染层）。
+
+2026-11-16 revision: [ADR132](132-mcp-vault-and-native-oauth.md) supersedes new MCP writes using safeStorage or plaintext file-fallback. Existing records migrate through Desktop and the unified native Helper; runtime authorization and Evidence boundaries remain unchanged. This does not imply migration or release acceptance.
 
 ## Context
 

@@ -1,8 +1,8 @@
 # ADR 133：全端统一 Rust Core 与双宿主融合终局架构
 
 创建时间：2026-11-16
-最后更新：2026-11-16（补充定案方案 B：彻底退出嵌入式 JS/TS Runtime SDK，不再维护“JS 外壳包一层调 Rust”的 npm 运行库；外部集成收敛至 `peer acp` / `peer exec` / `@peer-agent/protocol` / Rust crate）
-状态：Accepted（2026-11-16 用户确定终局架构标准：后续以 Rust 为核心构建唯一运行时内核，桌面端复用同一套体系并叠加桌面专属效果；外部不另留 JS 薄壳嵌入 SDK；代码实施与发布验收另记）
+最后更新：2026-11-29（登记 C0–C4d 过渡文档的取代关系与 RC46 落地基线；2026-11-16 补充定案方案 B：彻底退出嵌入式 JS/TS Runtime SDK，不再维护“JS 外壳包一层调 Rust”的 npm 运行库；外部集成收敛至 `peer acp` / `peer exec` / `@peer-agent/protocol` / Rust crate）
+状态：Accepted（2026-11-16 用户确定终局架构标准：后续以 Rust 为核心构建唯一运行时内核，桌面端复用同一套体系并叠加桌面专属效果；外部不另留 JS 薄壳嵌入 SDK；具体实现与发布验收逐项另记）
 级别：A（全产品运行时终局架构、Rust 单核收敛、Desktop/CLI 双宿主边界、公开 TS SDK 过渡与退场策略、在途方案冲突收口）
 关联：
 - [Coding Agent 工程总纲](../architecture/00-engineering-philosophy.md)
@@ -20,6 +20,10 @@
 - 在途同仓参考：`128-local-runtime-isolation-and-bounded-query-contract.md`（`origin/codex/local-runtime-isolation-architecture` / PR #132，Proposed）、`129–132`（`origin/codex/native-rust-cli` / PR #133，Accepted）
 
 ---
+
+> [!NOTE]
+> 本文是现行 ADR 133，取代 [133-unified-rust-core-and-desktop-bridge.md](./133-unified-rust-core-and-desktop-bridge.md)。Classic 先行的 C0–C4d 桥接记录保留在过渡文档。
+> [Peer-Agent `v0.1.0-rc.46`](https://github.com/ly-ccx/Peer-Agent/releases/tag/v0.1.0-rc.46) 的产品执行链已收敛至同一 Rust Core，嵌入式 JS/TS Runtime SDK 已退役。§2.4 的旧包兼容、npm deprecation 与公开接入约束分别适用；阶段验收沿 §5 逐项记录。
 
 ## 1. 背景与待解冲突
 
@@ -91,7 +95,7 @@
    - 以 [runtime-sdk-boundary-architecture.md §0A.2–0A.3](../specifications/runtime-sdk-boundary-architecture.md#L41-L56) 与 [tui-hook-sdk-roadmap.md](../playbook/tui-hook-sdk-roadmap.md) 定义的语义为准：支持 `<userDataPath>/hooks/hooks.json` 与工作区 `.peer/hooks.json`，实现 `PreToolUse` / `PostToolUse`（`allow` / `ask` / `deny`）、高风险红线不可覆盖、超时/异常 fail-closed、以及 Hook 审计入同一 Evidence 账本；
    - 在补齐 Hook 与对应能力前，不得声称 Rust Core 已具备取代 Desktop TS 运行时的完整对等条件。
 3. **跨语言单一契约事实源留在 `packages/protocol`**：
-   - 延续 ADR 131（`PR #133` `131-native-cli-contract-storage-and-recovery.md`）规则：过渡期及 Rust Core ↔ Electron JS 桥接期所需的全部消息形状、错误码、权限与 Evidence 契约及 conformance fixtures 仍在 `packages/protocol` 统一定义与生成校验，禁止 Rust 与 Electron 各自手写第二套协议副本。
+   - 延续 ADR 131（[跨语言契约、共享数据与恢复](./131-native-cli-contract-storage-and-recovery.md)）规则：过渡期及 Rust Core ↔ Electron JS 桥接期所需的全部消息形状、错误码、权限与 Evidence 契约及 conformance fixtures 仍在 `packages/protocol` 统一定义与生成校验，禁止 Rust 与 Electron 各自手写第二套协议副本。
 
 ---
 
@@ -107,9 +111,9 @@
 
 ---
 
-### 2.4 过渡期 TypeScript Runtime / `@peer-agent/runtime-sdk` 止损策略
+### 2.4 TypeScript Runtime 过渡历史与公开包退场
 
-为消除 A2（`M00–M14` 替代旧 SDK）与 A3（把旧 `goal-runner`/`agent-loop` 补回 `runtime-sdk` 4 个接口）同时推进导致的三重返工，**过渡期统一执行以下收敛规则**：
+以下冻结策略记录 Desktop 切流前的安排，公开包退场与外部接入要求继续有效。为消除 A2（`M00–M14` 替代旧 SDK）与 A3（把旧 `goal-runner`/`agent-loop` 补回 `runtime-sdk` 4 个接口）同时推进导致的三重返工，**过渡期统一执行以下收敛规则**：
 
 1. **冻结 TS 双轨扩张，不再反向回填旧接口**：
    - `@peer-agent/runtime-sdk` 现有的 4 个导出（`createRuntimeSdk`、`createRuntimePipeline`、`createRuntimeSessionController`、`createRuntimeGoalController`）以及 `@peer-agent/runtime-node` 的 `createGoalRunner`、`apps/desktop` 的 `agent-loop` / `runtime-pipeline-adapter.mjs`，统一定位为**过渡期冻结维持的遗留 TS 载体**；

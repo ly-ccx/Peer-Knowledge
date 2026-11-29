@@ -69,7 +69,7 @@ IME、现有命令／引用补全和有效浮层优先于智能建议。建议�
 
 ## 6. 配置、隐私和存储
 
-目标设置为 settings 的一个版本化 `inputPrediction` 子对象：用户界面按 2026-11-01 决策简化为单一总开关 `enabled`（新缺省读为开启，既有显式关闭保留）与显式模型选择（角色路由沿 `modelRouting.roles.input_predictor`，项目限制沿既有 `ProjectModelPolicy`）；`continuationEnabled`、`disabledWorkspaceIds`、`dailyRequestLimit`、`dailyTokenLimit` 作为向后兼容/内部预算策略字段保留，不在设置页单独暴露，不保存第二份模型身份或凭据。未知版本或非法开关值关闭；不在读取时写配置；保存失败以宿主回执为准。每日请求／token 限额初值与恢复要求见[完整方案 §11—§12](../../design/product/peer-input-prediction.md#11-内部预算、限额与降级策略)，**独立落入专用预测账本 `usage/input-prediction.jsonl`**（不复用 `usage/requests.jsonl`；参见 [ADR 25](25-runtime-usage-ledger.md) 与 [ADR 56](56-provider-observed-context-accounting.md)）。
+目标设置为 settings 的一个版本化 `inputPrediction` 子对象：用户界面按 2026-11-01 决策简化为单一总开关 `enabled`（新缺省读为开启，既有显式关闭保留）与显式模型选择（角色路由沿 `modelRouting.roles.input_predictor`，项目限制沿既有 `ProjectModelPolicy`）；`continuationEnabled`、`disabledWorkspaceIds`、`dailyRequestLimit`、`dailyTokenLimit` 作为向后兼容/内部预算策略字段保留，不在设置页单独暴露，不保存第二份模型身份或凭据。未知版本或非法开关值关闭；不在读取时写配置；保存失败以宿主回执为准。每日请求／token 限额初值与恢复要求见[完整方案 §11—§12](../../design/product/peer-input-prediction.md#12-调度预算与性能目标)，**独立落入专用预测账本 `usage/input-prediction.jsonl`**（不复用 `usage/requests.jsonl`；参见 [ADR 25](25-runtime-usage-ledger.md) 与 [ADR 56](56-provider-observed-context-accounting.md)）。
 
 模型选择前直接说明当前对话与未发送草稿将交给所选模型；选择动作和打开总开关经原设置回执启用续写，不自动选择模型或扩大既有项目范围。设置页不再暴露续写、每日额度与项目开关，不展示常驻用量／保存成功或重复选模型提示；内部预算、项目策略和旧配置字段保留。显式选定路由内的 fallback 也必须受相同项目与数据准入限制，不允许从 localOnly 静默切换到云端。
 

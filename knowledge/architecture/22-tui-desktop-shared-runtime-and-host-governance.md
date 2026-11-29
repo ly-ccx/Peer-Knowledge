@@ -1,19 +1,21 @@
 # TUI 与 Desktop 共享运行时与宿主治理
 
-> [!NOTE] 2026-11-16 终局统一架构修订（[ADR 133](../decisions/133-unified-rust-core-and-dual-host-architecture.md)）
-> 延续并升级 ADR 129（`PR #133` / `129-native-rust-cli-and-ratatui.md`，CLI 迁往 Rust/Ratatui）：**终局全端统一共享核心确定为 Rust Core（`crates/peer-*`）**。CLI 直接装配 Rust Core；Desktop 终态通过受管独立 Rust Core 进程接入同一体系（自然完成主线程与重查询隔离），Electron 退薄为 UI 壳与桌面专属 Host Capability Provider 宿主。下文 `@peer-agent/runtime-core` / `runtime-sdk` / `runtime-node` 的实现锚点仅作为过渡期 TS 治理与等价语义基线，冻结双轨扩展。
-
 创建时间：2026-07-23
-最后更新：2026-11-16（关联 ADR 133 终局升级为统一 Rust Core；原基线 2026-08-18）
+最后更新：2026-11-29（对齐 ADR 129 / 131 原生 CLI 契约、ADR 133 双宿主终局与 ADR 136 渠道退役）
 状态：架构总览 / 长期治理基线  
-关联代码仓：`peer_agent`（本地 `/Users/liangyin/Documents/DEV/github/peer_agent`）
+关联代码仓：`peer_agent`
 
 > **硬约束（发布与依赖）**  
 > CLI **必须**可单独通过 npm 安装并独立运行，**完全不依赖 Desktop 客户端**是否安装。  
 > 公开安装面：`@peer-agent/cli`（`npm install -g @peer-agent/cli` → `peer`）。  
-> monorepo 源码允许为共享内核暂时嵌入 Desktop Main 切片（编译进 `peer` 二进制），但 **运行时/发布物不得要求 Electron 或桌面 App 已安装**。
+> Cargo 构建的 `peer` 与 Desktop 共享 Rust Core，以同仓、同版本和独立安装语义发布。
 
 ## 关联文档
+
+- [ADR 129 原生 Rust / Ratatui CLI](../decisions/129-native-rust-cli-and-ratatui.md)
+- [ADR 131 跨语言契约、共享磁盘与离线恢复](../decisions/131-native-cli-contract-storage-and-recovery.md)
+- [ADR 133 统一 Rust Core 与双宿主终局](../decisions/133-unified-rust-core-and-dual-host-architecture.md)
+- [ADR 136 模型渠道退役范围](../decisions/136-retire-qoder-cli-provider-and-gemini-oauth.md)
 
 - `knowledge/specifications/runtime-sdk-boundary-architecture.md` — Runtime 分层边界
 - `knowledge/architecture/20-architecture-governance.md` — 全局架构治理准则
@@ -27,7 +29,7 @@
 - `knowledge/specifications/06-version-management.md` — 版本与发版面
 - `knowledge/specifications/15-goal-plan-lifecycle-governance.md` — Goal 生命周期
 - `knowledge/decisions/48-cli-first-class-release.md` — CLI 一等发布与 npm 安装面
-- `knowledge/decisions/65-cli-headless-exec.md` — CLI 无头发起（`peer exec`，Proposed）
+- `knowledge/decisions/65-cli-headless-exec.md` — CLI 无头发起（`peer exec`）
 - `knowledge/decisions/54-open-runtime-public-packages-and-release-policy.md` — 开放 Runtime 公开包与版本/发布策略
 - `knowledge/decisions/35-mode-scoped-tool-projection.md` — 模式工具投影
 - `knowledge/decisions/37-provider-channel-and-wire-protocol-separation.md` — channel / wire 分离
@@ -35,39 +37,17 @@
 
 ---
 
-## 1. 一句话结论
+## 1. 共享内核与双宿主
 
-Peer Agent 的产品意图是：
+Rust Core 统一执行会话、模型请求、工具准入、协调和状态结算。CLI / TUI 装配原生内核，Desktop 经受管的 `peer core` 本机进程消费同一内核。Electron 负责安全 IPC、桌面表达及桌面专属 Host Capability Provider。终端和桌面共享协议、存储和租约语义，各自负责授权交互与展示。
 
-```text
-同一套 Agent Runtime 内核 + 两个一等宿主（Desktop / CLI·TUI）
-```
-
-**不是**「两套独立 Agent」。  
-**也不是**「只差工具注入的双前端」。
-
-更精确的现状是：
-
-```text
-共享内核（契约、Pipeline、本地能力、会话数据面、Goal 状态机）
-  + 宿主分叉适配层（Provider wire、Prompt 组装深度、压缩算法、审批 UX、进程模型）
-  + 少量 Desktop-only 能力（可视 browser_*）
-```
-
-心智模型：
-
-| 错误记法 | 正确记法 |
-|----------|----------|
-| 共用 Runtime，只差工具 | **共享内核 + 分叉适配层** |
-| TUI 是 Desktop 的精简壳 | TUI 是一等宿主，但部分模块仍寄生 Desktop Main |
-| 配置共享 = 行为一致 | 配置可共享，**请求路径 / 组装路径 / 压缩路径**仍可分叉 |
-| CLI 是客户端的附属品 | **CLI 可独立 npm 安装**；与 Desktop 是对等宿主，不是插件 |
+嵌入式 JS/TS Runtime SDK 已退出产品执行链，遗留包与公开 npm 退场见 ADR 133 §2.4。对外长期集成入口为 `peer acp`、`peer exec`、`@peer-agent/protocol` 与原生 Rust crate；桌面私有宿主 RPC 的生命周期归 Desktop 与 Rust Core。
 
 ---
 
 ## 2. 治理原则（不可破坏）
 
-延续 `20-architecture-governance.md` 与 `runtime-sdk-boundary-architecture.md`：
+以 ADR 133 和架构治理为准，继承 Runtime 分层规范中的能力链与 Hook 不变量：
 
 ```text
 Runtime 拥有认知边界
@@ -94,89 +74,35 @@ Capability Provider
 2. 用 UI state 充当 PermissionGrant 或会话事实源
 3. 为 CLI 复制一套脱离 Runtime Projection 的“快捷工具”
 4. 用 prompt 摘要代替 Tool Result / Evidence
-5. 让 Desktop Main 与 packages 形成长期双向依赖环（TUI 可暂时静态嵌入 Desktop 模块，但必须有迁出路线）
+5. 在 Rust Core、终端宿主与 Desktop Main 之间建立反向或循环源码依赖
 6. **让 CLI 运行时依赖 Desktop 客户端已安装**（Electron App、IPC 到桌面主进程、必须先启动 GUI 等）
 7. **把仅 Desktop 才能交付的路径写成 CLI 的唯一实现**（除非明确 Desktop-only 能力，如可视 `browser_*`）
 
 ---
 
-## 3. 目标分层
+## 3. 现行分层与安装面
 
-```text
-@peer-agent/protocol
-  跨宿主契约：消息、工具、Goal、Evidence、系统上下文类型
+| crate | 职责 |
+|---|---|
+| `peer-protocol` | Rust 侧契约；`packages/protocol` 是跨语言事实源，资源与 conformance 按 ADR 131 对齐 |
+| `peer-runtime` | 会话、回合、System Context、压缩、模型请求与工具执行边界 |
+| `peer-store` | 共享会话事实、持久化、锁、恢复与有界读取 |
+| `peer-project-agent` | Bot、Goal、委派与工作区协调 |
+| `peer-core-rpc` | `peer core` 的 RPC、CoreEngine 和本机 daemon |
+| `peer-cli` | `peer` 命令、headless / ACP 入口与宿主装配 |
+| `peer-tui` | Ratatui 终端交互、审批和可访问的状态表达 |
+| `peer-credential-helper` | 独立的系统安全存储与凭据助手 |
 
-@peer-agent/runtime-core
-  Manifest / Projection / Permission / Evidence 纯逻辑
+Desktop 走 UDS / Named Pipe daemon 或受管 `--stdio` 传输，使用相同的 Rust 执行链、数据根与 `host.lease`；反向桌面能力调用仍进统一的授权链。CLI 可独立运行，支持的共享宿主入口可消费同一 daemon，隔离入口同样装配 Rust Core。发布时 `@peer-agent/cli` 下载 Cargo 产出的对应平台 `peer`，无需安装 Electron 或桌面客户端。
 
-@peer-agent/runtime-sdk
-  RuntimePipeline / Session / Hook Port / Device Port
-
-@peer-agent/runtime-node
-  Node Provider Bundle：file / shell / hook / 部分 model / web_fetch / batch_search
-
-@peer-agent/conversation-store
-  会话落盘、contentRevision、contextSnapshot、request projection
-
-@peer-agent/credential-helper
-  凭证与本地安全材料
-
-        │
-   ┌────┴────┐
-Desktop Adapter              TUI Adapter
-apps/desktop                 apps/tui
-Electron UI / IPC            OpenTUI / 终端审批
-llm-chat-service 编排        chat-controller 编排
-完整 Prompt Assembler        轻量 system prompt
-LLM compaction 路径          structural compact 路径
-multi-wire providers         偏 OpenAI-compatible
-browser_*                    web_fetch 等非可视路径
-```
-
-### 3.1 包依赖事实（2026-07 代码仓）
-
-**两端共同依赖：**
-
-- `@peer-agent/protocol`
-- `@peer-agent/runtime-core`
-- `@peer-agent/runtime-sdk`
-- `@peer-agent/runtime-node`
-- `@peer-agent/conversation-store`
-- `@peer-agent/credential-helper`
-
-**Desktop 额外依赖：**
-
-- `@peer-agent/chat-kernel`
-- `@peer-agent/ui`
-- `@peer-agent/i18n`
-- `@peer-agent/task-thread`
-
-**发布面（必须牢记）：**
-
-| 包 / 产物 | 角色 | 是否依赖 Desktop App |
-|-----------|------|----------------------|
-| `@peer-agent/cli` | 公开 npm 安装器；postinstall 拉 GitHub Release 的 `peer` 二进制 | **否** |
-| `apps/tui` → `peer` 二进制 | CLI/TUI 实际可执行文件（`bun --compile` 等） | **否**（可含共享内核源码） |
-| Desktop Electron App | GUI 宿主 | 自身即客户端 |
-
-用户可仅执行：
-
-```bash
-npm install -g @peer-agent/cli
-peer
-```
-
-无需安装或启动 Desktop。数据面仍可共用 `~/.peer-agent`（可选互通，不是硬依赖）。
-
-**结构风险：**
-
-TUI 除 packages 外，仍 **静态 import** `apps/desktop/electron/main/` 下多份模块（goal-plan-store、goal-runner、skill/mcp provider、部分 prompt source、data-store）。  
-这使 CLI **源码树**嵌入 Desktop Main 切片——**共享更深，边界更糊**。  
-注意：这是 **构建时源码耦合**，不是「用户必须装客户端」。长期治理必须把这些模块下沉到真正的 shared package，使 CLI 发布与 Desktop 源码路径解耦，同时保持 **npm 独立安装** 不变。
+Provider 配置与 ADR 136 同步：Qoder 本机 CLI、Gemini OAuth / Code Assist 已退役，普通 Gemini API Key、Skills「Qoder 市场」及 [ADR 132 MCP Vault v2 / 原生 OAuth](../decisions/132-mcp-vault-and-native-oauth.md) 保留。
 
 ---
 
-## 4. 分域共享矩阵
+> [!NOTE]
+> §§4–8 保留旧 TypeScript / OpenTUI 宿主的共享矩阵、差异与迁移路线，用于追溯等价性要求。旧包依赖、执行入口、Provider 差异和阶段计划均对应当时的实现；现行装配与渠道范围以 §§1–3、ADR 133 和 ADR 136 为准。
+
+## 4. 历史分域共享矩阵
 
 评分含义：
 
@@ -204,7 +130,7 @@ TUI 除 packages 外，仍 **静态 import** `apps/desktop/electron/main/` 下�
 
 ---
 
-## 5. 分域详解
+## 5. 历史分域详解
 
 ### 5.1 运行时
 
@@ -374,7 +300,7 @@ Desktop 注入宿主 source      TUI 注入宿主 source
 
 ---
 
-## 6. 宿主职责边界
+## 6. 迁移前宿主职责边界
 
 ### 6.1 Desktop 负责
 
@@ -401,7 +327,7 @@ Desktop 注入宿主 source      TUI 注入宿主 source
 
 ---
 
-## 7. 当前主要技术债（按风险排序）
+## 7. 迁移前主要技术债（按风险排序）
 
 | 优先级 | 债务 | 风险 | 目标修复方向 |
 |--------|------|------|--------------|
@@ -416,7 +342,7 @@ Desktop 注入宿主 source      TUI 注入宿主 source
 
 ---
 
-## 8. 长期治理路线图
+## 8. 历史治理路线图
 
 ### Phase A — 止住分叉（1–2 个迭代）
 
@@ -456,7 +382,7 @@ Desktop 注入宿主 source      TUI 注入宿主 source
 
 任何跨 Desktop / TUI 的变更，评审至少回答：
 
-1. **落在哪一层？** protocol / runtime-core / runtime-sdk / runtime-node / host adapter / UI
+1. **落在哪一层？** 跨语言协议 / Rust Core / 本机 RPC / 宿主能力与 UI
 2. **契约是否两端可见？** 还是 Desktop-only / TUI-only？
 3. **事实存在哪里？** store / evidence / grant，而不是 React state
 4. **是否引入新的 TUI↔Desktop 源码耦合？**
@@ -484,13 +410,22 @@ Desktop 注入宿主 source      TUI 注入宿主 source
 发生冲突时：
 
 1. **治理原则**以 `20-architecture-governance.md` 为准  
-2. **分层边界**以 `runtime-sdk-boundary-architecture.md` 为准  
-3. **双宿主总览与路线**以本文为准  
-4. **专项细节**以对应专项文档为准，并回写本文矩阵评分
+2. **分层边界与终局**以 ADR 133 为准，Runtime 分层规范只提供仍有效的语义不变量。
+3. **双宿主总览**见本文 §§1–3。
+4. **专项细节**以对应专项文档为准，并回写对应现行契约
 
 ---
 
 ## 11. 代码锚点（便于评审定位）
+
+| 主题 | 现行路径 |
+|---|---|
+| 内核、存储与项目代理 | `crates/peer-runtime`、`crates/peer-store`、`crates/peer-project-agent` |
+| CLI、Ratatui 与 npm 安装 | `crates/peer-cli`、`crates/peer-tui`、`packages/npm-cli` |
+| Desktop 受管 RPC | `crates/peer-core-rpc`、`apps/desktop/electron/main/peer-core-client.mjs`、`classic-core-bridge.mjs` |
+| 跨语言契约与凭据助手 | `packages/protocol`、`crates/peer-protocol`、`crates/peer-credential-helper` |
+
+### 迁移前代码锚点
 
 | 主题 | 主要路径 |
 |------|----------|
@@ -518,19 +453,10 @@ Desktop 注入宿主 source      TUI 注入宿主 source
 | 2026-07-23 | 初版：汇总共享内核、宿主分叉、专项文档分工与长期治理路线 |
 | 2026-07-23 | 硬约束：CLI 可单独 npm 安装、运行时不依赖 Desktop 客户端；区分源码耦合 vs 发布依赖 |
 | 2026-07-23 | 交叉引用 01 / 48 / 06；代码锚点补 `@peer-agent/tui` 构建面 vs `@peer-agent/cli` 安装面 |
+| 2026-11-29 | 对齐原生 CLI、双宿主与渠道退役决策，标明原 TS / OpenTUI 的历史范围 |
 
 ---
 
 ## 13. 结语
 
-Desktop 与 TUI 的成功标准不是“UI 一样”，而是：
-
-```text
-同一大脑（契约、投影、证据、会话事实、Goal 状态机）
-两套皮肤（Electron / OpenTUI）
-少量宿主专属器官（browser_* 等）
-```
-
-当前阶段允许适配层分叉，但 **不允许分叉侵蚀内核**：  
-工具契约、权限真相、Evidence、会话恢复形状、Goal 状态机必须保持单一事实源。  
-所有新工作都应推动架构从「共享内核 + 偶然分叉」走向「共享内核 + 显式 adapter」。
+Desktop 与 TUI 共享 Rust Core 的契约、投影、Evidence、会话和 Goal 状态机。Electron 与 Ratatui 各自表达同一份事实，桌面专属能力通过受控 Host Capability Provider 接入。

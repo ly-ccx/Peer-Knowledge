@@ -1,10 +1,10 @@
 # Peer Agent 工程结构设计
 
-> [!NOTE] 2026-11-16 终局结构修订（[ADR 133](../decisions/133-unified-rust-core-and-dual-host-architecture.md)）
-> 在 ADR 129（`PR #133` / `129-native-rust-cli-and-ratatui.md`，CLI 迁至 Rust）基础上进一步定案：全产品唯一演进核心归属 Rust workspace（`crates/peer-protocol`、`crates/peer-runtime`、`crates/peer-store`、`crates/peer-cli`、`crates/peer-tui`、`crates/peer-credential-helper`，并补齐宿主中立 Port 与 Hook）；`apps/desktop` 终态退薄为 Electron 桌面表达壳 + 桌面专属 Host Capability Provider（接入同一独立 Rust Core 进程）；`packages/runtime-core` / `runtime-sdk` / `runtime-node` 进入过渡退场通道；早期 §2.7 `crates/cu-proxy-core` 占桩设想已被统一 `crates/peer-*` 架构取代。`packages/protocol` 继续为跨语言唯一契约源。
-
 创建时间：2026-06-10
-最后更新：2026-11-16（对齐 ADR 133 Rust Core + 双宿主终局；原基线 2026-08-23）
+最后更新：2026-11-29（对齐 ADR 129 / 131 原生 CLI 契约、ADR 133 双宿主终局与 ADR 136 渠道退役）
+
+> [!NOTE]
+> [ADR 129](../decisions/129-native-rust-cli-and-ratatui.md) 确立 Rust / Ratatui CLI，[ADR 133](../decisions/133-unified-rust-core-and-dual-host-architecture.md) 确立 CLI 与 Desktop 共用唯一 Rust Core。Desktop 经受管 `peer core` 连接同一内核，嵌入式 JS/TS Runtime SDK 已退出产品执行链。公开包退场依 ADR 133 §2.4。跨语言资源、共享磁盘与 conformance 依 [ADR 131](../decisions/131-native-cli-contract-storage-and-recovery.md)，权限、Evidence、上下文准入与数据真源沿用原契约。
 
 > 状态：工程结构基线（持续修订）  
 > 目标：定义 Peer Agent 的仓库组织、模块边界与双宿主落地路径。  
@@ -15,22 +15,27 @@
 
 ## 一、推荐仓库结构
 
-当前 monorepo 以 **Desktop + CLI/TUI 双宿主** 为产品入口，共享 packages 内核：
+当前 monorepo 以 **Desktop + CLI/TUI 双宿主** 为产品入口，共享 Rust Core：
 
 ```text
 peer_agent/
 ├── apps/
-│   ├── desktop/                 # @peer-agent/desktop — Electron GUI 宿主
-│   │   ├── electron/
-│   │   │   ├── main/
-│   │   │   └── preload/
-│   │   └── renderer/
-│   └── tui/                     # @peer-agent/tui (private) — CLI/TUI 构建面 → dist/peer
+│   └── desktop/                 # @peer-agent/desktop — Electron GUI 宿主
+│       ├── electron/
+│       │   ├── main/
+│       │   └── preload/
+│       └── renderer/
+├── crates/
+│   ├── peer-protocol/            # 跨语言契约的 Rust 表达
+│   ├── peer-runtime/             # 回合、能力准入、模型与上下文共享运行时
+│   ├── peer-store/               # 持久化、锁与有界读取
+│   ├── peer-project-agent/       # 项目代理、委派与工作区协调
+│   ├── peer-core-rpc/            # 宿主 RPC、CoreEngine 与共享 daemon
+│   ├── peer-cli/                 # peer 原生入口与 peer core 子命令
+│   ├── peer-tui/                 # Ratatui 终端宿主
+│   └── peer-credential-helper/   # 独立原生凭据助手
 ├── packages/
 │   ├── protocol/
-│   ├── runtime-core/
-│   ├── runtime-sdk/
-│   ├── runtime-node/
 │   ├── conversation-store/
 │   ├── credential-helper/
 │   ├── npm-cli/                 # @peer-agent/cli — 公开 npm 安装面（postinstall 拉 peer 二进制）
@@ -38,6 +43,7 @@ peer_agent/
 │   ├── task-thread/
 │   ├── i18n/
 │   └── ui/
+├── Cargo.toml
 ├── VERSION
 ├── package.json
 ├── pnpm-workspace.yaml
@@ -46,9 +52,10 @@ peer_agent/
 
 说明：
 
-- **构建包** `@peer-agent/tui` ≠ **安装包** `@peer-agent/cli`（见 ADR 48）。
+- **构建面**为 Cargo workspace，**安装面**为 `@peer-agent/cli`（见 [ADR 48-cli](../decisions/48-cli-first-class-release.md)）。
 - CLI 可 `npm install -g @peer-agent/cli` 独立运行，**不依赖 Desktop 客户端已安装**。
-- 历史 `crates/cu-proxy-core` 草案若仍存在，不改变「双宿主 + packages 内核」主线。
+- 早期 `crates/cu-proxy-core` 占桩已被 `crates/peer-*` 取代。遗留 `packages/runtime-*` 的兼容和退场边界见 ADR 133 §2.4。
+- 模型渠道遵循 [ADR 136](../decisions/136-retire-qoder-cli-provider-and-gemini-oauth.md)；Qoder 本机 CLI 与 Gemini OAuth / Code Assist 已退役，普通 Gemini API Key 和 Skills「Qoder 市场」继续保留。
 
 ---
 
@@ -61,11 +68,8 @@ Electron 桌面客户端（`@peer-agent/desktop`）。
 职责：
 
 - 窗口、托盘、快捷键。
-- 本地 session store。
-- 本地 capability registry。
-- 本地 project index。
-- 安全 IPC 边界。
-- Runtime / tool / Goal 编排适配（main 进程）。
+- 受管 `peer core` 连接与安全 IPC；消费 Rust Core 的会话、能力和项目投影。
+- 桌面专属 Host Capability Provider，受统一的 Manifest / Projection / Grant / Evidence 约束。
 - Codex-like task thread。
 - Sidebar / Header / Composer。
 - Review card。
@@ -81,24 +85,24 @@ Electron 桌面客户端（`@peer-agent/desktop`）。
 - Renderer 不保存密钥。
 - Renderer 不成为权限事实源。
 
-### 2.1b `apps/tui` 与 `packages/npm-cli`
+### 2.1b `peer-cli`、`peer-tui` 与 `packages/npm-cli`
 
 | 路径 | npm name | 角色 |
 |------|----------|------|
-| `apps/tui` | `@peer-agent/tui`（private） | OpenTUI 源码与 `peer` 二进制构建 |
+| `crates/peer-cli`、`crates/peer-tui` | — | Cargo 构建 `peer`，装配 Rust Core 和 Ratatui 界面 |
 | `packages/npm-cli` | `@peer-agent/cli`（公开） | npm 全局安装器；下载/启动 Release 中的 `peer` |
 
 职责（CLI 宿主）：
 
 - 终端会话、slash / leader、审批与时间线表达。
-- 直接挂载共享 Runtime Pipeline（与 Desktop 共用契约）。
+- 直接装配 Rust Core；支持的共享宿主入口可经同一 daemon 消费会话与工作区投影。
 - 独立发布：`peer --version`、GitHub Release 归档、npm 安装通道。
 
 限制：
 
 - 运行时不得要求 Electron / Desktop App 已安装。
 - 禁止另起旁路工具编排；须走 Manifest / Projection / Grant / Evidence。
-- 源码树可暂时共享 Desktop Main 切片（构建嵌入），但属技术债，须迁出 shared package（见 `22`）。
+- Rust crate 不依赖 Electron Main 源码。CLI 与 Desktop 的宿主适配见 [共享运行时治理](22-tui-desktop-shared-runtime-and-host-governance.md)。
 
 ### 2.2 `packages/protocol`
 
@@ -121,7 +125,7 @@ LocaleCode
 LocalizedText
 ```
 
-这个包是工程的第一优先级。Desktop renderer、Desktop main、CLI/TUI、共享 Runtime packages 都应围绕这些对象对齐。
+这个包是工程的第一优先级。Desktop renderer、Desktop main、CLI/TUI、Rust Core 都应围绕这些对象对齐。
 
 ### 2.3 `packages/i18n`
 
@@ -198,59 +202,18 @@ UI 组件可以复用品牌和基础体验。
 业务运行态语义不要下沉到纯 UI 组件里。
 ```
 
-### 2.7 `crates/cu-proxy-core`
+### 2.7 Rust Core 与宿主入口
 
-本地能力核心。
-
-第一阶段只做最小本地核心：
-
-- health capability。
-- local session state。
-- permission / evidence 只保留协议入口，真实任务到达前不在 UI 中伪造执行事件。
-
-后续再进入：
-
-- Manifest registry。
-- Permission enforcement。
-- Tool router。
-- MCP manager。
-- Plugin host。
-- Evidence collector。
-- Local memory store。
-- Audit ledger。
-- Cloud Runtime session。
-
-原则：
-
-```text
-Rust Core 只在本地能力真的需要高信任执行时变厚。
-不要为了架构完整感提前堆实现。
-```
+`peer-runtime`、`peer-store` 和 `peer-project-agent` 持有共享执行、存储与协调语义。`peer-core-rpc` 承接受管进程的有界 RPC；支持本机 UDS / Named Pipe daemon 和 `--stdio` 托管传输。两种传输装配同一 Rust 内核，并沿同一数据根和租约约定。凭据经独立的 `peer-credential-helper` 访问系统安全存储，MCP Vault 见 [ADR 132](../decisions/132-mcp-vault-and-native-oauth.md)。
 
 ---
 
 ## 三、运行时边界
 
-第一阶段运行时：
-
 ```text
-Renderer
-  → preload typed API
-    → Electron main
-      → local core adapter
-        → Rust cu-proxy-core health stub
-```
-
-后续混合运行时（认知可云可本地，能力始终本地）：
-
-```text
-模型 / Provider Runtime
-  → Desktop / TUI host
-    → Runtime Projection
-      → Review card
-        → PermissionGrant
-          → Local Capability Runtime
-            → Evidence
+Desktop Renderer → preload typed API → Electron Main → peer core（受管本机 RPC）
+CLI / TUI / exec / ACP → peer-cli / peer-tui → Rust Core（进程内装配）
+                         共同使用 Manifest → Projection → Tool Call → Grant → Evidence
 ```
 
 边界规则：
@@ -262,7 +225,9 @@ Renderer
 
 ---
 
-## 四、第一阶段实现范围
+## 四、第一阶段历史实现范围
+
+以下保留 2026-06 初始脚手架记录，现行结构以第一至三节及 ADR 133 为准。
 
 ### 4.1 必须有
 
@@ -323,6 +288,6 @@ Renderer
 - 把本地个人经验塞进普通 chat context。
 - 把客户端描述成本地 Agent。
 - **让 CLI 运行时依赖 Desktop 客户端已安装。**
-- **混淆 `@peer-agent/tui`（构建）与 `@peer-agent/cli`（npm 安装）。**
+- **混淆 Cargo 构建与 `@peer-agent/cli` 的 npm 安装职责。**
 
 这些禁止项不是洁癖，而是为了防止工程偏离 Runtime 编排、能力声明、本地授权、Evidence 闭环与双宿主独立发布的设计原则。

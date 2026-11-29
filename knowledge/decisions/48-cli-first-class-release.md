@@ -1,19 +1,21 @@
 # CLI First-Class Release（CLI 与 Desktop 同仓一等发布）
 
 创建时间: 2026-07-20
-最后更新: 2026-11-16（对齐 ADR 129 `PR #133` 原生 Rust CLI 与 [ADR 133](133-unified-rust-core-and-dual-host-architecture.md) 统一 Rust Core 终局，保持同仓、同 `VERSION` 与零 Desktop 依赖不变；2026-11-15 补充重号消歧及 macOS 签名/公证；2026-11-06 [ADR 108-cli](108-cli-basic-shell-commands.md) 收窄「CLI 自动更新可缓做」）
+最后更新: 2026-11-16（对齐 [ADR 129](129-native-rust-cli-and-ratatui.md) 原生 Rust CLI 与 [ADR 133](133-unified-rust-core-and-dual-host-architecture.md) 统一 Rust Core 终局，保持同仓、同 `VERSION` 与零 Desktop 依赖不变；2026-11-15 补充重号消歧及 macOS 签名/公证；2026-11-06 [ADR 108-cli](108-cli-basic-shell-commands.md) 收窄「CLI 自动更新可缓做」）
 
-> [!NOTE] 2026-11-16 技术终局对齐（ADR 129 `PR #133` / [ADR 133](133-unified-rust-core-and-dual-host-architecture.md)）
-> CLI 构建产物终态迁由 Cargo 原生产出 `peer` 与 `peer-credential-helper`（`apps/tui` `@peer-agent/tui` 仅作过渡期旧面），版本门禁同步覆盖 Cargo workspace 与共享协议包；**同仓、同根 `VERSION`、同 tag 双宿主发布、`@peer-agent/cli` 安装面及“无需先装 Desktop”硬约束保持不变**。
+> [!NOTE] 2026-11-16 技术终局对齐（[ADR 129](129-native-rust-cli-and-ratatui.md) / [ADR 133](133-unified-rust-core-and-dual-host-architecture.md)）
+> CLI 构建产物终态迁由 Cargo 原生产出 `peer` 与 `peer-credential-helper`（原 `apps/tui` / `@peer-agent/tui` 构建面为迁移历史），版本门禁同步覆盖 Cargo workspace 与共享协议包；**同仓、同根 `VERSION`、同 tag 双宿主发布、`@peer-agent/cli` 安装面及“无需先装 Desktop”硬约束保持不变**。
 
 > [!NOTE] 重号消歧
 > 历史并发编写导致编号 `48` 同时对应 [48-cli-first-class-release.md](48-cli-first-class-release.md)（本篇，CLI 与 Desktop 同仓一等发布）与 [48-provider-model-options.md](48-provider-model-options.md)（渠道无关的模型选项与渠道投影）。外部引用 `ADR 48` 时必须附带完整文件名以免混指。
+
+> 2026-11-14 原生迁移修订（评审稿原编号 116）：共享算法、资源、契约及 conformance 见 [ADR 131](131-native-cli-contract-storage-and-recovery.md)。仅替换 ADR 129 §3 指定的语言和直接共享实现，权限、Evidence、上下文准入与数据真源保持原边界。实现与发布验收另记。
 
 ## Status
 
 **Accepted（阶段一 + npm 安装面已落地）**。
 
-代码仓 `peer_agent` 当前事实（以仓库为准，示例版本 `0.0.1-beta.41`）：
+以下为 `peer_agent` 阶段一历史记录（示例版本 `0.0.1-beta.41`），构建入口以后续 Cargo 决策为准：
 
 | 包 / 路径 | npm name | private | 角色 |
 |-----------|----------|---------|------|
@@ -34,7 +36,7 @@
 
 ## Context
 
-Peer Agent 在 monorepo 中同时存在：
+阶段一落地时，Peer Agent 在 monorepo 中同时存在：
 
 - Desktop：`apps/desktop`（`@peer-agent/desktop`）
 - CLI/TUI 源码与构建：`apps/tui`（`@peer-agent/tui`，`private: true`）
@@ -63,15 +65,14 @@ peer
 2. **CLI 与 Desktop 同为产品一等入口**：同 git tag、同根 `VERSION` 发版；**安装彼此独立**。  
 3. **数据继续共享** `~/.peer-agent`（会话、设置、凭证）；不为 CLI 单独数据根。  
 4. **命名拆分（必须牢记）**：  
-   - **构建包** `@peer-agent/tui`：仓库内 private，CI/本地构建 `peer` 可执行文件与 helper。  
+   - **构建面** Cargo workspace：CI/本地构建 `peer` 可执行文件与 helper。
    - **安装包** `@peer-agent/cli`：npm 公开包，`bin.peer` → 下载/启动预构建二进制。  
-   - **禁止**再写「`apps/tui` 的 package name 是 `@peer-agent/cli`」。  
 5. **交付物分两层**：  
    - **Release 归档**（阶段一核心）：如 `peer-darwin-arm64.tar.gz`，内含 `peer` + `peer-credential-helper` 同目录。  
    - **npm 包装**（已落地）：`@peer-agent/cli` 不把巨型二进制塞进 npm tarball，而在 install 时拉取对应 Release 资产。  
-6. **版本门禁**：根 `VERSION` 对齐 `apps/tui`、`packages/npm-cli` 与 Desktop 等受管 package。  
+6. **版本门禁**：根 `VERSION` 对齐 Cargo workspace、共享协议、`packages/npm-cli` 与 Desktop 等受管产物。
 7. **CLI 版本查询**：`peer --version` / `-v`（不启动完整 TUI 会话亦可）。  
-8. **CI**：tag 驱动 `release.yml` 含 `build-cli`（Bun + 必要工具链）与可选 `publish-npm`。  
+8. **CI**：tag 驱动 `release.yml` 含 Cargo 原生 CLI 构建与可选 `publish-npm`。
 9. **阶段一仍可不做**（与 npm 安装面正交）：brew 全家桶、CLI 自动更新（见下文 `108-cli` 收窄补记）、Desktop 强制捆绑 CLI、完整 i18n、默认全平台矩阵一次到位。
 10. **签名与公证（2026-11-15 对齐 [ADR 0001 §5](0001-cross-platform-credential-vault.md)）**：本地开发构建可使用 ad-hoc 签名；**macOS 正式发布构建（含同打包 `peer-credential-helper`）必须使用稳定 `Developer ID Application` 身份并完成 Apple notarization**（避免升级后代码身份变化触发 Keychain 重复授权）；不与「必须先装 Desktop」挂钩。
 
@@ -85,9 +86,9 @@ peer
 
 ### 代价 / 风险
 
-- 必须持续维护 **构建包 vs 安装包** 两套 package 元数据与 stamp 列表。  
+- 必须同步 Cargo 构建面与 npm 安装面的受管版本元数据。
 - npm 包装依赖 GitHub Release 资产 URL/平台矩阵正确；Release 未就绪时 install 失败信息要清晰。  
-- monorepo 内 TUI **源码**仍可能静态 import Desktop Main 切片（构建时嵌入）——这是包边界技术债，**不是**用户安装 Desktop 的运行时依赖。见 `22` 结构风险与 Phase B。
+- 旧 OpenTUI 构建曾静态引入 Desktop Main 切片，原生 CLI 直接装配 Rust Core。
 
 ### 明确不采用
 
@@ -110,7 +111,7 @@ peer
 
 后续（2026-11-06）：基础壳命令见 [108-cli-basic-shell-commands.md](108-cli-basic-shell-commands.md)。本文第 9 条对 CLI 自动更新的缓做，只保留无人值守安装；显式 `peer update` 改由 [ADR 108-cli](108-cli-basic-shell-commands.md) 规定。第 9–10 条关于 macOS 签名与 notarization 的口子已在 2026-11-15 对齐 [ADR 0001 §5](0001-cross-platform-credential-vault.md)。
 
-## Implementation notes（摘要，指向代码仓）
+## 阶段一历史实现记录（摘要，指向代码仓）
 
 - `apps/tui` — `@peer-agent/tui` build → `dist/peer`  
 - `packages/npm-cli` — `@peer-agent/cli` publish + postinstall 拉二进制  

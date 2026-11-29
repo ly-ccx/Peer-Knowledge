@@ -1,10 +1,13 @@
 # 48. 渠道无关的模型选项与渠道投影
 
 创建时间：2026-07-17
-最后更新：2026-11-15（补充重号消歧说明，并与 ADR 28 / 37 / 83 对齐选项边界）
+最后更新：2026-11-29（关联 ADR 136 退役渠道；2026-11-16 补原生标量等价性，2026-11-15 补重号消歧及 ADR 28 / 37 / 83 选项边界）
 
 > [!NOTE] 重号消歧
 > 历史并发编写导致编号 `48` 同时对应 [48-provider-model-options.md](48-provider-model-options.md)（本篇，渠道无关的模型选项与渠道投影）与 [48-cli-first-class-release.md](48-cli-first-class-release.md)（CLI 与 Desktop 同仓一等发布）。外部引用 `ADR 48` 时必须附带完整文件名以免混指。
+
+> [!NOTE]
+> [ADR 136](136-retire-qoder-cli-provider-and-gemini-oauth.md) 已退役 Qoder 本机 CLI 模型渠道与 Gemini OAuth / Code Assist。下文 Qoder 投影仅作历史样例。声明式模型选项及其标量等价规则继续适用于受支持的渠道，普通 Gemini API Key 和 Skills「Qoder 市场」沿 ADR 136 保留。
 
 ## 状态
 
@@ -118,6 +121,8 @@ Qoder 适配器把 `context_config` 归一化成 ID 为 `contextTier` 的 select
 6. 不声明模型选项的现有渠道、模型选择和请求测试保持通过。
 
 ## 不做的事情
+
+2026-11-16原生等价性校正（实施前A级）：上文最初样例的choice.value/optionValues仅string已被当前Protocol的`LlmModelOptionValue = string | number | boolean`标量契约扩展；移植以现行Protocol与实际Adapter为准。select仍是有限声明，不允许object/array、脚本或任意请求路径。匹配保留类型，不将字符串数字强制转换为数值选择；未知/非法/过期值回退当前定义默认。ChatGPT订阅当前数值contextTier属于相同Provider Adapter投影，Qoder并非唯一实例。具体模型目录与预算随既有Adapter生成conformance资源，不在Host追加品牌分支或维护第二份手工目录。
 
 - 不允许渠道原始配置对象直接跨 IPC 进入 Renderer。
 - 不构建可执行脚本、任意 JSON Schema 或渠道自定义 React 组件系统。
