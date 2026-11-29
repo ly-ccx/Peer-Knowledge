@@ -229,7 +229,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`104-bot-capability-visibility.md`](./104-bot-capability-visibility.md) | 2026-10-22 | 2026-11-15 | 补充重号消歧说明，清理外部未合入的自定义指令草案引用并标明对 ADR 58 的拟取代范围 |
 | [`104-progressive-interaction-and-coordination-storage.md`](./104-progressive-interaction-and-coordination-storage.md) | 2026-10-22 | 2026-11-15 | 补充重号消歧说明，并与 §9 统一 read-models 存储路径表述；2026-10-28 历史分叉、安全恢复与旧 writer 屏障补充 |
 | [`105-portable-coordination-baseline-integrity.md`](./105-portable-coordination-baseline-integrity.md) | 2026-10-22 | 2026-11-15 | 规范标注 `状态：Accepted` 并消歧 [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) |
-| [`106-readonly-git-and-delegation-capability-admission.md`](./106-readonly-git-and-delegation-capability-admission.md) | 2026-10-23 | 2026-11-15 | 明确依赖指向 ADR 104-progressive，与重号 Proposed 草案 ADR 104-visibility 消歧 |
+| [`106-readonly-git-and-delegation-capability-admission.md`](./106-readonly-git-and-delegation-capability-admission.md) | 2026-10-23 | 2026-11-15、2026-11-30 | 明确依赖指向 ADR 104-progressive，与重号 Proposed 草案 ADR 104-visibility 消歧；§4 增补桌面 Bot 的本地分支选择与 WorkSession 分支来源投影 |
 | [`108-bot-reply-document-preview.md`](./108-bot-reply-document-preview.md) | 2026-10-24 | 2026-11-15 | 补充重号消歧说明，并标注展示容器部分由 ADR 109 / 114 取代 |
 | [`108-cli-basic-shell-commands.md`](./108-cli-basic-shell-commands.md) | 2026-11-06 | 2026-11-15 | 补充重号消歧说明，并对齐 `peer update` 跨频道毕业语义 |
 | [`109-resource-reference-preview-and-artifact-collaboration.md`](./109-resource-reference-preview-and-artifact-collaboration.md) | 2026-10-25 | 2026-11-15 | 跨 ADR 对齐：更新 §§1–39 全节覆盖说明，标注目录标签/头部快捷入口被 [ADR 125](125-resource-window-directory-tabs.md) 部分取代，§23 裸文件名规则被 [ADR 114](114-reply-citation-resolution-and-open.md) 取代；原 2026-10-27 补充 §35 记录保留 |
