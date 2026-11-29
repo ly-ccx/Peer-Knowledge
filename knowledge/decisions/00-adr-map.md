@@ -1,7 +1,7 @@
 # ADR 文档图谱
 
 创建时间：2026-11-06
-最后更新：2026-11-27（[ADR 58：本地 Skill 范围与工作空间挂载](58-local-skill-scope-and-workspace-mounting.md) 修订 Bot 技能安装目标与批量回执）
+最后更新：2026-11-29（同步 ADR 128 提案目录及沿革。2026-11-27 [ADR 58：本地 Skill 范围与工作空间挂载](58-local-skill-scope-and-workspace-mounting.md) 修订 Bot 技能安装目标与批量回执）
 
 > 这是 `knowledge/decisions/` 的索引，不是一条新的架构决定。
 > 基线是知识库 `origin/main` 的 `7600b00`（`merge commit 923fb71` 合入后于 2026-11-15 完成全量跨 ADR 对齐）。
@@ -48,7 +48,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 以 `origin/main`（`7600b00`）与本分支已落盘 `ADR 133` 为比较基线，下列远端分支已占用号或存在重号冲突：
 
 - **已占用号 `128`–`133`**：
-  - `origin/codex/local-runtime-isolation-architecture`（PR #132，Proposed）：占用 `128`（`128-local-runtime-isolation-and-bounded-query-contract.md`）；合入前须按 [ADR 133](./133-unified-rust-core-and-dual-host-architecture.md) §3 收口，删去 Bun CLI sidecar 条款并放弃 TS 全量 `M00–M14` 二次重写。
+  - `origin/codex/local-runtime-isolation-architecture`（PR #132，Proposed）：占用 `128`（[本地运行时隔离与有界查询契约](./128-local-runtime-isolation-and-bounded-query-contract.md)）；PR 于 2026-11-16 按 [ADR 133](./133-unified-rust-core-and-dual-host-architecture.md) §3 收窄为 Desktop Shell ↔ Rust Core 进程边界与有界查询，移除 Bun CLI/TUI sidecar 方案并停止 TS 全量 `M00–M14` 二次重写。
   - `origin/codex/native-rust-cli`（PR #133，Accepted）：占用 `129`–`132`（`129-native-rust-cli-and-ratatui.md`、`130-bounded-cli-memory-and-transcript.md`、`131-native-cli-contract-storage-and-recovery.md`、`132-mcp-vault-and-native-oauth.md`）。
   - 本分支（已正式登记）：占用 `133`（[`133-unified-rust-core-and-dual-host-architecture.md`](./133-unified-rust-core-and-dual-host-architecture.md)）。
 - **重号冲突（合入 `main` 前必须重编至 `134+`）**：
@@ -378,7 +378,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 
 | 编号 | 文件 / 归属分支 | 创建 | 最后更新 | 读取 |
 |---|---|---|---|---|
-| 128 | `128-local-runtime-isolation-and-bounded-query-contract.md`（在途 `origin/codex/local-runtime-isolation-architecture` / PR #132） | 2026-11-11 | 2026-11-11 | Proposed（在途远端分支；合入前须按 ADR 133 §3 删除 Bun CLI sidecar 与 TS `M00–M14` 二次重写） |
+| 128 | [ADR 128：本地运行时隔离与有界查询契约](./128-local-runtime-isolation-and-bounded-query-contract.md)（PR #132） | 2026-11-11 | 2026-11-16 | Proposed（2026-11-16 按 ADR 129 / ADR 133 收口：删除 Bun CLI/TUI sidecar，限定为 Desktop-only 止损与 Desktop Shell ↔ Rust Core 进程边界及有界查询契约，停止 TS 侧全量 M00–M14 二次重写；待结合 RI-00 证据评审；未实现、未发布验收） |
 | 129 | `129-native-rust-cli-and-ratatui.md`（在途 `origin/codex/native-rust-cli` / PR #133） | 2026-11-14 | 2026-11-14 | Accepted（原生 Rust CLI 与 Ratatui；其 §2.6 关于 Desktop 接消费原生内核的预留已由 ADR 133 升级定案） |
 | 130 | `130-bounded-cli-memory-and-transcript.md`（在途 `origin/codex/native-rust-cli` / PR #133） | 2026-11-14 | 2026-11-14 | Accepted（有界内存与历史预算；待实测验收） |
 | 131 | `131-native-cli-contract-storage-and-recovery.md`（在途 `origin/codex/native-rust-cli` / PR #133） | 2026-11-14 | 2026-11-16 | Accepted（跨语言契约、共享存储与恢复；含 NR-03 / NR-04 补充） |
@@ -406,6 +406,14 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 2026-11-08 修订 ADR 124 的用户可见性。用户在 Peer-Agent PR 297 手测通过后确认「要」：待核实不对用户开放。确认后仍写 `disposition=indexed` / `obligation_indexed`，索引留给诊断、支持和以后核对。Desktop、TUI 和工作面板不展示「待核实」分区、列表、徽章或注意提示。证据、停稳回执、占用、`user_panel` 授权和主 Bot 工具边界不变。
 
 2026-11-09 新增 ADR 125（资源窗口目录标签），并修订 ADR 47 决策一第 4 条在资源窗口标签条范围内的适用；经典 Workbench 一级能力栏语义不变。新增 ADR 126 与 ADR 127 提案，解决长时阻塞的 unknown 永久锁问题。
+
+2026-11-11 登记 ADR 128 提案。拟修订 85/86/96/98/104-progressive-interaction-and-coordination-storage/112/121 的局部执行位置与同步产品查询边界；现阶段不使它们失效。保留 102 的单一生命周期，以及 116/120/126/127 的授权、停止、unknown、对账与恢复约束。当时按主线最大值 127 后取 128，不复用同号文件。现场与结构证据见[架构审查](../experience/desktop-runtime-responsiveness-architecture-audit.md)，实施包见[运行时隔离](../../playbook/runtime-isolation-implementation.md)。
+
+当日 PR #132 工作树核对：新增 ADR 128 后为 115 个决策文件、111 个编号。
+
+同日补充 [Peer 本地代理系统总体设计](../architecture/local-agent-system-blueprint.md)：自产品目标推导逻辑 Module、事实归属、依赖禁令、四条完整时序与详细设计就绪条件；是 ADR128 提案的支撑，不另立新 ADR，不表示具体方案已接受或代码已解耦。
+
+同日按用户要求补齐[详细设计v1](../specifications/runtime-isolation/README.md)，重构前先审查；明确新增command交付日志/计算许可/异步提交/平台上下文、两项Renderer生产角色收紧、头像分片和pending输入交接，受保护writer floor预留13。15个核心Module与11个已有Feature owner、21种View、14条队列和411项IPC路由均在规格中固定。[自上而下自审回执](../experience/runtime-isolation-detailed-design-review.md)保留R01–R26发现与修订；ADR128仍为Proposed、未开始产品重构，原先“每阶段再补设计”的安排被本轮要求取代。
 
 2026-11-15 执行全量跨 ADR 一致性对齐（合入 `origin/main` `7600b00` 后基于 `923fb71` 推进，共修订 87 篇 ADR 并全量重建本图谱）：
 1. **A2 正式接受 ADR 126 + ADR 127**：双篇一并转为 `Accepted` 并显式标出对 ADR 116 / 124 的部分取代范围；ADR 127 仅保留 `ask` / `bot_verified` 两档（`auto` 取消），退役后 `indexed` 的过期 `ask` 声明经 Settings / 诊断与受阻提示出口而不重开「待核实」主列表。
