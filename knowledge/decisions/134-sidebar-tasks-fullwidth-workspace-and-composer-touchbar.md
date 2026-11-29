@@ -1,7 +1,9 @@
 # 134. 侧栏任务层级、全宽任务工作台与输入框一体化动态 Touch Bar
 
+> **2026-11-29 ADR 140 契约对齐。** 决策所定 `BotProfileDrawer` 的「记忆」标签由 ADR 140 定义四区治理、精确定位和可恢复编辑。任务工作台、Evidence Inspector 与 Touch Bar 继续依本 ADR 的布局和权限。[ADR 140 §3.6](./140-bot-layered-readable-memory-and-long-term-governance.md#36-desktop-治理定位与真实可观测性)
+
 创建时间：2026-11-23
-最后更新：2026-11-23
+最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约）
 状态：Accepted（用户已审阅交互原型与实施契约并批准开工；实现与验收另记）
 级别：A（壳层任务导航与输入引用契约，部分修订 ADR 84 壳层任务入口），B（Rust/RPC 增量只读分页投影、任务引用草稿与 UI 触发独立重验）
 关联：

@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## ADR 140 记忆来源与治理交接（2026-11-29，规范已接受）
+
+[ADR 140 记忆体验规范](../../knowledge/specifications/adr-140-memory-experience-and-interaction.md)登记 U08/U12/U13/U14、M01/M03/M05/M10/M18 和 T01/T03/T04/T05/T07/T08/T09。回复注脚、后台事实与候选静态更新。用户显式展开复用 MotionDetails，Evidence/手册跳转保输入、阅读锚点和焦点，⌘K 目标就绪后只高亮一次。减少动效以静态终态交接，无专属动画或业务计时器。实现与键盘/读屏/安装版验证待 ADR 140 分期候选。
+
 ## 原生 Ratatui 阅读锚点、草稿保留与有界视口虚拟化（2026-11-19，P6 候选 `3b486756`）
 
 CLI（ADR 122/129/130）：纯视图 `peer-tui` 以静态终端渲染实现 Bot 列表/对话、Classic 对话与 ModelPicker，无动画计时器、无后台抢焦点、无隐式滚动劫持。

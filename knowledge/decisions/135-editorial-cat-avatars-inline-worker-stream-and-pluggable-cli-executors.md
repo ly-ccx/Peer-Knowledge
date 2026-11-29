@@ -1,7 +1,9 @@
 # ADR 135：自然绘本猫形象体系、主对话内联任务流与可插拔 CLI 执行器架构
 
+> **2026-11-29 ADR 140 契约对齐。** §3 的 Bot 抽屉内接入记忆四区和 ReplyContext 定位。§4 的可插拔执行器保持各自授权和事实边界，ADR 140 的 `DelegatedWorkContext` 快照只覆盖原生 Worker。外部 CLI 记忆交接须单独定案。[ADR 140 §3.4](./140-bot-layered-readable-memory-and-long-term-governance.md#34-原生-worker-快照消费与撤销穿透) · [§3.6](./140-bot-layered-readable-memory-and-long-term-governance.md#36-desktop-治理定位与真实可观测性)
+
 创建时间：2026-11-25  
-最后更新：2026-11-25（初版定案：确立路线 A 自然毛色绘本猫、侧栏树 + 对话流内联任务动态 + 输入框汇总条三位一体流转模型、自家小猫 CLI 优先的 `ExecutorIcon` 抽象，以及后续多 CLI 执行器 Control Plane / Worker Runtime 边界）  
+最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-25 记录：初版定案：确立路线 A 自然毛色绘本猫、侧栏树 + 对话流内联任务动态 + 输入框汇总条三位一体流转模型、自家小猫 CLI 优先的 `ExecutorIcon` 抽象，以及后续多 CLI 执行器 Control Plane / Worker Runtime 边界）
 状态：Accepted（阶段 1 桌面端视觉、侧栏与内联任务流体验授权立即实施；阶段 2–4 多 CLI 执行器适配按本 ADR 架构边界分期落地，代码实施与发布验收另记）  
 级别：A（产品核心视觉身份、Bot ↔ Worker 跨区域流转契约、Rust Core Control Plane 与外部 Coding Agent CLI 执行器隔离与核验边界）  
 关联：

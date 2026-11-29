@@ -1,7 +1,9 @@
 # ADR 56：Provider 实测优先的精确上下文记账
 
+> **2026-11-29 ADR 140 契约对齐。** 本 ADR 的 §二精确计量与放行权威继续适用。Bot 记忆只在装配前按 L7 独立配额裁剪，本地预算与使用回执不充当 Provider 计量。记忆撤销、召回集合或压缩 epoch 变更后用新的 canonical request 重新计量和发送。[ADR 140 §3.3](./140-bot-layered-readable-memory-and-long-term-governance.md#33-三层有界装配与相关性召回)
+
 - 创建时间：2026-07-25
-- 最后更新：2026-11-15（跨 ADR 对齐：明确 `input_prediction` 预约与 UTF-8 估算迁出 `requests.jsonl`，守护不变式 1 / 7）
+- 最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-15 记录：跨 ADR 对齐：明确 `input_prediction` 预约与 UTF-8 估算迁出 `requests.jsonl`，守护不变式 1 / 7）
 - 状态：已采纳并完成 Phase 5（Usage Scope 统一）
 - 关联代码仓：`peer_agent`（本地 `/Users/liangyin/Documents/DEV/github/peer_agent`）
 - 取代：ADR 52 中“本地估算是上下文权威值、provider usage 只用于诊断”的决策
