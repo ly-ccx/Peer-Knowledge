@@ -1,10 +1,13 @@
 # ADR 131：原生 CLI 的跨语言契约、共享数据与恢复
 
 创建时间：2026-11-14
-最后更新：2026-11-19
+最后更新：2026-11-29（标明 ADR 136 退役渠道的历史范围；迁移记录更新至 2026-11-19）
 状态：Accepted（2026-11-14 用户接受评审稿 118；正式编号 131；授权实施，不授权个人数据迁移、接管、安装或重启）
 级别：A
 依赖：[ADR 129](129-native-rust-cli-and-ratatui.md)、[ADR 130](130-bounded-cli-memory-and-transcript.md)
+
+> [!NOTE]
+> [ADR 136](./136-retire-qoder-cli-provider-and-gemini-oauth.md) 取代本 ADR 中 Qoder 本机 CLI 与 Gemini OAuth / Code Assist 的迁移和验收要求。相关 NR-04 记录保留作历史追溯。支持的渠道、普通 Gemini API Key 与 Skills「Qoder 市场」按 ADR 136 执行。
 
 2026-11-18 NR-04 普通 Runtime 模式投影（B，实施前）：依 ADR35/65/76/106/129，隔离真实 TS Host 的工具数为 chat15、plan10、goal15、explorer5、compact0、system0；尚未迁移的 Goal/Skill/交互工具和 shell_stop 不能计入原生完成。补齐同一 ProviderRegistry 的 typed mode 投影和 capability allowlist 交集；现有 Goal 模型入口显式选择 goal，再叠加原 readonly 约束。无 mode 的 project() 保留全工具观察契约；实际模型发送使用明确 mode。
 

@@ -59,6 +59,8 @@
 
 现有 `--za-motion-* / --za-ease-* / --za-code-font-size` 是仍在使用的共享接口，可以继续消费。旧 `--ink-* / --cinnabar-* / --surface-vellum-*` 及颜色/表面类 `--za-* / --pa-*` 别名已冻结，严禁向新 CSS 文件扩散或增加存量计数。组件不得复制一组数值后另起设计系统；新需求先扩展既有语义 token，再在一个位置落值。
 
+<a name="frost-v2-matte-surface"></a>
+
 #### 4.1.1 Peer Frost v2 A × G 哑光表面与门禁契约（2026-11-24 生效）
 
 为消除深色模式蓝灰偏色、廉价玻璃白高光及卡片蓝底污染，Desktop 端默认深浅主题统一执行以下硬约束（由代码仓 `apps/desktop/renderer/src/styles/frostTokenContract.test.ts` 在 `pnpm test` 与 CI 中静态强制校验）：

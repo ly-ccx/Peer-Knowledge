@@ -1,7 +1,7 @@
 # ADR 129：CLI 全面迁移到原生 Rust 与 Ratatui
 
 创建时间：2026-11-14
-最后更新：2026-11-14
+最后更新：2026-11-29（登记 §2.6 的后续终局决定；原生 CLI 接受日期保持 2026-11-14）
 状态：Accepted（2026-11-14 用户接受评审稿 116–118 并授权全面实施；本文正式编号 129；实现与验收另记）
 级别：A
 依赖：[ADR 130](130-bounded-cli-memory-and-transcript.md)、[ADR 131](131-native-cli-contract-storage-and-recovery.md)
@@ -22,7 +22,7 @@
 3. 最终 CLI 内置运行链不依赖 Bun、Node、React、OpenTUI、Electron，也不通过常驻 JavaScript sidecar 承载旧 Runtime。外部用户配置的 MCP / Hook / 工具程序可以有自身运行时，必须通过原有能力链管理和单独核算资源。
 4. 保留 `peer-credential-helper` 独立原生进程及既有凭证协议。Rust CLI 不直接读 Keychain / Vault，不把 Helper 合并进 UI。
 5. 继续 monorepo、根 VERSION、同 tag 双宿主发布、共享数据根与 npm 安装面。npm 的薄安装器 / launcher 可保留 JavaScript；直接下载的 `peer` 必须在无 Node / Bun / Desktop 环境独立运行。
-6. 本轮目标是 CLI。Desktop UI、Gateway、公开 TypeScript Runtime SDK 不借迁移被撤销或全面重写。Desktop 后续是否消费原生 Runtime 需另立明确范围的 A 级决策。
+6. 本轮目标是 CLI。Desktop UI、Gateway、公开 TypeScript Runtime SDK 不借迁移被撤销或全面重写。Desktop 后续是否消费原生 Runtime 需另立明确范围的 A 级决策。该项后续由 [终局 ADR 133](./133-unified-rust-core-and-dual-host-architecture.md) 定案：Desktop 消费同一 Rust Core，嵌入式 JS/TS Runtime SDK 退出产品执行链。
 7. 迁移采用隔离候选 + 可验收纵向切片。旧版 CLI 维持既有入口，原生候选通过显式二进制运行；不会在已产生副作用后自动切回旧引擎、重放任务或双写执行。
 
 ## 3. 共享的含义与既有条款修订

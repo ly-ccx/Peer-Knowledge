@@ -20,12 +20,20 @@
 ```text
 peer_agent/
 ├── apps/
-│   ├── desktop/                 # @peer-agent/desktop — Electron GUI 宿主
-│   │   ├── electron/
-│   │   │   ├── main/
-│   │   │   └── preload/
-│   │   └── renderer/
-│   └── tui/                     # @peer-agent/tui (private) — CLI/TUI 构建面 → dist/peer
+│   └── desktop/                 # @peer-agent/desktop — Electron GUI 宿主
+│       ├── electron/
+│       │   ├── main/
+│       │   └── preload/
+│       └── renderer/
+├── crates/
+│   ├── peer-protocol/            # 跨语言契约的 Rust 表达
+│   ├── peer-runtime/             # 回合、能力准入、模型与上下文共享运行时
+│   ├── peer-store/               # 持久化、锁与有界读取
+│   ├── peer-project-agent/       # 项目代理、委派与工作区协调
+│   ├── peer-core-rpc/            # 宿主 RPC、CoreEngine 与共享 daemon
+│   ├── peer-cli/                 # peer 原生入口与 peer core 子命令
+│   ├── peer-tui/                 # Ratatui 终端宿主
+│   └── peer-credential-helper/   # 独立原生凭据助手
 ├── packages/
 │   ├── protocol/
 │   ├── conversation-store/

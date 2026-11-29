@@ -1,9 +1,13 @@
 # ADR 133：统一 Rust Core 基座与 Desktop 接入架构（Classic 先行）
 
-- 状态：Accepted（2026-11-21；**Milestone C0–C4d 已在 `codex/native-rust-cli` 上全部完成**：`3559a986` 退役 Desktop TS Agent 内核并整体收敛至 Rust Core，`PEER_CORE_DAEMON=0`（`--stdio`）、`fallbackToStdio` 与 CLI `--standalone` / `PEER_STANDALONE=1` 开关保持有效，公开契约 `@peer-agent/runtime-sdk` / `@peer-agent/protocol` / `@peer-agent/runtime-node` 与 Desktop IPC 411/445/359 契约保持兼容）
-- 创建 / 更新：2026-11-22
+- 状态：Superseded by [133-unified-rust-core-and-dual-host-architecture.md](./133-unified-rust-core-and-dual-host-architecture.md)
+- 创建：2026-11-22
+- 最后更新：2026-11-29（标记为过渡历史，现行契约归入双宿主终局 ADR）
 - 级别：A
 - 依赖：0001、22、48、54、74、85、129、130、131、132
+
+> [!NOTE]
+> 本文保留 Classic 先行 C0–C4d 的迁移方案、当时兼容面和验收记录。现行双宿主架构与嵌入式 JS/TS Runtime SDK 退役边界以 [133-unified-rust-core-and-dual-host-architecture.md](./133-unified-rust-core-and-dual-host-architecture.md) 为准。
 
 ## 1. 背景与问题
 
@@ -25,9 +29,9 @@
 
 通信协议采用版本化、跨平台（macOS / Windows / Linux）有界 NDJSON JSON-RPC 2.0（`protocolVersion = 1`，单帧上限 `2 MiB`，支持双向请求/响应与单向事件通知，绝不监听公网或明文 TCP 端口）：
 
-1. **阶段一（C0–C3 与 Bot 接入期）：`peer core --stdio` 私有托管子进程**  
+1. **阶段一（C0–C3 与 Bot 接入期）：`peer core --stdio` 私有托管子进程**
    由 Desktop Electron Main 的组合根（`desktop-composition-root.mjs`）统一管理 `peer core --stdio` 的启动握手、健康探测（`core.ping`）、崩溃清理与按序重连、以及应用退出前的优雅排水（`core.shutdown`）。
-2. **阶段二（后续共享宿主期）：本机 UDS / Named Pipe 共享 Daemon**  
+2. **阶段二（后续共享宿主期）：本机 UDS / Named Pipe 共享 Daemon**
    当 Classic、Bot 与后台服务均切至 Rust Core 后，同一套 RPC 协议升级到同 UID 权限隔离的 Unix Domain Socket（0600）/ Windows ACL Named Pipe 本机共享 Daemon，使 Desktop 与 `peer` CLI 共用同一宿主实例，彻底消除跨进程 `host.lease` 竞争，并自然支撑 ADR 74 的内网自托管拓扑；同时 CLI 继续保留 `--standalone` 直连退路（不违背 ADR 129 的独立无副作用 CLI 能力）。
 
 ### 2.3 唯一能力主链与反向宿主能力桥（`ExternalRpcProvider`）
