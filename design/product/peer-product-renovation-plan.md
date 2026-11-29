@@ -1,5 +1,15 @@
 # Peer 当前产品改造计划
 
+## ADR 141 任务书与工作现场（2026-11-30，待实现）
+
+| 分期 | 对应工作包与退出条件 |
+|---|---|
+| Phase 1 | E06/E15 承接 PR #390 紧凑壳，核对可信折叠与原详情、执行控制和历史入口。 |
+| Phase 2 | E04/E05/E06/E09 承接事务 Store、四工具、五态、Needs You、独立线程、Desktop 与 Native CLI 接线及 TUI 只读。E15/E17 核对 P06/P10、C216–C218 的宽窄、键盘、IME、读位和焦点。 |
+| Phase 3 | 沿相同工作包验证实际 worktree 隔离、固定来源的可比轮对照与逐规则去重建单。 |
+
+各阶段分别绑定实现与验证回执，纳入最终组合时走 E13 发布门禁。[ADR 141](../../knowledge/decisions/141-bot-matter-brief-work-panel-and-thread-architecture.md) · [交互矩阵](./peer-interaction-standardization-matrix.md#adr-141-任务书与工作现场2026-11-30规范已接受) · [动效与过渡矩阵](./peer-ui-motion-transition-matrix.md#adr-141-任务书导航与回执连续性2026-11-30规范已接受)
+
 ## ADR 118 固定结果的来源状态
 
 P14，`15915dd7` 补来源状态及观察范围，`237b4ae5` 的 macOS 安装副本验证磁盘写满后保存失败、保留输入和显式重试。最终组合候选与系统辅助技术验收继续推进。见[实施台账](../../playbook/v0.1.0/interactive-results.md)。
@@ -37,7 +47,7 @@ P14，`237b4ae5` 完成普通回复与生成控件动作归属的 Electron 专�
 `4e3d1cb7` 已接 `/result N` 的固定摘要和有界初始条件表格。使用既有任务报告、焦点和工作区归属，实际终端渲染覆盖翻页、退出和错误作用域。CLI exec、Remote 与完整产品验收继续按 [IUI 台账](../../playbook/v0.1.0/interactive-results.md) 推进。
 
 创建时间：2026-10-23
-最后更新：2026-11-04
+最后更新：2026-11-30（登记 ADR 141 的待实现及候选门禁）
 
 > 状态：当前改造的分解与排序基线；已补齐全产品页面/组件交互状态及 UI/动效/过渡覆盖矩阵。E02–E04 P0、E05–E06、E07–E08、E09–E10、E11–E12 及 E15–E17 本批消费者已在隔离分支落地并完成内容/diff 审阅；候选验证待发布。其他工作包继续待实现/待核；历史分批交付不等于合入开发线；本轮按用户授权合并全部开放 PR，状态见下节。不安装或发布。
 > 定位：[路线图](peer-product-roadmap.md)决定押什么，[改造总纲](peer-transformation-charter.md)锁壳层与阶段，本文把当期体验收敛拆成有依赖和退出条件的工作包。产品方向仍以[北极星](peer-product-alignment.md)为准。
