@@ -1,6 +1,6 @@
 # ADR 57：Desktop 与 TUI 统一 Canonical Conversation History Projector
 
-> **2026-11-29 ADR 140 契约对齐。** §三的 canonical 历史投影承接 Bot 记忆的撤销血统。恢复和压缩后的请求中，仅投影仍有效的记忆及其派生内容，缺安全出处时按宿主规则降级。保留原会话事实、有效分界与工具调用配对。[ADR 140 §3.3](./140-bot-layered-readable-memory-and-long-term-governance.md#33-三层有界装配与相关性召回) · [§3.4](./140-bot-layered-readable-memory-and-long-term-governance.md#34-原生-worker-快照消费与撤销穿透)
+> **2026-11-29 ADR 140 契约对齐。** §三的 canonical 历史投影承接 Bot 记忆的撤销血统。恢复和压缩后的请求中，仅投影仍有效的记忆及其派生内容，缺安全出处时按宿主规则降级。保留原会话事实、有效分界与工具调用配对。[ADR 140 §3.3](./140-bot-layered-readable-memory-and-long-term-governance.md#33-稳定-l7-前缀与渐进披露) · [§3.4](./140-bot-layered-readable-memory-and-long-term-governance.md#34-原生-worker-快照消费与撤销穿透)
 
 > 2026-11-14 局部修订：[ADR 129](129-native-rust-cli-and-ratatui.md) 已接受（评审稿原编号 116），CLI 的技术终态改为 Rust / Ratatui；TS 与 Rust 的共享算法 / 资源 / 契约和 conformance 规则见 [ADR 131](131-native-cli-contract-storage-and-recovery.md)。仅替换 ADR 129 §3 点名的语言及直接共享实现条款，权限、Evidence、上下文准入与数据真源不变。这条迁移记录仅描述契约修订，切换与验收按对应候选另记。
 

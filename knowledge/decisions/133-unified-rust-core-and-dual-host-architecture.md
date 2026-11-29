@@ -1,6 +1,6 @@
 # ADR 133：全端统一 Rust Core 与双宿主融合终局架构
 
-> **2026-11-29 ADR 140 契约对齐。** §2 的 Rust 单核双宿主原则覆盖记忆策略、准入、索引与迁移。Desktop、CLI/TUI，以及 daemon、stdio 与 standalone 统一由 Rust Core 裁决和写入。Renderer 仅消费类型化投影与已提交回执。[ADR 140 §3.1–§3.2](./140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源)
+> **2026-11-29 ADR 140 契约对齐。** §2 的 Rust 单核双宿主原则覆盖记忆策略、准入、索引与迁移。Desktop、CLI/TUI，以及 daemon、stdio 与 standalone 统一由 Rust Core 裁决和写入。Renderer 消费类型化投影与已提交回执，宿主按 v2 契约接纳受管 Markdown 的外部编辑。[ADR 140 §3.1–§3.2](./140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源)
 
 创建时间：2026-11-16
 最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-29 记录：登记 C0–C4d 过渡文档的取代关系与 RC46 落地基线；2026-11-16 补充定案方案 B：彻底退出嵌入式 JS/TS Runtime SDK，不再维护“JS 外壳包一层调 Rust”的 npm 运行库；外部集成收敛至 `peer acp` / `peer exec` / `@peer-agent/protocol` / Rust crate）
@@ -94,7 +94,7 @@
    - 暴露稳定、可由多宿主（`peer-tui`/`peer-cli` 直接装配 + Electron Host 跨进程接入）共同消费的命令入口、结构化事件流、审批 Port、Capability Provider 注册表与受控只读查询投影；
    - 禁止继续让 `crates/peer-runtime` 以仅耦合单个终端实现的方式无限膨胀。
 2. **补齐 Rust Hook 生命周期与 Skill/Plugin 对齐**：
-   - 以 [runtime-sdk-boundary-architecture.md §0A.2–0A.3](../specifications/runtime-sdk-boundary-architecture.md#L41-L56) 与 [tui-hook-sdk-roadmap.md](../playbook/tui-hook-sdk-roadmap.md) 定义的语义为准：支持 `<userDataPath>/hooks/hooks.json` 与工作区 `.peer/hooks.json`，实现 `PreToolUse` / `PostToolUse`（`allow` / `ask` / `deny`）、高风险红线不可覆盖、超时/异常 fail-closed、以及 Hook 审计入同一 Evidence 账本；
+   - 以 [runtime-sdk-boundary-architecture.md §0A.2–0A.3](../specifications/runtime-sdk-boundary-architecture.md#0a2-sdk-hook-port-与-node-hook-host-的职责) 与 [tui-hook-sdk-roadmap.md](../playbook/tui-hook-sdk-roadmap.md) 定义的语义为准：支持 `<userDataPath>/hooks/hooks.json` 与工作区 `.peer/hooks.json`，实现 `PreToolUse` / `PostToolUse`（`allow` / `ask` / `deny`）、高风险红线不可覆盖、超时/异常 fail-closed、以及 Hook 审计入同一 Evidence 账本；
    - 在补齐 Hook 与对应能力前，不得声称 Rust Core 已具备取代 Desktop TS 运行时的完整对等条件。
 3. **跨语言单一契约事实源留在 `packages/protocol`**：
    - 延续 ADR 131（[跨语言契约、共享数据与恢复](./131-native-cli-contract-storage-and-recovery.md)）规则：过渡期及 Rust Core ↔ Electron JS 桥接期所需的全部消息形状、错误码、权限与 Evidence 契约及 conformance fixtures 仍在 `packages/protocol` 统一定义与生成校验，禁止 Rust 与 Electron 各自手写第二套协议副本。

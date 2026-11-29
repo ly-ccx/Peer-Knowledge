@@ -1,6 +1,6 @@
 # 85. 项目代理的宿主、输入与多入口（0.1.0 落地边界）
 
-> **2026-11-29 ADR 140 契约对齐。** 决策 6–8 的注册表、档案及远程范围继续适用。Bot 记忆目录改用 ADR 140 的 Ledger/派生/设备分类，统一合并全局设置与项目档案的有效策略。决策 11 在记忆档案范围以 RC.46 无损接纳、单根单写者和隔离兼容导出为准。经典会话 JSONL 与远程范围沿现有契约。[ADR 140 §3.1](./140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源) · [§5.1](./140-bot-layered-readable-memory-and-long-term-governance.md#51-rc46-零损接纳与回退保护)
+> **2026-11-29 ADR 140 契约对齐。** 决策 6–8 的注册表、档案及远程范围继续适用。Bot 记忆目录改用 ADR 140 v2 的 Markdown 真源、派生索引和设备治理分类，统一合并全局设置与项目档案的有效策略。决策 11 在记忆档案范围以 RC.46 无损接纳、单根单写者和隔离兼容导出为准。经典会话 JSONL 与远程范围沿现有契约。[ADR 140 §3.1](./140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源) · [§5.1](./140-bot-layered-readable-memory-and-long-term-governance.md#51-rc46-零损接纳与回退保护)
 
 创建时间：2026-09-26
 最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-15 记录：明确后台 `work_session` 的 L2 Playwright + `web_fetch` 网页隔离与 L1 用户资源标签归属，以及 ADR 87 展示交接契约）
