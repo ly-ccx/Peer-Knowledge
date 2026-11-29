@@ -104,7 +104,7 @@ peer
 
 - 总览与长期治理：`knowledge/architecture/22-tui-desktop-shared-runtime-and-host-governance.md`  
 - 本地能力对齐：`knowledge/architecture/desktop-cli-local-capability-parity.md`  
-- Provider 分叉：`knowledge/architecture/tui-desktop-provider-wire-gap-map.md`  
+- [Provider wire 分叉（2026-07 历史快照）](../architecture/archive/tui-desktop-provider-wire-gap-map.md)
 
 本 ADR **只规范发布与安装面**；共享内核 / 宿主分叉细节以 `22` 为准。  
 脚本面（`peer exec` 无头发起）见 `knowledge/decisions/65-cli-headless-exec.md`。
