@@ -19,7 +19,7 @@
 ## 2. 核心对象与五态
 
 - **Matter** 持有同 Bot 内稳定的 `matterId` 和显示编号 `#N`、来源、标题、目标、约束、`doneMeans`、状态及有序 `MatterActivity`。有独立可验证的交付、需要跨回合跟进，或用户明确要求立单时创建。普通问答直接回复。主聊天同时存在多个合理目标时先请用户选定。
-- **Run** 链接本事项的实际执行轮，定位到同 scope 的 `(sessionId, followUpEpoch)` 与来源版本。Session、GoalPlan、WorkingPlan 和 Evidence 保留各自事实。原地续作增 epoch 时保留前轮，轮内 steer 只追加活动，新 session 按宿主确认的替代谱系继承。Automation / Objective Watch 保留各自定义、长期意图与观察游标，通过获准的事件提供事项来源。
+- **Run** 链接本事项的实际执行轮，定位到同 scope 的 `(sessionId, followUpEpoch)` 与来源版本。执行绑定 Git 仓库时，Run 记录与置顶产物固定展示宿主从真实 `deliveryBinding` 和工作区探测核验的分支血统 `repo · baseBranch@shortSha → taskBranch` 与隔离形态 `worktree / 主工作区`，基线或分支事实缺失时按字段标缺，禁止用当前目录状态补推。Session、GoalPlan、WorkingPlan 和 Evidence 保留各自事实。原地续作增 epoch 时保留前轮，轮内 steer 只追加活动，新 session 按宿主确认的替代谱系继承。Automation / Objective Watch 保留各自定义、长期意图与观察游标，通过获准的事件提供事项来源。
 - **完成标准** Phase 2 采用一句话或轻量清单 `doneMeans`，条目可选 `open | met | waived`。`briefRevision` 审计约定变化，裁决记录目标版本、原 Evidence、理由及裁决者。交付前复核旧证据是否覆盖当前标准与目标版本。Phase 3 仅在实测有需求时再评估结构化验收项。
 
 | 状态 | 进入规则 |
