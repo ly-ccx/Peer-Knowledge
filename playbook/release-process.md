@@ -1,291 +1,108 @@
 # Peer Agent 发布流程
 
 创建时间：2026-07-27
-最后更新：2026-08-17
 
-> 用途：记录 Peer Agent Desktop、CLI 和开放 Runtime 的人工发版 SOP、职责边界与检查清单。
-> 执行型 Skill：代码仓内 `skills/release-process/SKILL.md`（本机根目录按 `AGENTS.md` 解析）
+最后更新：2026-12-01
 
-## 一、仓库职责
+本文用于发布 Peer Agent Desktop、原生 CLI/TUI 与同版本 npm 包。方案 A 以基于 `v0.1.0-rc.47`（`ada7cf6a5c8c6b6d87d90a542d98f9efa9e2acfb`）合入 `PeerAgent/dev/0.1.0` 的提交 `67316d9ddc10dc7da365726de15247b49f40a22a` 为同步基线。[Peer-Agent PR #407](https://github.com/ly-ccx/Peer-Agent/pull/407)
 
-Peer Agent 发布涉及两个解耦仓库：
+## 一、发布事实源
 
-| 仓库 | 本机根目录 | 发布职责 |
-|---|---|---|
-| `peer_agent` | 按 `AGENTS.md` 解析为 `$PEER_AGENT_ROOT` | 代码、版本戳、测试、构建、release notes、CHANGELOG、根 README 漂移检查、用户文档站、tag、CI 与 GitHub Release |
-| `peer-knowledge` | 按 `AGENTS.md` 解析为 `$PEER_KNOWLEDGE_ROOT` | 架构决策、版本规范、人工发布 SOP、故障经验与运维知识 |
+在按 [工作区规则](../AGENTS.md#本机路径解析) 解析的 `$PEER_AGENT_ROOT` 内执行发版。代码仓维护版本、发布说明、站点、校验、构建和发布流水线。知识仓维护决策和人工 SOP。两仓的改动各自提交并推送。
 
-原则：
-
-- 所有可执行代码改动必须落在 `peer_agent`。
-- `release-process` Skill 属于 `peer_agent` 工作空间，不能安装为全局 Skill。
-- 本文是人工可读 Playbook，不替代代码仓中的 Skill 和 CI。
-- `peer-knowledge` 的更新通常与产品发布准备一起完成，但不进入产品构建产物。
-
-## 二、事实源
-
-发布时按以下事实源工作：
-
-| 信息 | 事实源 |
+| 内容 | 代码仓事实源 |
 |---|---|
-| 发布版本 | `v<version>` git tag |
-| 工作区版本 | `peer_agent/VERSION` 与受管 package 清单 |
-| 版本一致性 | `peer_agent/scripts/check-version.mjs` |
-| 版本回写 | `peer_agent/scripts/stamp-version.mjs` |
-| 产品发布说明 | `peer_agent/release-notes/v<version>.md` |
-| 累积变更记录 | `peer_agent/CHANGELOG.md` |
-| 产品入口说明 | `peer_agent/README.md`（定位 / 安装 / 入口面 / 能力；**不是**变更日志） |
-| 用户文档站 | `peer_agent/docs/` |
-| 架构、规范和 SOP | `peer-knowledge/knowledge/`、`peer-knowledge/playbook/` |
-| 发布流水线 | `peer_agent/.github/workflows/release.yml` |
+| 固定发版列车与验证范围 | [`AGENTS.md` 的 Release Pull Request Gate](https://github.com/ly-ccx/Peer-Agent/blob/PeerAgent/dev/0.1.0/AGENTS.md#release-pull-request-gate) 和 [Validation Scope](https://github.com/ly-ccx/Peer-Agent/blob/PeerAgent/dev/0.1.0/AGENTS.md#validation-scope) |
+| 按序执行的发版操作 | 工作区级 [`skills/release-process/SKILL.md` v0.1.8](https://github.com/ly-ccx/Peer-Agent/blob/67316d9ddc10dc7da365726de15247b49f40a22a/skills/release-process/SKILL.md) |
+| CI 分流、平台校验与定时调度 | [`ci.yml`](https://github.com/ly-ccx/Peer-Agent/blob/67316d9ddc10dc7da365726de15247b49f40a22a/.github/workflows/ci.yml)、[`ci-platform.yml`](https://github.com/ly-ccx/Peer-Agent/blob/67316d9ddc10dc7da365726de15247b49f40a22a/.github/workflows/ci-platform.yml) 和 [`ci-nightly.yml`](https://github.com/ly-ccx/Peer-Agent/blob/67316d9ddc10dc7da365726de15247b49f40a22a/.github/workflows/ci-nightly.yml) |
+| 版本与发布面 | 发布以 Git tag `v<version>` 为准。工作区从根 `VERSION` 对齐受管 package 与 Cargo 清单及 `Cargo.lock`。 |
+| 产品说明与站点 | `release-notes/v<version>.md` 是用户更新日志的唯一内容源。`CHANGELOG.md` 记录累积变更，`README.md` 维护产品入口，`docs/` 由 Pages workflow 部署。 |
+| 产物、更新通道与 npm 发布 | [`release.yml`](https://github.com/ly-ccx/Peer-Agent/blob/67316d9ddc10dc7da365726de15247b49f40a22a/.github/workflows/release.yml) 与 CLI 安装器的 `packages/npm-cli/lib/platform.mjs` |
 
-详细版本规则见：
+## 二、冻结发版列车
 
-```text
-knowledge/specifications/06-version-management.md
-```
+先执行 `git status -sb`，在干净工作区或明确列出的改动集上工作，保留已有未提交工作和运行实例。与用户确认目标版本、目标分支和本轮用户可见变更。RC 使用约定的目标分支，例如 `PeerAgent/dev/0.1.0`。正式版目标为 `main`。受保护分支通过 PR 合流。
 
-Skill 范围规则见：
+1. 固定本班目标分支和已就绪的 PR 清单。核对 open PR，确认本班纳入项已合入目标分支。纳入项的未解决冲突或必过检查失败会阻断本班。无关 Draft 与下一班功能 PR 顺延至 Next RC，回执记录顺延项和原因。2026-11-30 的固定列车规则取代 2026-10-22 要求全仓 open PR 均合流的旧门禁。
+2. 多 Phase 大型需求优先在 `feat/<epic>` 特性集成分支上分批合入和验证。各批执行 L0/L1，收敛后用单一合并 PR 指向目标分支完成集成验收。
+3. 用 `git log` 与 `git diff` 核对上一发布 tag 到本班候选的实际变化，汇总用户可见的新功能、优化、修复、破坏性变更和已知问题。发版准备 PR 指向本班目标分支，使用 `release/**` 源分支触发 L2。将最终组合候选的 L2、视觉证据和合入范围绑定到实际发布提交。
 
-```text
-knowledge/decisions/58-local-skill-scope-and-workspace-mounting.md
-```
+## 三、方案 A 分层验证
 
-## 三、开始前确认
+### L0 · 单 PR 本地
 
-1. Peer Agent 当前活动工作空间应为已解析的代码仓根目录（`$PEER_AGENT_ROOT`），不要把本机绝对路径写进仓库。
+审阅 diff，执行改动范围内的静态检查（如 `fmt`、`clippy`、`typecheck`、`ui:check`、`ipc:check`、`check:packaged-main`）、受影响 crate 或包的单测和定向冒烟。用隔离数据验证相关失败、恢复与后续准入。纯文档和指令核对内容、引用和 diff。日常单 PR 禁止在本地重复执行全量 `pnpm test`、全量 `scripts/native-cli/verify.mjs` 或全量 200-Bot 烟测。
 
-2. Skills 页面中的 `release-process` 应出现在“工作空间 · peer_agent”，不得出现在“全局”。
-3. 确认目标版本与通道：
-   - Beta：`x.y.z-beta.N`
-   - Stable：`x.y.z`
-4. 确认当前分支、远端和工作树状态。
-5. 明确本次发布是否包含：
-   - Desktop
-   - CLI / TUI
-   - 开放 Runtime packages
-   - 用户文档站
-   - 根 `README.md` 更新（仅在触发条件命中时）
-   - 架构/规范/Playbook 更新
-6. 高风险动作（推送 tag、发布包、覆盖 Release）必须获得用户明确确认。
+需要 Desktop 定向烟测时，先构建工作区，并在 `target/` 准备 release `peer-native` 与 debug `vault-fixture`。在 macOS 运行 `pnpm --filter @peer-agent/desktop smoke:bots --l1-smoke`，在 Linux 运行 `xvfb-run -a pnpm --filter @peer-agent/desktop smoke:bots --l1-smoke`。烟测自行创建临时数据目录。
 
-## 四、发布准备
+### L1 · 日常 PR CI
 
-### 4.1 汇总变更
+`ci.yml` 的 `changes` 按整个 PR diff 分流，混合改动采用命中的检查组合。
 
-在 `peer_agent` 中比较上一发布 tag 与当前提交：
-
-```bash
-git tag --list 'v*' --sort=-v:refname
-git log <previous-tag>..HEAD --oneline
-git diff --stat <previous-tag>..HEAD
-```
-
-按用户可见功能、修复、工程变化和已知问题分类。
-
-### 4.2 更新产品发布资料
-
-必须检查：
-
-- `release-notes/v<version>.md`
-- `CHANGELOG.md`
-- `docs/changelog.html`（**硬门禁**：见下）
-- `docs/docs.html`
-- `docs/index.html`
-
-产品行为变化后，文档不能继续描述已删除的命令或过期流程。
-
-#### `docs/changelog.html` 硬门禁（禁止 stamp / tag 前跳过）
-
-`release-notes/v<version>.md` 写了**不等于**站点已更新。站点数据是**生成式**的：`pnpm build:changelog` 从 `release-notes/` 解析出 `docs/changelog-data/manifest.json` 与各版本 JSON；`docs/changelog.html` 只是按需加载的页面外壳，禁止手工维护数据（旧的 `var ENTRIES = [...]` 内嵌结构已废弃，`check:changelog` 会拒绝其回归）。
-
-发版前必须同时满足：
-
-1. `CHANGELOG.md` 含本版标题（如 `## 0.0.4-beta.N`）
-2. `pnpm build:changelog` 成功，随后 `pnpm check:changelog` 通过
-3. 本版中英段落与 notes 事实一致
-4. `docs/changelog-data/manifest.json` 的 `generatedAt` 为真实时间戳：生成器从 `release-notes/` 最近一次提交派生；`check:changelog` 拒绝 epoch 占位 `1970-01-01T00:00:00.000Z`（2026-08-15 前的旧生成器曾写死 epoch 0，线上曾长期携带该坏值）
-
-本地核验失败则**禁止**进入 stamp / tag。不要用“先发版再补站点”绕过。
-
-### 4.2.1 根 `README.md` 漂移检查（每次必做，条件更新）
-
-**检查必做；完整重写不默认。** 根 README 是产品入口页，不是 `CHANGELOG` / `release-notes` 的替代品。
-
-每次发版至少扫：
-
-1. 版本表述（是否仍写过时 early-development / 旧版本号；**不得引用尚未发布的版本**——无 git tag 且无 release note 的版本只能写「开发中」，不能写「当前 beta 通道」）
-2. 安装路径（`@peer-agent/cli`、`peer`、Desktop 开发/打包命令）与 **CLI 平台矩阵**（README 表述必须与 `packages/npm-cli/lib/platform.mjs` 的 `supported` 矩阵一致；当前仅 darwin-arm64 一等支持）
-3. 入口面（Desktop / TUI / CLI）
-4. 核心能力（Agent / Plan / Goal / Quick Chat / Browser·Workbench / MCP / Skills 等）
-5. 链接存活（相对链接与文档入口；禁止代码仓内 architecture 死链）
-6. 站点版本与发布态文案（`docs/docs.html` / `docs/index.html` 不得残留旧版本示例如 `v0.0.1-beta.*`，或未发布态文案如 `install (when published)`）
-7. 新用户可见能力闭环（本轮 CHANGELOG / notes 新增的能力必须显式决策：进 README 与落地页，或记录为有意暂不写）
-
-仅在命中触发条件时更新 README：
-
-| 触发条件 | 动作 |
+| 改动范围 | 执行的检查 |
 |---|---|
-| 纯 bugfix / 内部重构 / 文案微调 | 通常 **no-op**（记录已检查） |
-| 安装方式、入口面（Desktop / TUI / CLI）变化 | **更新** |
-| 主能力上线/下线或对外叙事变化 | **更新** |
-| Roadmap 大项完成态变化 | **建议更新** |
-| 文档结构迁移导致 README 死链 | **更新** |
-| 正式版（非 beta）或重大定位调整 | **更新** |
+| 仅 Markdown、`skills/**`、`release-notes/**` 或 `docs/**` | 只跑 `docs-check` 的 changelog、空白与相对 Markdown 链接检查，通常在一分钟内完成。 |
+| Rust crate、Cargo 配置、`scripts/native-cli/**` 或 `packages/protocol/**` | 启用 macOS 与 Ubuntu 的 `native-verify` 及 `ci-windows-rust`。纯 Rust CLI/TUI 改动跳过 Desktop 烟测。 |
+| App、包、脚本或 JS 工作区 | 启用 `desktop-prep` 与 `js-tests`。 |
+| Desktop、共享包、共享原生 Core（含 `peer-cli` 内的 `peer core --stdio` 入口）或能力改动 | 同时执行 `desktop-prep`、`js-tests` 与 `desktop-smoke-l1`。 |
 
-结果只允许：
+macOS 与 Ubuntu 各自的 `desktop-prep` 合并构建与静态检查（选中 JS/TS 或 L2 时），上传本次运行的 JS 和 Peer Core 构建，供下游 JS 测试和 Electron 烟测复用。CI 三端 Rust Job 使用 `Swatinem/rust-cache`。分支保护的必过汇总检查为 `ci-macos-14` 和 `ci-ubuntu-latest`。纯文档也由这两个汇总检查确认门禁状态，实际 macOS 构建 runner 为 `macos-15`。
 
-- `README: no-op` — 已检查，无需改
-- `README: updated` — 本轮已改并随发版准备提交
+### L2 · 最终组合候选
 
-非目标：不要把每条 bugfix 写进 README；不要把 README 当 CHANGELOG 用；不要在发版流程里维护 `peer-knowledge` 架构长文。
+`release/**` 源分支的 PR、CI 或烟测基建改动、push 至 `PeerAgent/dev/0.1.0`、Nightly，以及手动 `workflow_dispatch` 的默认 `mode=l2` 启用三端全量门禁。复核 `ci-macos-14`、`ci-ubuntu-latest`、`ci-windows-rust` 及 Desktop 分片结果。合并候选的 `desktop-e2e-l2` 在 macOS 和 Ubuntu 各执行全部四片。每片执行 `pnpm --filter @peer-agent/desktop smoke:bots --l2-shard <index>/4`。macOS 两台 runner 分别顺序执行 1、2 片和 3、4 片，Ubuntu 四片并行。
 
-### 4.2.2 开启开发线（与「发布」严格区分）
+第 1 片始终验证 200-Bot 目录正确性，记录列表 p50（100 ms）与搜索 p50（150 ms）。PR/push 超预算只记告警，正确性仍为必过项。Nightly 和显式传入 `enforce_catalog_performance: true` 的手动 L2 对超预算判失败。直接调用烟测默认严格执行预算，`--enforce-catalog-perf` 与 `--no-enforce-catalog-perf` 可覆盖 `PEER_ENFORCE_CATALOG_PERF=1|0`。
 
-开启 `x.y.z` 开发线（如 stamp `0.0.5-beta.1`）不是发布，只允许最小动作集：
+对最终组合候选集中执行一次标准视觉验收。在仓库外的临时目录运行 `pnpm qa:product:capture --output <evidence-dir>`，逐张审阅必查截图，在 `review.json` 记录具体观察，再运行 `pnpm qa:product:verify --output <evidence-dir>`。按 [产品回归手册](product-regression.md#2-发布前的一次完整执行) 执行 Capture、审阅和 Verify。该手册中的旧全仓合流条款已由本列车规则取代。记录审阅是否独立以及真实模型、安装包、平台和无障碍覆盖范围。保留失败和待验项。候选源码变化时，将所需检查和证据重新绑定到新候选。
 
-- `node scripts/stamp-version.mjs x.y.z-beta.1` 回写 `VERSION` / manifests；
-- `CHANGELOG.md` 顶部写 `## x.y.z-beta.1 - <date>` 段并注明「开启开发线」。
+### Nightly · 性能预算
 
-禁止：
+`ci-nightly.yml` 每日 18:00 UTC（北京时间次日 02:00）调用 `PeerAgent/dev/0.1.0` 上的 L2，并传入 `enforce_catalog_performance: true`。只有 `.github/workflows/ci-nightly.yml` 同步到默认分支 `main` 后，GitHub 才会激活定时触发。
 
-- 写 `release-notes/vx.y.z-beta.1.md`；
-- 运行 `build:changelog` / 提交 `docs/changelog-data` 变更；
-- 把该版本写进 README / 站点任何「当前 beta 通道 / latest」表述（只能写「开发中（尚未发布）」）。
+## 四、准备发布资料与版本
 
-「当前 beta 通道」只允许引用**已有 tag 且已有 release note**的版本。2026-08-15 曾因未定义本动作，出现「README 称 beta 通道为 0.0.5-beta.1、站点 manifest `latest.beta` 仍为 v0.0.4-beta.4」的分裂，已随本次修订记录。
+1. 写 `release-notes/v<version>.md`，各用一个 `<!-- locale:zh-CN -->` 和 `<!-- locale:en-US -->` 标记非空内容。将该版段落和相关 Unreleased 条目写入 `CHANGELOG.md`。涉及文档站更新时，中英文 notes 均交代用户可见变化。
+2. 检查 `docs/docs.html`、`docs/index.html` 的产品行为、安装、入口和版本文案，按实际变化更新。生成门禁要求在 stamp 和打 tag 前依次通过 `pnpm build:changelog` 与 `pnpm check:changelog`。核对 CHANGELOG 有本版标题，生成的 `docs/changelog-data/v<version>.json` 存在，manifest 包含本版，`generatedAt` 为有效的非 epoch 时间戳。每次从 notes 生成数据，禁止手工维护 `docs/changelog-data/` 或恢复内嵌 `ENTRIES`。
+3. 每版核对根 README 的已发布版本、安装方式与 CLI 平台、Desktop/TUI/CLI 入口、能力、链接及站点文案。用代码注册表核对移除和保留的入口，例如 [ADR 136](../knowledge/decisions/136-retire-qoder-cli-provider-and-gemini-oauth.md) 规定的渠道退役范围。按实际变化更新 README 和落地页，回执记录 `README: updated` 或 `README: no-op`。当前通道版本应有对应 tag 与 release note。
+4. 运行 `node scripts/stamp-version.mjs <version>` 对齐根 `VERSION`、受管 package 和 Cargo 版本，再运行 `node scripts/check-version.mjs`。保留生成检查的通过输出。将资料与版本改动纳入发版准备 PR，合流后复核最终候选的精确提交和证据。
+5. 架构、规范或发布流程有变更时，同步知识仓对应文档，各仓分别提交推送。
 
-### 4.3 更新知识库
+若本次只开启开发线，执行最小版本戳和标明「开启开发线」的 `CHANGELOG.md` 条目。首个开发版本只可写作「开发中」，此步骤禁止写 release notes、生成站点更新日志或标成当前通道。
 
-如果本次发布改变了以下内容，应同时更新 `peer-knowledge`：
+## 五、合流、打附注 tag 与流水线
 
-- 架构边界或关键数据流。
-- 对外协议和版本策略。
-- Skill、Plugin、MCP、权限或运行时治理规则。
-- 发版流程、回滚方式或故障处理方法。
-- 经验证可复用的开发经验。
+发版回执包含本班已合入 PR、顺延项及原因、目标分支精确提交、最终候选 L2 与视觉验收结果，以及未覆盖或尚未通过的项。L2 或文档、版本、来源门禁失败时暂停打 tag。终审人确认发版后，从合流后的目标分支上与已验证候选内容相同的精确提交创建附注 tag。正式版要求提交已包含在 `origin/main`。预发布 `alpha`、`beta`、`rc` 使用约定的目标分支。
 
-知识库文档要求：
+在隔离工作区取回目标分支与 tags，切到终审确认的候选提交并复核 `git rev-parse HEAD`。以下变量对应本次已确认的版本，无 `v` 前缀。
 
-- 文件名使用 kebab-case。
-- 文件开头包含“创建时间”和“最后更新”。
-- 记录为什么这样设计，不复制大量代码实现。
-- 可执行步骤应与代码仓真实脚本保持一致。
-
-如果知识库和代码仓都发生改动，两边分别提交；不要把知识库文件复制进产品仓。
-
-### 4.4 版本戳与一致性
-
-在 `peer_agent` 中执行：
-
-```bash
-node scripts/stamp-version.mjs <version>
-node scripts/check-version.mjs
+```sh
+RELEASE_TAG="v$version" RELEASE_COMMIT=HEAD pnpm release:source-check
+# 核验通过并获得发布授权后执行
+git tag -a "v$version" -m "$version"
+git push origin "refs/tags/v$version"
 ```
 
-版本脚本的受管文件列表优先于本文中的静态示例。
+推送 `v*` tag 触发 `release.yml`。先运行 `release:readiness-check`（含双语 notes、版本与 changelog 检查，以及版本戳无漂移核验）和 `release:source-check`，再解析 tag 的版本及通道并构建发布产物。
 
-## 五、发布门禁
-
-发版前至少检查：
-
-- 版本一致性检查通过。
-- 受影响包的 typecheck 通过。
-- 受影响测试通过。
-- Desktop renderer 可构建。
-- CLI 产物与 npm 安装路径可验证。
-- Runtime 公开包的 tarball 内容与外部宿主 smoke 通过。
-- release notes、CHANGELOG 和用户文档站已同步。
-- **硬门禁**：`pnpm build:changelog && pnpm check:changelog` 通过；manifest 的 `generatedAt` 非 epoch 占位且 `latest.<channel>` 与本版一致；核验失败不得 stamp/tag。
-- 根 `README.md` 已完成漂移检查；若命中触发条件已更新，否则记录 `README: no-op`。
-- 若有「开启开发线」动作：仅做了 4.2.2 允许的最小动作，未伪造发布态。
-- 本轮架构或流程变化已同步到 `peer-knowledge`。
-
-失败时停止后续 tag，不得用“先发布再补文档”绕过门禁。
-
-## 六、提交、Tag 与 CI
-
-发布准备文件应先提交到约定分支。推送 tag 前再次确认：
-
-```bash
-git status --short
-git log -1 --oneline
-node scripts/check-version.mjs
-```
-
-获得明确授权后，预发布 tag 可以从发布分支创建；**稳定版必须先合并 `main`，再创建正式 tag**：
-
-```bash
-git push origin HEAD
-# 正式版：通过 PR 将发布准备提交合并到 main
-git fetch origin main --tags
-git switch main
-git pull --ff-only origin main
-RELEASE_TAG=v<version> RELEASE_COMMIT=HEAD pnpm release:source-check
-git tag -a v<version> -m "<version>"
-git push origin v<version>
-```
-
-`v*` tag 触发 `.github/workflows/release.yml`。不要在未知脏状态或未经验证的提交上打 tag。
-
-来源规则与自动门禁：
-
-- 预发布 tag（`alpha` / `beta` / `rc`）允许来自发布分支。
-- 稳定版以 `main` 为正式代码事实源；`release:source-check` 会验证发布提交已被 `origin/main` 包含。
-- tag 版本必须与仓库 `VERSION` 一致。
-- Release workflow 在任何构建、GitHub Release 与 npm publish 前执行 `version:check` 和 `release:source-check`，失败则停止整条发布链。
-
-## 七、发布后核验
-
-依次检查：
-
-1. GitHub Actions 对应 tag 的 workflow 成功。
-2. GitHub Release 的标题、notes 和资产正确。
-3. Desktop 安装包与更新清单可下载。
-4. CLI 归档和 npm 安装面可用。
-5. Beta/Stable 通道与版本格式一致。
-6. `docs/` 用户站点展示新版本和更新日志；线上 `changelog-data/manifest.json` 的 `latest.<channel>` 为本版、`generatedAt` 非 epoch 占位。
-7. 根 `README.md` 检查结果已明确（`no-op` 或 `updated`）；若已更新，入口/安装/能力描述与本轮产品一致。
-8. 如修改了知识库，确认 `peer-knowledge` 的文档提交已推送。
-
-## 八、失败处理
-
-| 现象 | 处理 |
+| 发布面 | 验证与分发 |
 |---|---|
-| 版本检查失败 | 修正 `VERSION` 与受管 package 版本，不打 tag |
-| Tag 未触发 CI | 检查 tag 是否为 `v*`、是否已推送到正确 remote |
-| Release 缺资产 | 检查对应平台 job、打包步骤和上传权限 |
-| Pages 仍显示旧版本 / 「最新」仍是上版 | **硬门禁未过**：补 `CHANGELOG.md` + 重跑 `pnpm build:changelog && pnpm check:changelog`，再推 Pages 源分支；不要假设 notes 会自动进站点，也不要手工改 `docs/changelog-data/` |
-| `manifest.json` 的 `generatedAt` 为 `1970-01-01` | 旧生成器曾写死 epoch 0：升级 `scripts/build-changelog.mjs` 后重跑 `pnpm build:changelog && pnpm check:changelog` |
-| README 的 beta 通道与站点 manifest `latest.beta` 不一致 | 核对该版本是否有 git tag + release note；未发布开发线只能写「开发中」（见 4.2.2） |
-| 根 README 仍写旧入口/死链 | 执行 4.2.1 漂移检查；命中触发条件则更新，勿用 notes 顶替 |
-| Skill 在错误项目出现 | 检查是否错误安装到了 `~/.peer-agent/skills`，项目 Skill 应回到 `<workspace>/skills` |
-| 当前项目看不到 `release-process` | 确认活动工作空间是 `peer_agent`，不是 `peer-knowledge` |
+| Desktop | 以 Cargo 构建原生 `peer-native` 和 `peer-credential-helper`，用 electron-builder 在三端各自打包（`--publish never`）。收齐 macOS arm64 DMG/ZIP、Windows NSIS 安装包、Linux x64 AppImage 与 `.deb` 及各自的更新清单。macOS 产物须通过 Developer ID 签名和公证核验。 |
+| CLI/TUI | Cargo 构建 `peer-native`，按 `peer` 与 `peer-credential-helper` 同目录打包。当前支持 `darwin-arm64` 与 `linux-x64`。macOS CLI 复用已签名的 Desktop Helper 以保持 Keychain 身份一致。核对 `scripts/package-cli-archive.mjs` 生成的两份归档，以及无需 Node/Bun 的解包命令冒烟。 |
+| GitHub Release | `release` Job 收齐 Desktop 和 CLI 资产后集中发布，同一 tag 使用对应 notes。Desktop 预发布（含 RC）走 `beta` 更新通道，稳定版走 `latest`。 |
+| npm | GitHub Release 就绪后，`publish-npm` 检查库包内容并按 tag 通道发布。当前顺序为 `@peer-agent/protocol`、`@peer-agent/runtime-core`、`@peer-agent/runtime-sdk`，再发布从 GitHub Release 下载原生 CLI 的 `@peer-agent/cli` 安装器。npm dist-tag 分别用 `alpha`、`beta`、`rc` 或 `latest`。无 `NPM_TOKEN` 时跳过 npm publish。长期公开面收敛至 `@peer-agent/protocol` 和 `@peer-agent/cli`，两项 Runtime 包沿 ADR 54 / 133 在 `1.0.0` 前完成退役。 |
+| Pages | `pages.yml` 从相应 ref 的 notes 构建并上传 `docs/`。检查目标 tag 或符合路径触发条件的 `main` 推送对应的部署。 |
 
-如果 tag 已经公开，禁止静默移动或覆盖 tag；应根据影响选择修复发布或显式撤回，并记录原因。
+## 六、发布后核验与故障收尾
 
-## 九、Definition of Done
+- 核对 tag 对应的 Actions 运行、GitHub Release 标题与 notes、预发布标记及全部资产。验证 Desktop 安装包、对应通道更新清单、CLI 归档和适用时的 npm 版本及 dist-tag，分别记下结果。
+- 核对 Pages 部署运行，打开落地页、文档页与 changelog 页，验证线上 manifest 中 `latest.stable` 或 `latest.beta` 指向本版且 `generatedAt` 合法。核对 README 漂移结果和知识仓同步提交。
+- Pages 缺本版时，检查 notes、CHANGELOG、changelog 生成检查及 Pages workflow 的 ref 和部署结果。产物缺失时，检查对应平台构建、签名、公证、归档或上传步骤。记录失败证据并从受支持的步骤恢复。
+- tag 已推送且尚未发布时，先停止旧流水线、保留证据，并核对 GitHub Release 及 npm 版本是否已经存在。禁止静默移动公开 tag、覆盖已发布产物或重发已有 npm 版本。已有公开产物时按影响安排修复发布或授权撤回，并记录原因。
 
-- [ ] 版本号与通道已确认
-- [ ] `release-notes/v<version>.md` 已更新
-- [ ] `CHANGELOG.md` 已更新
-- [ ] **硬门禁**：`pnpm build:changelog && pnpm check:changelog` 通过，manifest `latest.<channel>` 为本版且 `generatedAt` 非 epoch 占位
-- [ ] 用户文档站已同步
-- [ ] 已完成根 `README.md` 漂移检查（版本口径 / 安装与 CLI 平台矩阵 / 入口 / 能力 / 链接 / 站点版本文案 / 新能力闭环）
-- [ ] 若命中 README 触发条件：已更新并随发版提交；否则记录 `README: no-op`
-- [ ] 若有「开启开发线」动作：仅做了 4.2.2 允许的最小动作
-- [ ] 相关架构、规范和 Playbook 已同步到 `peer-knowledge`
-- [ ] 版本一致性检查通过
-- [ ] 受影响测试、typecheck 和构建通过
-- [ ] 发布准备提交可追溯
-- [ ] 推送 tag 前获得明确授权
-- [ ] CI、Release、产物和文档站完成发布后核验
+## 七、关联决策
 
-## 十、关联资料
-
-- `knowledge/specifications/06-version-management.md`
-- `knowledge/decisions/48-cli-first-class-release.md`
-- `knowledge/decisions/54-open-runtime-public-packages-and-release-policy.md`
-- `knowledge/decisions/58-local-skill-scope-and-workspace-mounting.md`
-- 代码仓 `skills/release-process/SKILL.md`
-- `playbook/change-intake.md`
+- [版本管理](../knowledge/specifications/06-version-management.md)
+- [ADR 48 · CLI 一等发布](../knowledge/decisions/48-cli-first-class-release.md) 与 [ADR 129 · 原生 Rust CLI 和 Ratatui](../knowledge/decisions/129-native-rust-cli-and-ratatui.md)
+- [ADR 54 · Runtime 包与发布策略](../knowledge/decisions/54-open-runtime-public-packages-and-release-policy.md) 与 [ADR 133 · 统一 Rust Core 与双宿主架构](../knowledge/decisions/133-unified-rust-core-and-dual-host-architecture.md)
+- [ADR 58 · 工作区 Skill 范围](../knowledge/decisions/58-local-skill-scope-and-workspace-mounting.md) 与 [ADR 61 · 预发布通道自动毕业](../knowledge/decisions/61-beta-to-stable-channel-graduation.md)

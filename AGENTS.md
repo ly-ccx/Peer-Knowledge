@@ -1,5 +1,9 @@
 # Peer Knowledge
 
+创建时间：2026-06-25
+
+最后更新：2026-12-01
+
 Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构决策、设计规范、开发经验和运维流程。
 
 ## 最高工程指导
@@ -8,8 +12,9 @@ Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构�
 
 ## 关联代码仓
 
-- 代码仓名：`peer_agent`（package name: `peer-agent`，Electron + Vite monorepo）
+- 代码仓名：`peer_agent`（package name: `peer-agent`，Electron + Vite Desktop、原生 Rust Core 与 CLI/TUI monorepo）
 - 远程仓库：https://github.com/ly-ccx/Peer-Agent
+- Engineering Delivery Consensus、Validation Scope 和 Release Pull Request Gate 见代码仓 [`Peer-Agent/AGENTS.md`](https://github.com/ly-ccx/Peer-Agent/blob/PeerAgent/dev/0.1.0/AGENTS.md)。
 - 本地目录别名：`Peer-Agent`、`peer_agent`、`peer-agent`
 - 说明：本知识库只存知识，代码改动一律在该代码仓落地。
 
@@ -64,11 +69,19 @@ Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构�
 
 硬约束：意图有回执、行动有归属、执行有边界、结果有依据、中断可恢复、注意力归用户。复用 Frost/`--ui-*`、共享 SVG 与动效/焦点/滚动 seam；不能以点击、timer、动画或助手文本冒充权限、执行成功或 Evidence。
 
-开发共识（2026-11-03）适用于全部后续修改，详见 [工程哲学与开发共识](knowledge/architecture/00-engineering-philosophy.md)：实现者承担验证与已有状态恢复责任，用户不承担试错验收。代码改动须自动执行与范围相称的定向验证，相关失败必须定位、修正并保留记录；完整发布门禁仍针对最终组合候选。纯文档/指令改动只做内容、差异与一致性审阅。本条取代 2026-10-22 的日常不自动验证约定，以代码仓 AGENTS 的最新 Engineering Delivery Consensus / Validation Scope / Release Gate 为执行准则。不得把候选补丁、PR 或 CI 通过单独称为原任务已恢复。
+开发共识（2026-11-03）适用于全部后续修改。实现者承担验证与已有状态恢复责任，须执行与改动范围相称的验证，定位和修正相关失败并保留记录。存量恢复需要实际恢复证据。纯文档与指令改动核对内容、引用和差异。本共识取代 2026-10-22 的日常不自动验证约定。详见 [工程哲学与开发共识](knowledge/architecture/00-engineering-philosophy.md)。
 
 全产品存量登记见 `design/product/peer-interaction-standardization-matrix.md` 与 `design/product/peer-ui-motion-transition-matrix.md`；具体排程见 `design/product/peer-product-renovation-plan.md`。新增或改变页面、组件与状态时，同步对应矩阵和改造任务；静态已存在不等于候选验收已通过。
 
 规范定义应有行为，不表示存量已全部实现。知识只沉淀在本仓，运行时实现仍落代码仓；新增权限、Evidence、协议、System Context 或存储边界仍按 A/B 分级治理。
+
+## 分层验证与固定发版列车（2026-11-30）
+
+- **L0** 单 PR 本地执行相关静态检查、受影响 crate 或包的单测与定向冒烟。日常单 PR 禁止在本地跑全量 `pnpm test`、全量 `scripts/native-cli/verify.mjs` 或全量 200-Bot 烟测。
+- **L1** 代码仓 CI 按整个 PR diff 选择文档、Native、JS 和 Desktop 检查。纯文档仅执行 `docs-check` 的内容检查，`ci-macos-14` 与 `ci-ubuntu-latest` 仍为必过汇总检查。多阶段需求优先在 `feat/<epic>` 按 L0/L1 分批集成，最终通过单一 PR 验收组合改动。
+- **L2** 三端校验、macOS 与 Ubuntu 的四片 Desktop 烟测及标准 `qa:product:capture` 视觉验收在最终组合候选集中核对一次。候选源码变化后，以新候选重新绑定验证证据。
+- **Nightly** 每日 18:00 UTC（北京时间次日 02:00）对 `PeerAgent/dev/0.1.0` 运行 L2 并严格执行 200-Bot 列表与搜索 p50 预算。GitHub 在调度文件进入默认分支 `main` 后启用定时触发。
+- **发版列车** 冻结本班目标分支和已就绪 PR，逐项核对合流与必过检查。无关 Draft 与未完成工作顺延至后续列车，记录顺延原因。固定列车规则取代 2026-10-22 的全仓合流要求。推送 tag 前核对已验证的目标分支提交与发版回执。详见 [发版流程](playbook/release-process.md)。
 
 ## 其他产品与交付入口
 
