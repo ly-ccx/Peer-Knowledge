@@ -2,9 +2,9 @@
 
 创建时间：2026-11-30
 
-最后更新：2026-11-30（定案）
+最后更新：2026-12-01（登记 Phase 2A/2B 开发线合入与专项验证）
 
-状态：Accepted（2026-11-30 项目主人拍板。架构与体验约束生效，代码实施和发布验收由独立候选承担）
+状态：Accepted（2026-11-30 项目主人拍板。架构与体验约束生效，Phase 2A/2B 已合入开发线，发布验收另记）
 
 级别：A（事项存储、命令与协议、System Context、交付与执行准入）。包含 B 级宿主接线与 C 级界面表达。
 
@@ -75,7 +75,7 @@ Automation / Objective Watch 自动建单默认关闭。Phase 3 按单条规则�
 | `comment_matter` | 幂等追加评论、跟进请求或裁决说明，校验引用；评论本身不授予执行。 |
 | `dispatch_matter_run` | 冻结 Matter 约定和执行关系，走统一 Supervisor。用 `message_session` 续作同 Worker，用 `spawn_session` 承接新任务。仅返回实际获准结果及来源身份。 |
 
-`peer-core-rpc` 的 `project.matter.*` 提供版本化读写契约，Desktop 通过受信桥接投影。Phase 2 同步提供 Native CLI `peer bots matter list/show/comment`（有界只读与同契约评论）及 TUI 只读视图，动作和回执统一由 Rust Core 判定。工作现场、事项及子 Agent 执行共享单顶栏面包屑，例如 `peer-dev > #27 标题 > 🐱 R3 实现`。
+`peer-core-rpc` 的 `project.matter.*` 提供版本化读写契约，Desktop 通过受信桥接投影。Phase 2 同步提供 Native CLI `peer bots matter list/show/comment`（有界只读与同契约评论）及 Native TUI 只读视图（当前 Bot 内按 `F6` 开关列表，Enter 打开详情），动作和回执统一由 Rust Core 判定。事项及子 Agent 执行共用单个 `44px` 顶栏面包屑，例如 `peer-dev > #27 标题 > 🐱 R3 实现`。
 
 ## 4. 协议、恢复与关联边界
 
@@ -92,4 +92,6 @@ Automation / Objective Watch 自动建单默认关闭。Phase 3 按单条规则�
 | Phase 2 · Matter 主链 | Rust 事务 Store、四工具、快捷决策卡、独立线程、Desktop/Native CLI 联通与 TUI 只读。验证多客户端编号/CAS、同键回放、断流重启与未知副作用对账、权限与擦除反测、A/B 交错回复及前缀逐字节一致、等待唤醒与交付门、真实 worktree 才允许的 1 写 + 1 只读。 |
 | Phase 3 · 隔离扩展 | 不重叠 worktree 多写、来源冻结且口径可比的轮次对照、逐规则去重自动建单。验证共享活目录拒绝并发、全局配额/同目标互斥、不可比时注明原因与原证据可查，以及重放、冷却、暂停与默认合并。 |
 
-分别给源码实现、定向验证和最终组合发布候选登记回执。使用隔离数据根、真实 Core 协议和宿主入口验证权限、恢复与工作树行为。验收包括 Desktop 键盘、IME、焦点与读位，以及终端对等；正式发布沿全量门禁。本文交付范围为已接受的架构与体验约束。
+分别给源码实现、定向验证和最终组合发布候选登记回执。使用隔离数据根、真实 Core 协议和宿主入口验证权限、恢复与工作树行为。验收包括 Desktop 键盘、IME、焦点与读位，以及终端对等；正式发布沿全量门禁。
+
+Phase 2A/2B 已合入 `PeerAgent/dev/0.1.0` `fdeb9e6a097c91716f476eff71c0f4dec3c2ec63`，覆盖 SQLite WAL 事务 Store、Desktop 工作现场与详情、Native CLI 和 TUI。候选 `efa84a5ef8f39a9ed42cb48583fc04e3782cac34` 已通过隔离 Electron 专项、Native CLI 集成与 TUI PTY，三端 PR L2 门禁通过。最终组合候选沿独立发布门禁验收。[Peer-Agent PR #411](https://github.com/ly-ccx/Peer-Agent/pull/411) · [PR L2](https://github.com/ly-ccx/Peer-Agent/actions/runs/46608144338) · [交互覆盖矩阵](../../design/product/peer-interaction-standardization-matrix.md#adr-141-任务书与工作现场2026-11-30规范已接受)

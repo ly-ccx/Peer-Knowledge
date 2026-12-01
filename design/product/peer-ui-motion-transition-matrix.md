@@ -14,7 +14,9 @@ P33/P36、C002/C026。T05/T07/T09 沿共享折叠及窗口交接，返回原渠�
 
 ## ADR 141 任务书导航与回执连续性（2026-11-30，规范已接受）
 
-P06/P10、C216–C218，待实现及候选验收。T01/T05/T08/T09 沿现有宽窄容器、折叠和单顶栏面包屑衔接工作现场、事项及 Run，按 Bot 与事项身份保留焦点、展开和阅读位置，拒绝迟到旧投影。T06/T07 按宿主接收、决定结算与交付回执更新，选项或文字答复失败保留输入，真实结算后才清对应高亮。后台唤醒和列表重排保持读位，减少动效时保留完整静态终态。TUI 沿本机终端静态只读视图。[交互设计](./peer-matter-brief-and-work-panel-design.md)
+P06/P10、C216–C218、U10/U13、T02/T03/T08/T09。Phase 2B 已合入 `fdeb9e6a097c91716f476eff71c0f4dec3c2ec63`。工作现场平贴停靠或窄屏覆盖，事项与 Run 共用 `44px` 顶栏。以原 Bot、Matter 和 Run 身份交接焦点、展开与读位。选区临时离开可视区时浮层静默隐藏，再次可见后重定位。真实 Core 通知保持可见列表锚点、展开态与焦点。T06/T07 以真实决定回执更新活动、清除对应高亮，失败保留输入。Native TUI `F6` 为静态只读。[Peer-Agent PR #411](https://github.com/ly-ccx/Peer-Agent/pull/411) · [交互设计](./peer-matter-brief-and-work-panel-design.md)
+
+隔离 Electron 实测中，工作现场和详情的常规持续动画仅进行中图标旋转，`prefers-reduced-motion` 下动画数为 `0`。窄屏抽屉和遮罩沿共享过渡，减少动效时直接到终态。深浅主题切换首帧和次帧的中性行与胶囊直接用目标主题底色。后台重读成功后收敛恢复入口，并核对原对话。候选 `efa84a5ef8f39a9ed42cb48583fc04e3782cac34`。最终组合发布验收见 E13。[PR L2](https://github.com/ly-ccx/Peer-Agent/actions/runs/46608144338)
 
 ## ADR 140 记忆来源与治理交接（2026-11-29，规范已接受）
 
@@ -551,10 +553,10 @@ U01/U03/U05/U06/U07/U08/U14/U15 的设置、新建、模型、档案消费者已
 | U07 Checkbox/Switch/枚举/Slider | S boolean-controls 原生 checkbox/role=switch；AppearanceSlider/ReasoningEffort/EffortRange；S E15 C210 本地 radio、嵌套 Switch 键盘不触发卡片、真实开关回执与逐项 pending | E08/E15 当前消费者已审阅；V 真实设备/读屏/其他 slider/switch 与未知回执 | P1 · E06/E08/E15 |
 | U08 搜索/Dropdown/菜单/tooltip | S Dropdown/CascadingMenu/OverflowMenu/查找/tooltip 共用层级、IME/Tab/外点/归焦；过滤 radio、真实 listbox；E08-F2 模型浮层承接配置失败恢复，入口保留状态提示；E16/E17-F4 AppMenu 共享入退场、关闭即停用 | S E08 C114 纳入共享层级/IME/roving，浏览不写入；G07 已审阅；V 无模型/失效与跨窗口 | P1 · E03/E06/E15 |
 | U09 tabs/分段/资源标签 | S Capability/Workbench/档案/Resource tabs 有键盘/roving/panel；昂贵视图手动激活，关闭回相邻；S E15 Capability/Skills tabs 改复用 C210，同 panel 关联、焦点/选择分离 | G05/E06/E15 当前消费者已审阅；V RTL/多实例/失效/动态关闭和 guest | P1 · E06/E15/E17 |
-| U10 行/列表/卡/表格/图表 | S BotRow/TasksTab/AttentionSheet、SettingsGroup、UsageStats/Automation 表格、WorkStream；E12 Desktop 四页续读、TUI 50 条公共投影、远程单页/ID 去重/显式缺口与锚点；S E15 installed/available 读失败保快照，文件创建原 scope，E16 FLIP 收尾 | a0ae1a33 对话重复 key 修复，基础列表/对话点查通过；当前路径已审阅；V 跨列 remount 焦点/锚点与真实大列表，其他列表仍待核 | P1 · E05/E07/E11/E12/E15 |
+| U10 行/列表/卡/表格/图表 | S BotRow/TasksTab/AttentionSheet、SettingsGroup、UsageStats/Automation 表格、WorkStream；E12 Desktop 四页续读、TUI 50 条公共投影、远程单页/ID 去重/显式缺口与锚点；S E15 installed/available 读失败保快照，文件创建原 scope，E16 FLIP 收尾；Phase 2B Matter 五态、独立旧会话组、`24px` 认领按钮和三段详情，真实决定结算更新时间线与提示 | a0ae1a33 对话重复 key 修复，基础列表/对话点查通过；当前路径已审阅；V 跨列 remount 焦点/锚点与真实大列表，其他列表仍待核；PR #411 实测原行重读保持锚点/折叠/焦点，认领后编号与旧行同步更新 | P1 · E05/E07/E11/E12/E15 |
 | U11 模态/抽屉/面板/原生弹选 | S modal/push/anchored 共用逻辑父子；Overlay native inert/Tab/focusin、允许自有 portal、幂等退场/恢复触发者；未保存提示保留可辨识的编辑背景，窄容器动作换行；S E16/E17 共享 visualMotion 处理退出拒绝/无事件/隐藏，rail 重开取消旧退出 | 当前路径已审阅；V 嵌套/源消失/反向/归焦/原生窗口 | P1 · E06/E11/E15/E17 |
 | U12 消息/过程/决策/结果 | S CardView 不再 generic ok→done；实际 approval/current card + 当前核验/验收真源；TUI cancel 独立不授予执行；S E17 经典授权点击立即交原宿主回调，问题关闭只清显示 footprint；计划审批行在窄容器换行，终态沿原只读回执，无新增动效 | E04/E11/E16/E17 当前路径已审阅；V 迟到/过期/跨入口事实/实际焦点，不从动画造许可 | P0 事实 · E04；P1 表达 E11/E15/E17 |
-| U13 附件/引用/产物/媒体预览 | S QuoteChip/ReplyAnchors、BotAttachments、ImageLightbox、Markdown/Source/Diff viewers | S E09/G08 图片/文本/元信息、原 ID 定位、Evidence/文件分别可达和失败重读已审阅；V OS/解码/旧源/局部阅读/长内容与键盘 | P1 · E09/E15/E17 |
+| U13 附件/引用/产物/媒体预览 | S QuoteChip/ReplyAnchors、BotAttachments、ImageLightbox、Markdown/Source/Diff viewers；Phase 2B 选区暂离可视区时保身份、隐藏并禁用浮层，重新可见时重定位。任务书保固定产物和 Evidence 入口 | S E09/G08 图片/文本/元信息、原 ID 定位、Evidence/文件分别可达和失败重读已审阅；V OS/解码/旧源/局部阅读/长内容与键盘；PR #411 核对选区恢复及原对话重新读取 | P1 · E09/E15/E17 |
 | U14 设置/资料/能力/自动化编辑 | S SettingsGroup、12 个公开设置分区、bot 五 tab、能力/自动化各表单；E08-F2 模型反馈归原控件/设置组；S E15/E17 Skills/MCP reader/真实回执、敏感编辑 dirty 离开/显式舍弃；无新增缓存 | E08/E10/E15 当前消费者已审阅；`2fdaf1b1` 自动化搜索提示及记忆正文使用现有正文色，V 候选对比度/外部变化/未知/部分写入与未触及表单 | P1 · E07/E08/E10/E15/E17 |
 | U15 空/加载/失败/失效/恢复与通知 | S 对话渐进读取、pending/stop/error、updater phase、后台记录、受管 surfacing 与通知；E12 bootstrap 重读/旧壳层与历史继续，E11 远程详情/设备保快照；S E15 能力/Skills/MCP 真空只由成功读取确认，失败保快照/重读、数量未确认 | E08-F2 模型保存不插对话小字，失败/待恢复仍可见；当前路径已审阅；V OS/迟到/未知/部分写入与真实通知，不批量判定其他空态 | P0 关键事实 E04；P1 E10/E11/E12/E15 |
 | U16 跨宿主与可访问性 | S E11 按 host 对照事实、输入、许可、恢复；终端主题原语/焦点，远程原生表单/静态状态；CLI/ACP 图形态 N/A；S E15 Gateway 原生表单角色适配、coarse target/强制颜色，不照搬 Desktop CSS | 当前路径已审阅；V 真终端/软键盘/读屏/200%/跨窗口/安装、完整视觉对照 | P1 · E11/E13/E15 |
@@ -595,14 +597,14 @@ UI 的交付单位是“一个角色 + 全部适用状态 + 实际消费者”�
 | ID / 全链路场景 | 当前来源→目标、状态和实现基础 | 缺口与必须保留 | 排程 / 任务 |
 |---|---|---|---|
 | T01 导航/换机器人/任务 | S BotListShell/任务现场/HistorySheet、经典 activePage、TUI view、remote selected；E11 TUI 先保存后关闭/卸载切换，远程按 bot 保草稿/读位和旧请求隔离；S E17 tools 离开也经 dirty guard，MCP 表单当前编辑不静默丢失 | 本机同 bot 的设置/能力/自动化往返、草稿保留点查通过；当前路径已审阅；V 原生/旧源/跨窗口/未知与真实 IME；背景不夺焦点 | P0 输入 E02；P1 E05/E11/E17 |
-| T02 模态/抽屉/嵌套 | S Overlay/Drawer/focus scope、档案→现场→Evidence、confirm；S E17 表单 dirty 在退场前决定；Overlay/档案/rail 中断共用清理 | 当前路径已审阅；V 嵌套/反向/源消失/原生关闭与归焦 | P1 · E06/E17 |
-| T03 菜单/提示/锚定 | S Dropdown/CascadingMenu/Tooltip、anchoredOverlay | S E08 统一模型菜单加入 shared owner/键盘/锚点失效关闭；E17-F4 设置应用菜单补入退场与静态终态，动作不等动画；V 定位/窄窗/真实跨窗口/反向与归焦 | P1 · E06/E11/E17 |
+| T02 模态/抽屉/嵌套 | S Overlay/Drawer/focus scope、档案→现场→Evidence、confirm；S E17 表单 dirty 在退场前决定；Overlay/档案/rail 中断共用清理；Phase 2B 工作现场窄屏模态抽屉与遮罩沿共享关闭/归焦，减少动效直接落静态 | 当前路径已审阅；V 嵌套/反向/源消失/原生关闭与归焦；PR #411 实测开合、真实关闭按钮、快速反向与焦点归还 | P1 · E06/E17 |
+| T03 菜单/提示/锚定 | S Dropdown/CascadingMenu/Tooltip、anchoredOverlay；Phase 2B 选区浮层随可见正文矩形重定位，暂时不可见时隐藏禁用。清空、跨正文、失焦与原操作收尾沿原链 | S E08 统一模型菜单加入 shared owner/键盘/锚点失效关闭；E17-F4 设置应用菜单补入退场与静态终态，动作不等动画；V 定位/窄窗/真实跨窗口/反向与归焦；PR #411 核对窄屏覆盖、滚动暂离与重获选区 | P1 · E06/E11/E17 |
 | T04 标签/分段/分区 | S SettingsPage、BotDrawerSegments、ResourceTabStrip、CapabilityTabs、模型面板；S E15/E17 Capability/Skills tabs 和 MCP radio 共用 C210；切离 MCP 经 guard | 当前消费者已审阅；V 快速竞争/失效选择/旧设置消费者与真实焦点 | P1 · E06/E08/E15/E17 |
 | T05 折叠/展开/详情 | S SettingsDisclosureContent、BotProcess、ReplyDetails、问题 dismissal；S G12/E16/E17 无 API/拒绝/无事件静态收尾，原问题持焦点才交本地 composer | 当前实现已审阅；V 反向/卸载/旧闭包/背景解决不夺焦点/真实系统 | P1 · E05/E06/E16/E17 |
 | T06 待发/接收/连续回复 | S shared recovery kernel + device store，完整 envelope 先保存；匹配 input/public echo 确认，同 ID retry；30秒只结束界面等待；E11 远程匹配原 requestId+ok+received 才确认、手动同 ID 重试；S E16 静态/后台直接交出已收到文本，停止显示泵；无新请求/正文 | E07/E17-F3 连续回复别名定位保留且不占段落间距；E08-F2 模型设置不插入对话布局，保存反馈留原位置；E02/E11/E16 当前路径已审阅；V 正文/思考/工具交接/取消、未知与真实宿主 | P0 · E02/E03；P1 E11/E16/E17 |
 | T07 决策/执行/核验/交还 | S 结构化 approval/current card 与 lifecycle/verification/acceptance 真源分开；旧展示记录不盖当前授权/验收；S E17 经典授权立即交原回调，同展示对象防重；移除动画派发延迟 | E04/E16/E17 当前路径已审阅；V 宿主 grant/过期/拒绝/取消/未知/核验与签收分开 | P0 · E04；P1 E17 |
-| T08 列表增删/排序/分页 | S BotList/TasksTab/Memory/Files、MessageQueue、WorkStream/virtual pager；E12 Desktop 四页衔接、远程单页/显式缺口/锚点、TUI 同目标在途公共页合并；S E15/E17 文件名失焦保留/显式创建，原 scope 回执、失败留现场/条件归焦；E16 FLIP 中断 | 本机历史阅读模式与单个回最新点查通过；当前路径已审阅；V 完整树键盘/目录并发/跨列 remount 焦点与实际阅读，其他列表仍 V | P1 · E05/E06/E10/E11/E12/E17 |
-| T09 预览/分栏/最大化 | S ImageLightbox/Document/Browser、WorkbenchResize、档案 push/cover；S E16 push 档案的隐藏/偏好与静态退出已接共享收尾 | 当前路径已审阅；V guest/resize/窄窗/旧源/真实辅助技术，PR204 待集成 | P1 · E06/E09/E17；共享元素 P2 E14 |
+| T08 列表增删/排序/分页 | S BotList/TasksTab/Memory/Files、MessageQueue、WorkStream/virtual pager；E12 Desktop 四页衔接、远程单页/显式缺口/锚点、TUI 同目标在途公共页合并；S E15/E17 文件名失焦保留/显式创建，原 scope 回执、失败留现场/条件归焦；E16 FLIP 中断；Phase 2B Core 通知静默重读按 Matter 身份保持焦点、折叠与读位，认领及决定结算消费真实回执 | 本机历史阅读模式与单个回最新点查通过；当前路径已审阅；V 完整树键盘/目录并发/跨列 remount 焦点与实际阅读，其他列表仍 V；PR #411 实测可见锚和展开/焦点连续性、Run 往返与已结算行更新 | P1 · E05/E06/E10/E11/E12/E17 |
+| T09 预览/分栏/最大化 | S ImageLightbox/Document/Browser、WorkbenchResize、档案 push/cover；S E16 push 档案的隐藏/偏好与静态退出已接共享收尾；Phase 2B 主区实测宽度决定 `344px` 平贴或覆盖抽屉，对话 flex 子项 `min-width: 0`，辅助区贴底 | 当前路径已审阅；V guest/resize/窄窗/旧源/真实辅助技术，PR204 待集成；PR #411 实测 `380 × 760px` 窄屏抽屉右距 `0px`、无根级横向溢出和双主题首/次帧底色 | P1 · E06/E09/E17；共享元素 P2 E14 |
 | T10 启动/主题/升级/宿主恢复 | S bootstrap reader/真实就绪、AppearanceProvider、VersionBadge/updater、host lease/恢复投影；E12 删除 minHold、按真实就绪/失败重读保旧壳层，E11 模式/页面恢复使旧请求失效 | G10 当前实现已审阅；V 主题保编辑/徽标承接/关窗不取消、未知执行不重放、备份一致性/身份与安装包恢复 | P1 · E11/E12/E16/E17 |
 
 ## 5. 发布验收与进度记账
