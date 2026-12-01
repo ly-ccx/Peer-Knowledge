@@ -106,5 +106,5 @@
 - `PeerAgent/dev/0.1.0`、`origin/main`、`refs/heads/docs/change.md` 和「分支 docs/review.md」不能点成文件。
 - `apps/desktop/scripts/example.mjs` 在机器人根内时打开源码；不在任何允许根时，失败页写出项目根并提供查找，不搜整盘。
 - 同一回复只有一条成功的 `read_file` 绝对路径，且该路径在允许根内时，短引用打开这一条，不打开同名的另一份。
-- 允许根之外的绝对路径，包括工具曾经读过的 `/tmp/...`，得到 `scope_denied`，不把父目录变成新根。
+- 允许根之外的绝对路径，包括工具曾经读过的 `/tmp/...`，在通用或后台读取中继续得到 `scope_denied`。用户显式点击的单文件预览适用 [ADR 108-bot 的 2026-12-01 修订](108-bot-reply-document-preview.md#2026-12-01-显式单文件预览)，不把父目录变成新根。
 - Markdown 默认正文，代码和 CSV 默认源码，图片默认预览，PDF 不出现正文，主按钮是系统默认程序。
