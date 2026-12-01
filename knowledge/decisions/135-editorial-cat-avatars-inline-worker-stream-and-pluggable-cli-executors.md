@@ -3,7 +3,7 @@
 > **2026-11-29 ADR 140 契约对齐。** §3 的 Bot 抽屉内接入记忆四区和 ReplyContext 定位。§4 的可插拔执行器保持各自授权和事实边界，ADR 140 的 `DelegatedWorkContext` 快照只覆盖原生 Worker。外部 CLI 记忆交接须单独定案。[ADR 140 §3.4](./140-bot-layered-readable-memory-and-long-term-governance.md#34-原生-worker-快照消费与撤销穿透) · [§3.6](./140-bot-layered-readable-memory-and-long-term-governance.md#36-desktop-治理定位与真实可观测性)
 
 创建时间：2026-11-25  
-最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-25 记录：初版定案：确立路线 A 自然毛色绘本猫、侧栏树 + 对话流内联任务动态 + 输入框汇总条三位一体流转模型、自家小猫 CLI 优先的 `ExecutorIcon` 抽象，以及后续多 CLI 执行器 Control Plane / Worker Runtime 边界）
+最后更新：2026-12-01（§2.1 同步已合入的方案 A 探头猫。§3 / §4 的 ADR 140 衔接见页首 2026-11-29 修订）
 状态：Accepted（阶段 1 桌面端视觉、侧栏与内联任务流体验授权立即实施；阶段 2–4 多 CLI 执行器适配按本 ADR 架构边界分期落地，代码实施与发布验收另记）  
 级别：A（产品核心视觉身份、Bot ↔ Worker 跨区域流转契约、Rust Core Control Plane 与外部 Coding Agent CLI 执行器隔离与核验边界）  
 关联：
@@ -44,26 +44,27 @@
 1. **真实自然毛色 + 哑光绘本水粉调色板（Matte Gouache）**：
    - 全面禁止将猫脸/猫毛整体涂成荧光绿、霓虹粉、亮紫、天青等非自然色。
    - 全部 8 款内置角色统一采用温暖、低饱和的真实猫毛色与纸感配色（炭黑、奶白、三花暖橘、雾蓝灰、拿铁米棕、焦糖棕、奶牛黑白、燕麦灰褐），在浅色霜纸与深色静谧两种主题下均保持清晰轮廓与柔和对比。
-2. **极简 3/4 微侧脸五官 + 柔圆领口底座**：
-   - 五官保持极致克制：仅保留两颗略偏左的 **3/4 视角细长豆豆眼** 与一枚若有若无的微柔鼻点（黑猫可纯豆豆眼）；**严禁画卡通三角鼻、`w` 嘴与外伸棍状胡须**。
-   - 每只猫底部配一弯柔和收口的**圆弧领口/围巾/胸毛底座**（无平切硬底边），赋予绘本肖像的安定感而非漂浮贴纸感。
-3. **靠「自然花色 + 克制微配饰」区分 8 只角色，兼容既有 8 键协议**：
-   - **严格保留** `@peer-agent/protocol` 中被单测锁定的 `BOT_AVATAR_SHAPES`（8 键）与 `BOT_AVATAR_COLORS`（8 色）定义，不破坏已有 `profile.json` 持久化与确定性哈希测试：
+2. **左下角 19° 探头构图**：
+   - 猫从头像左下角探入，主体旋转 `19°`，耳与脸使用墨褐色 `#241F1E` 粗描边。圆眼带亮白高光，配短胡须、鼻尖和腮红。右下角独立绘制探出的小肉垫，保持裁切后可见。
+3. **八种自然毛色与花纹，沿用八个协议槽位**：
+   - 保留 `@peer-agent/protocol` 的 `BOT_AVATAR_SHAPES`、`BOT_AVATAR_COLORS` 和 `generateAvatar` 的确定性映射。下表按外观选择器顺序排列，品种 ID 来自 `CAT_COATS`。
 
-   | 协议 `shape` 键 | 角色名（中 / 英） | 毛色与微配饰特征 |
-   |---|---|---|
-   | `circle` | 望月黑猫 / Midnight Moon | 深炭靛黑毛色、奶白下巴、暖金新月项圈（直接呼应 Peer 品牌 Logo） |
-   | `square` | 三花小猫 / Calico | 奶白底色、暖橘与炭黑有机花斑、赤陶圆领 |
-   | `pill` | 橘猫画师 / Ginger Beret | 暖杏橘毛色、奶油腮颊、倾斜鼠尾草绿贝雷帽 |
-   | `arch` | 拿铁暹罗 / Latte Siamese | 燕麦奶咖毛色、烘焙可可耳与轻柔面罩、牛仔蓝围巾 |
-   | `hex` | 蓝猫学者 / Dusty Blue | 雾蓝灰英短毛色、轻盈暖黄铜细框椭圆眼镜、燕麦毛衣领 |
-   | `diamond` | 奶牛绅士 / Tuxedo | 象牙白毛色、不对称炭黑斜刘海、酒红小领结 |
-   | `triangle` | 珍珠白猫 / Pearl Cat | 暖象牙白毛色、不对称钴蓝与金黄头巾、单颗白色珍珠点 |
-   | `star` | 暖棕狸花 / Warm Tabby | 燕麦暖棕毛色、柔棕额帽、温暖赤陶围巾 |
+   | 协议 `shape` | 品种 ID | 选择器文案（中 / 英） | 背景（浅色 / 深色） |
+   |---|---|---|---|
+   | `square` | `calico` | 三花猫 / Calico | `#DCEBFF` / `#2A384D` |
+   | `pill` | `ginger` | 暖橘猫 / Ginger | `#FFE8D6` / `#473327` |
+   | `diamond` | `tuxedo` | 奶牛猫 / Tuxedo | `#DFF4EA` / `#243C33` |
+   | `arch` | `siamese` | 拿铁暹罗 / Siamese | `#EFE4FF` / `#362B4A` |
+   | `hex` | `blue` | 英短蓝猫 / British Blue | `#FFF2CC` / `#423922` |
+   | `circle` | `black` | 黑猫 / Black cat | `#FFE2EC` / `#442835` |
+   | `triangle` | `ragdoll` | 奶油布偶 / Ragdoll | `#E3F2FD` / `#273A4A` |
+   | `star` | `silver` | 银渐层 / Silver shaded | `#E8F5E9` / `#253B2F` |
 
-4. **`avatar.color` 的新语义（禁止反染猫毛）**：
-   - `avatar.color`（以及设置页的 8 色点选）**不得**用于重绘猫毛或猫脸；
-   - `avatar.color` 继续驱动对话区主题点缀变量 `--bot-message-accent`，并可选作极克制的领巾/围巾低饱和混色调色（如与暖纸基色混合，绝不破坏绘本调性），同时在设置页「外观」中提供直选 8 只绘本猫造型或一键切换的交互。
+4. **聊天点缀色与旧档案兼容**：
+   - `avatar.color` 继续经旧色映射驱动 `--bot-message-accent`。生成头像的底色由品种自己的 `bgLight` / `bgDark` 随主题切换，深色采用低亮度哑光基座以保持轮廓可辨。
+   - 既有档案中的 `head`、`neck`、`backdrop` 作为兼容读取字段保留在持久化格式中。绘制统一使用方案 A。缺失 `variant` 的档案沿历史轮转解析，更新聊天点缀色时同时保存解析后的品种槽位。
+
+方案 A 已随 Peer-Agent [PR #418](https://github.com/ly-ccx/Peer-Agent/pull/418) 合入 `c530d16861e6c5b5765fdc772a7f83fc66b5a054`。尺寸、表情与核验范围见[工程实施文档](../specifications/adr-135-implementation-design.md#2-m1-详细规格路线-a--8-只自然毛色绘本猫botavatartsx)。
 
 ### 2.2 「自家小猫 CLI」执行器微标与“防猫套猫”原则
 1. 引入一等执行器微标抽象 `ExecutorIcon`，当前阶段默认且唯一运行态值为 `'peer'`，渲染 **14px 极简「Peer 小猫 CLI」单色剪影微标**（浅色温炭墨、深色暖月白）。

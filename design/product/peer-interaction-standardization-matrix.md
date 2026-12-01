@@ -14,13 +14,17 @@ P33/P36、C002/C026。渠道条与用量卡独立显示本地预算、来源、�
 
 ## ADR 141 任务书与工作现场（2026-11-30，规范已接受）
 
-P06/P10、C216–C218，待实现及候选验收。Phase 1 沿用 PR #390 紧凑壳，只按可信会话身份与替代关系折叠历史。Phase 2 依 `project.matter.*` 投影事项状态和活动，原执行详情与 Evidence 继续由宿主提供。[ADR 141](../../knowledge/decisions/141-bot-matter-brief-work-panel-and-thread-architecture.md) · [交互设计](./peer-matter-brief-and-work-panel-design.md)
+P06/P10、C216–C218。Phase 1 沿用 PR #390 紧凑壳，按可信会话身份与替代关系折叠历史。Phase 2A/2B 已合入 `fdeb9e6a097c91716f476eff71c0f4dec3c2ec63`，从 Rust 事务 Store 经 `project.matter.*` 投影任务书，宿主持有原执行与 Evidence。[Peer-Agent PR #411](https://github.com/ly-ccx/Peer-Agent/pull/411) · [ADR 141](../../knowledge/decisions/141-bot-matter-brief-work-panel-and-thread-architecture.md) · [交互设计](./peer-matter-brief-and-work-panel-design.md)
 
 | 入口 | 事实与交互 | 恢复 |
 |---|---|---|
-| 工作现场 | Matter 五态由 Store 提供。仅我方实际推进时显示进行中，等待行显示已登记的唤醒源。`needs-you` 置顶原行，继续显示底层状态。 | 真实空态与读取失败分开，局部失败保可读快照，切 Bot 或撤权时移除旧投影。 |
-| 事项详情与执行下钻 | 简报、`doneMeans`、实际 Run 与固定 Evidence。子 Agent 页沿单顶栏面包屑，停止走原宿主回执。 | 返回原事项、原轮次焦点和读位，缺源注明原因。 |
-| Needs You 与事项输入 | 快捷选项或自由答复经原宿主回执记入活动，结算对应决定后清高亮并唤醒该事项。独立线程按当前目标落盘和收回复。 | 失效或失败提供恢复入口，保草稿及引用，按同一操作键重试。未决审批仍走原入口。 |
+| 工作现场 | Matter 五态由 Store 提供，仅实际推进时显示进行中，等待行显示已登记的唤醒源。`needs-you` 置顶原行。按窗口与主区实测宽度在 `344px` 停靠栏与覆盖抽屉之间切换。宽屏平贴、仅 `1px` 左边线，辅助区贴底 `0px`，使用单层平面。窄屏实测 `380 × 760px`、右距 `0px`。对话 flex 子项以 `min-width: 0` 防根级横向溢出。 | 抽屉可关闭并还焦到触发点。Core 通知静默重读，保留可见锚、展开态和焦点。局部失败保可读快照，切 Bot 或撤权时移除旧投影。 |
+| 三段式任务书与 Run | 约定与产物、执行与依据、协作与决定。共用一个 `44px` 顶栏面包屑 `Bot > #N 标题 > 角色`。角色行猫标和文字同排居中，Git 血统独占一行铺满，基准分支/SHA 指向工作树分支，长引用可重排。Run ID 默认显示前 `8` 字符，`11px` 辅助色等宽，全长可见于 tooltip。专属输入框 `resize: none`。 | 返回恢复原事项、Run 焦点与读位，缺源注明原因。停止走原宿主回执。 |
+| Needs You 与事项输入 | 快捷选项或自由答复经真实 IPC 持久结算，时间线追加 `decision_answered`，重读后即时清除已结算的「需你处理」徽章与对应顶栏提示点。独立线程按当前目标落盘和收回复。 | 失效或失败保草稿及引用，按同一操作键重试。未决审批仍走原入口。 |
+| 未认领旧会话 | 包含失败会话的独立只读分组，与「已交付」分开。可认领卡片右下角显示 `24px` 描边 Frost v2「认领为任务书」。 | 显式认领成功后由 Core 分配 `#N`，原行移出旧分组，打开该任务书。 |
+| 选区与对话恢复 | 选区临时离开可视区时保留身份，浮层隐藏且操作禁用。重新可见时依当前文字矩形重定位。 | 清空、跨正文、失焦和原操作各自收尾。恢复实测由用户点击「重试」重新读取，后台读取成功后恢复入口收敛，显示原对话。 |
+
+验证绑定 `efa84a5ef8f39a9ed42cb48583fc04e3782cac34` 的隔离 Electron 专项。实测覆盖深浅宽窄、详情与 Run 往返、决策结算、旧会话认领及真实 Core 通知刷新。最终组合发布验收见 E13。[PR L2](https://github.com/ly-ccx/Peer-Agent/actions/runs/46608144338)
 
 ## ADR 140 项目手册与记忆治理（2026-11-29，规范已接受）
 
@@ -722,7 +726,7 @@ IME 已有 isComposing/Process 保护，不宣告“中文必然误发”。Over
 | P03 新建机器人/绑定目录 | F/O；NewBotSheet、BotListShell，新建 lifecycle 回执；含 PR200 本地切片 | E08 名称/IME/单次创建、失败与未知回执已审阅；V 重名/真实受管目录/原生取消/列表读失败 | P1 · E01/E08 |
 | P04 机器人列表/搜索/行操作 | Q；BotList/BotRow、useBotList 与目录投影；E16/E17-F4 左下角应用菜单接共享入退场 | V 空/无结果/归档/对象删除/长名称/键盘选择 | P1 · E04/E07 |
 | P05 需要你筛选与清单 | Q/O；S AttentionSheet 仍读 listAttention，CardView 决定依宿主事实 | 到期安排有界宿主重读及父计数刷新，回读前保原行；E04 实现已审阅；V 计数/原卡/详情、迟到/过期/读失败 | P0 · E04 |
-| P06 主机器人对话 | I/V；S 受控 draft + 本机 store + 真实 input receipt；重开不自动发送；E08-F2 移除对话外层模型反馈段落；E07/E17-F3 身份可辨识、去除空节点间距；悬浮表面见 2026-11-02 补记 | a0ae1a33 消息/输入框独立 key，基础打开/页面往返/草稿与阅读模式点查通过；E02/E03/E05 与 E09 引用来源/附件预览实现已审阅；V 切换/重开/未知、引用失效/四页后继续/手势取消、晚图与读位 | P0 输入 / P1 预览 · E02/E03/E05/E09 |
+| P06 主机器人对话 | I/V；S 受控 draft + 本机 store + 真实 input receipt；重开不自动发送；E08-F2 移除对话外层模型反馈段落；E07/E17-F3 身份可辨识、去除空节点间距；悬浮表面见 2026-11-02 补记；Phase 2B 工作现场、任务书与 Run 同源下钻，选区暂离可见区域仍保身份。生成式回复头像 `28px` | a0ae1a33 消息/输入框独立 key，基础打开/页面往返/草稿与阅读模式点查通过；E02/E03/E05 与 E09 引用来源/附件预览实现已审阅；V 切换/重开/未知、引用失效/四页后继续/手势取消、晚图与读位；PR #411 实测选区回到可见区重定位及重新读取加载原对话。PR #418 双主题实测回复头像 | P0 输入 / P1 预览 · E02/E03/E05/E09 |
 | P07 授权/计划/问答/项目熟悉 | A/F/V；S 宿主 approval 匹配回执、generic ok 回读卡；旧展示记录不盖授权/验收 | E04/E16/E17 实现已审阅，G12 见首页；V 过期/拒绝/取消/迟到/多卡、静态/反向/归焦 | P0 · E04/E16/E17 |
 | P08 档案框架与五个标签 | O/Q；BotProfileDrawer、Drawer、分栏/覆盖布局与 tab 记忆 | PR204 已汇入组合候选；先登记有效 Layer 再进入 scope，无 Layer 不拥有焦点；E06/E17 层级/tabs/手势与 push 静态/中断收尾已审阅；V resize/反向/源消失与最终候选实机 | P1 · E06/E16/E17 |
 | P09 档案·概况 | V/A；OverviewTab、profile、宿主/模型解析 | V 无模型/来源不可用/打开目录失败/长路径 | P1 · E08/E12 |
@@ -1017,9 +1021,9 @@ IME 已有 isComposing/Process 保护，不宣告“中文必然误发”。Over
 | C213 · `project-agent/conversation/ConversationRow.tsx`<br>`ConversationRow` | R/G · S 新输入/等待回复沿共享 motion-enter-layout 展开真实占位；原 key/DOM 保持，历史恢复/虚拟重挂载不重播 | 已审阅；V 最终候选帧连续性、窄窗与阅读锚点；reduce/隐藏/无 API 静态，终态不代表收到或执行 | P1 · E05/E16/E17 |
 | C214 · `app/components/MotionSurface.tsx`<br>`MotionSurface` | O · S F5 单个原生 DOM 元素的最后已提交内容保留，无额外布局节点；共享 rise/fade，关闭即 inert/aria-hidden；watchVisualMotion 收尾、重开/卸载取消、ref 合并 | 内容/diff 已审阅；V 快速反向/StrictMode/晚结束、ref 所有权/键盘/读屏、reduce/隐藏/API 缺失与拒绝；不拥有选择、焦点、portal 或业务 | P1 · E06/E16/E17 |
 | C215 · `app/components/MotionDetails.tsx`<br>`MotionDetails` | O/V · S F5 保留原生 details/summary、open/onToggle/ref，支持检测后的 intrinsic height/opacity/content-visibility 过渡；结束释放 overflow；旧收尾可取消 | 内容/diff 已审阅；V 嵌套/快速开合/动态内容/控件不裁切、原生键盘/辅助技术、reduce/隐藏/API 缺失；无支持直接原生静态 | P1 · E06/E16/E17 |
-| C216 · `project-agent/conversation/BotWorkPanel.tsx`<br>`BotWorkPanel` | O/V · 公开注意力、原任务/followUp、真实步骤；稳定主对话与 Composer；实际容器驱动宽屏留位/窄屏覆盖，顶部 SVG 入口、每种布局的手动选择和共享非模态层 | 内容/diff 已审阅；V 宽窄/放大/缺 ResizeObserver、IME/最上层 Escape/归焦、并行流与历史读位、切 Bot 和原详情往返 | P1 · E05/E06/E15/E17 |
-| C217 · `project-agent/conversation/BotWorkSessionRow.tsx`<br>`BotWorkSessionRow` | V/A · session/status/followUp 原投影；原未决问答、当前步骤/核验进度、真实 Agent 身份与模型；只读展示，导航原详情 | 内容/diff 已审阅；V 人工门/技术卡点/停止未决、步骤完成与核验签收分开、长名称与旧投影；不新增决定或执行 | P1 · E04/E15 |
-| C218 · `project-agent/conversation/BotWorkMaterials.tsx`<br>`BotWorkMaterials` | V/O · 真实产物与登记文件的来源/类型；已有 Overlay 预览宿主保存的图片/diff，当前文件经原资源工作区重读 | 内容/diff 已审阅；V 旧文件丢失/权限拒绝/无预览、同路径不同任务、多层归焦、深浅与强制颜色；预览不等同核验 | P1 · E09/E15/E17 |
+| C216 · `project-agent/conversation/BotWorkPanel.tsx`<br>`BotWorkPanel` | O/V · 公开注意力、原任务/followUp、真实步骤；稳定主对话与 Composer；Phase 2B 主区实测切换 `344px` 平贴栏与覆盖式模态抽屉，辅助区贴底，顶部保留入口与分布局开关 | PR #411 已测宽窄切换、防溢出、关闭归焦及 Core 静默更新读位；V 放大/缺 ResizeObserver、IME、并行流、切 Bot | P1 · E05/E06/E15/E17 |
+| C217 · `project-agent/conversation/BotWorkSessionRow.tsx`<br>`BotWorkSessionRow` | V/A · session/status/followUp 原投影；原未决问答、当前步骤/核验进度、真实 Agent 身份与模型；只读展示，导航原详情；Phase 2B `MatterWorkList` 单列未认领旧会话，`MatterDetailView` 下钻 Run，原会话事实沿原入口 | 内容/diff 已审阅；V 人工门/技术卡点/停止未决、步骤完成与核验签收分开、长名称与旧投影；不新增决定或执行；PR #411 实测失败旧会话可读、显式认领分配编号并移除旧行，单顶栏下钻与快捷决定入时间线 | P1 · E04/E15 |
+| C218 · `project-agent/conversation/BotWorkMaterials.tsx`<br>`BotWorkMaterials` | V/O · 真实产物与登记文件的来源/类型；已有 Overlay 预览宿主保存的图片/diff，当前文件经原资源工作区重读；Phase 2B 工作现场辅助区贴底。任务书与 Run 的产物和 Git 血统引用固定来源 | 内容/diff 已审阅；V 旧文件丢失/权限拒绝/无预览、同路径不同任务、多层归焦、深浅与强制颜色；预览不等同核验；PR #411 实测宽窄辅助区底距 `0px`、Git 血统一行铺满，长引用可重排 | P1 · E09/E15/E17 |
 | C219 · `workbench/ResourceDocumentHeader.tsx`<br>`ResourceDocumentHeader` | R/Q/O · 文件身份、宿主相对位置/完整地址；受控模式、禁用原因与显式激活，沿共享 ChoiceStrip/MotionDetails/SVG；动作由原读取/草稿拥有者传入 | 内容/diff 自审及用户指定的真实源码、路径、键盘激活、340/420px 局部复看；V 历史/失败、200%/多语言/辅助技术、原生新窗口；不持有读取或写入真源 | P1 · E06/E09/E15/E17 |
 | C220 · `workbench/ResourceReadState.tsx`<br>`ResourceReadState` | V · 真实读取、空比较/失败的统一层次；骨架不造进度，当前活动且 motionAllowed 才循环，减少动效静态可读 | 内容/diff 自审及真实首次加载/空差异截图复看；V 失败/过期、系统偏好/隐藏切换和辅助技术；状态结束由调用方事实决定 | P1 · E09/E15/E16 |
 

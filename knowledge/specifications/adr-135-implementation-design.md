@@ -1,19 +1,19 @@
 # ADR 135 工程实施文档：自然绘本猫形象、直观 Bot ↔ Worker 流转与可插拔 CLI 执行器
 
 > 创建时间：2026-11-25  
-> 最后更新：2026-11-25  
+> 最后更新：2026-12-01（M1 同步已合入的方案 A 探头猫）\
 > 状态：可执行实施规范（供 Codex 直接按模块落地与验收）  
 > 对应决策：[ADR 135：自然绘本猫形象体系、主对话内联任务流与可插拔 CLI 执行器](../decisions/135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md)  
 > 关联代码仓：`/Users/yinliang/.codex/worktrees/native-rust-cli/Peer-Agent`（本地分支 `codex/native-rust-cli`）  
 > 视觉参考与交互基线：
-> - 路线 A 绘本猫实景对比页（已视觉验收）：`scratch/build-avatar-compare-html.mjs` 中的 8 只自然毛色绘本猫（本文 §2 给出完整可直接复制的精确 SVG 源码）
+> - M1 的方案 A 探头猫已随 Peer-Agent [PR #418](https://github.com/ly-ccx/Peer-Agent/pull/418) 合入 `c530d16861e6c5b5765fdc772a7f83fc66b5a054`。§0 留存原 Phase 1 的工作树记录。
 > - 交互流转目标：侧栏树直出活跃任务（红框 1）+ 主对话流无边框单行任务动态与输入框上方汇总条（红框 2）
 
 ---
 
-## 0. 执行前必读：代码仓当前工作树基线（CRITICAL）
+## 0. 原 Phase 1 工作树基线（2026-11-25）
 
-在开始改代码前，请先核对 `/Users/yinliang/.codex/worktrees/native-rust-cli/Peer-Agent` 当前工作树（基于本地 `codex/native-rust-cli` HEAD `e4e6e85b`）的 6 个未提交修改文件，**切勿误回滚已完成且验收通过的抽屉修复**：
+原 Phase 1 从本地 `codex/native-rust-cli` 的 `e4e6e85b` 起步。当时有以下六处未提交修改，抽屉修复已验收。
 
 | 文件路径 | 当前状态 | Codex 处理指令 |
 |---|---|---|
@@ -21,7 +21,7 @@
 | `apps/desktop/renderer/src/project-agent/drawer/BotPolicyFields.tsx` | **已完成并视觉验收**：渲染 `.bot-model-settings-head`（左侧角色名、右侧「跟随全局」）并传 `hideSource` | **保留，不要回滚** |
 | `apps/desktop/renderer/src/project-agent/BotModelControls.tsx` | **已完成并视觉验收**：新增 `hideSource?: boolean`，避免 `tier` 模式重复文案 | **保留，不要回滚** |
 | `apps/desktop/renderer/src/project-agent/styles/bot-model-controls.css` | **已完成并视觉验收**：单列 `.bot-model-settings-row` 与 `.bot-model-settings-head` 样式 | **保留，不要回滚** |
-| `apps/desktop/renderer/src/project-agent/BotAvatar.tsx` | 旧草稿（被用户否决的高饱和糖果色几何猫） | **按本文 §2 完整替换为路线 A 自然绘本猫** |
+| `apps/desktop/renderer/src/project-agent/BotAvatar.tsx` | 旧草稿（被用户否决的高饱和糖果色几何猫） | **按当时的路线 A 草图重绘** |
 | `apps/desktop/renderer/src/project-agent/styles/bot-list.css` | 包含旧糖果猫样式草稿 | **按本文 §2 + §4 完整更新** |
 
 > **Git / PR 纪律**：
@@ -37,9 +37,10 @@ Phase 1 聚焦桌面端渲染层体验收口与 `ExecutorIcon` 执行器微标�
 
 | 模块 | 文件路径（相对 `Peer-Agent/`） | 动作 | 核心职责 |
 |---|---|---|---|
-| **M1 头像** | `apps/desktop/renderer/src/project-agent/BotAvatar.tsx` | 重写生成态渲染 | 8 只自然毛色绘本猫（`viewBox="0 0 64 64"`）、3/4 豆豆眼与视线微跟随、柔圆领口、睡眠/思考/报错态、预留 `executorKind` / `showExecutorBadge` |
-| **M1 头像样式** | `apps/desktop/renderer/src/project-agent/styles/bot-list.css` | 修改 `.bot-avatar*` | 绘本猫无硬描边/无廉价渐变样式、深色对比度适配、视线与呼吸微动效 |
-| **M1 外观设置** | `apps/desktop/renderer/src/project-agent/drawer/BotSettingsTab.tsx` | 小幅优化 | 更新色板说明/无障碍文案（明确色板用于主题点缀而非染猫毛），保持 56px 绘本猫预览与「重新生成」一键切换不同猫造型 |
+| **M1 头像** | `apps/desktop/renderer/src/project-agent/BotAvatar.tsx`、`botCatParts.ts`、`state/botAvatarState.ts` | 生成态渲染 | 共用 `100 × 100` 探头 SVG、八种毛色与深浅底色、九态表情，沿用执行器微标插槽 |
+| **M1 头像样式** | `apps/desktop/renderer/src/project-agent/styles/bot-list.css` | 修改 `.bot-avatar*` | 主题底色、圆角裁切与内描边，生成态微动受工作状态、可见性和减少动效偏好控制 |
+| **M1 外观设置** | `apps/desktop/renderer/src/project-agent/drawer/BotSettingsTab.tsx`、`styles/bot-drawer.css` | 简化选择器 | `68px` 大预览、四列两行品种直选、随机换猫与独立的聊天点缀色 |
+| **M1 回复头像** | `apps/desktop/renderer/src/project-agent/conversation/BotConversation.tsx`、`styles/bot-conversation.css` | 复用共享头像 | 生成态回复身份行 `28px`，静态消息预览使用同一绘制组件 |
 | **M2 执行器微标** | `apps/desktop/renderer/src/project-agent/ExecutorIcon.tsx` | **新建** | `ExecutorKind` 类型与 `ExecutorIcon` 组件；默认 `'peer'` 渲染自家 14px 极简小猫 CLI 微标，预留 `claude-code`/`codex`/`opencode`/`gemini-cli` |
 | **M3 侧栏红框1** | `apps/desktop/renderer/src/project-agent/BotRow.tsx` | 修改 | 工作态副标题展示 `{running} 个工作中` / `{running} working`；去冗余噪音标签；保持安静时间/状态节奏 |
 | **M3 侧栏红框1** | `apps/desktop/renderer/src/project-agent/BotSidebarTasks.tsx` | 修改 | 极细竖向引导线 + `[状态微标] + [ExecutorIcon] + [完整任务标题]`；移除行内「重验」按钮；默认 4 条 + `再显示 N 个任务` |
@@ -56,200 +57,30 @@ Phase 1 聚焦桌面端渲染层体验收口与 `ExecutorIcon` 执行器微标�
 ## 2. M1 详细规格：路线 A · 8 只自然毛色绘本猫（`BotAvatar.tsx`）
 
 ### 2.1 协议映射与向后兼容契约
-- `packages/protocol/src/project.ts` 中的 `BOT_AVATAR_SHAPES` 与 `BOT_AVATAR_COLORS` **严禁改动**。
-- `BotAvatar` 接收 props 扩展（全部新增项可选，零破坏调用方）：
-  ```ts
-  export interface BotAvatarProps {
-    readonly avatar: BotAvatarModel;
-    readonly label: string;
-    readonly workspaceId: string;
-    readonly mood?: BotAvatarMood;
-    readonly animate?: boolean;
-    /** 当前 Bot 绑定的执行器（Phase 1 默认 'peer'） */
-    readonly executorKind?: ExecutorKind;
-    /** 仅在多 CLI 模式或非默认执行器时置 true；默认 false（避免猫套猫） */
-    readonly showExecutorBadge?: boolean;
-  }
-  ```
-- **角色确定性映射**：
-  ```ts
-  const SHAPE_TO_CAT_ID: Readonly<Record<string, CatBreedId>> = {
-    circle: 'midnight',      // 望月黑猫
-    square: 'calico',        // 三花小猫
-    pill: 'ginger-beret',    // 橘猫画师
-    arch: 'siamese',         // 拿铁暹罗
-    hex: 'blue-glasses',     // 蓝猫学者
-    diamond: 'tuxedo',       // 奶牛绅士
-    triangle: 'pearl-cat',   // 珍珠白猫
-    star: 'tabby-scarf',     // 暖棕狸花
-  };
-  ```
-  > 注意：如果 `avatar.kind === 'generated'` 且 `avatar.variant === undefined`（老档案），仍可沿用 `legacyVariant(workspaceId)` 做确定性映射，避免老用户全部撞成同一只猫。
 
-### 2.2 精确几何与配色规范（`viewBox="0 0 64 64"`，已视觉验证）
+- `packages/protocol/src/project.ts` 的 `BOT_AVATAR_SHAPES` / `BOT_AVATAR_COLORS`、确定性生成和自定义照片读取沿用原契约。品种键、实际文案和主题色板见 [ADR 135 §2.1](../decisions/135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md#21-美学准则强制)。
+- `resolveCatAvatarConfig` 用 `shape` 解析品种。缺失 `variant` 时以 `generateAvatar(workspaceId).variant` 和 `LEGACY_ROTATION_ORDER` 确定旧档案的显示品种。保存聊天点缀色携带解析后的 `shape`，保住首次编辑前的品种。
+- `head`、`neck`、`backdrop` 保留为兼容读取字段。头像用 `CAT_COATS` 的毛色、花纹和 `bgLight` / `bgDark` 绘制。旧色仍由 `botAvatarDisplayColor` 映射到聊天点缀色。
 
-所有 8 只绘本猫共享同一套温润几何骨架，确保成组排列（侧栏、首页欢迎卡、设置页）高度和谐统一：
+### 2.2 SVG 构图与九态表情
 
-1. **共用丰润猫头路径 (`CAT_HEAD`)**（更宽脸颊 + 偏低宽底圆润猫耳，绝无尖刺与兔耳感）：
-   ```text
-   M15.4 30.2 C14.6 24.4 16.0 17.6 18.8 17.2 C21.8 16.8 25.0 20.6 26.8 22.6 C29.8 22.0 34.4 22.0 37.4 22.6 C39.4 20.6 42.4 16.8 45.4 17.2 C48.2 17.6 49.4 24.4 48.6 30.2 C49.8 32.8 50.2 35.4 49.8 38.2 C48.8 45.2 41.8 49.6 32.0 49.6 C22.2 49.6 15.2 45.2 14.2 38.2 C13.8 35.4 14.2 32.8 15.4 30.2 Z
-   ```
-2. **共用柔圆悬空领口底座 (`SOFT_COLLAR`)**（绝无平切硬底边）：
-   ```text
-   M21.0 46.8 C23.0 52.8 27.2 55.2 32.0 55.2 C36.8 55.2 41.0 52.8 43.0 46.8 C39.5 48.8 35.8 49.6 32.0 49.6 C28.2 49.6 24.5 48.8 21.0 46.8 Z
-   ```
-3. **3/4 微侧脸五官层（`.bot-avatar-face` — 承接指针视线跟随 `--bot-gaze-x / --bot-gaze-y`）**：
-   - **清醒态**：两颗极简竖直圆角豆豆眼（宽度 `3.0`、高度 `5.2`、`rx="1.5"`，默认位置 `x="23.2"` 与 `x="32.1"`，`y="33.2"`；望月黑猫眼色 `#FAF2E1`，其余 7 只猫眼色 `#28201B` 或 `#23272B`）。
-   - **微柔鼻点**（仅非黑猫 7 款可选微弱点缀，绝不画三角鼻/`w` 嘴/胡须）：`<ellipse cx="29.4" cy="39.8" rx="1.3" ry="0.85" opacity="0.85" />`。
-   - **睡眠态**（`animate && mood === 'idle'`）：两道柔和下弯闭眼短弧（`d="M22.4 35.6 Q24.6 37.6 26.8 35.6 M31.3 35.6 Q33.5 37.6 35.7 35.6"`，`stroke-width="1.8"`，`stroke-linecap="round"`，颜色随眼色），同样极度克制，不出现重线条。
-   - **报错态**（`mood === 'error'`）：保持绘本温柔感，豆豆眼改为柔和砖红 `#A83B32`（黑猫为 `#F4A69E`），不画狰狞叉叉。
-   - **思考/工作态**（`mood === 'working' || mood === 'thinking'`）：维持清醒豆豆眼 + 极其克制的微幅呼吸动效（复用 `useAvatarMotion`，尊重 `prefers-reduced-motion`）。
-4. **8 只猫完整分层色值与装饰定义**：
-   - **`midnight`（望月黑猫 · `circle`）**：
-     - 领口：`SOFT_COLLAR('#C4553F')` + 奶白胸三角 `M27.2 48.5 C28.8 52.8 30.8 54.6 32.0 54.6 C33.2 54.6 35.2 52.8 36.8 48.5 Z` (`#F5EDE0`)
-     - 猫头底色：`#353640`（炭靛黑，深色主题下仍与 `#1c1c1b` 侧栏清晰分离）
-     - 裁剪内层：柔和耳蜗 `#505261`（左 `M18.8 20.2 C18.0 22.5 18.4 24.8 20.2 25.6 C21.8 24.8 22.4 22.6 21.0 20.4 Z`，右镜像）+ 下巴奶白 `<ellipse cx="30.2" cy="46.4" rx="9.2" ry="5.0" fill="#F4ECE0" />`
-     - 项圈与新月：弧线 `M23.5 47.6 Q32.0 51.4 40.5 47.6` (`stroke="#E5AA3B"`, `stroke-width="2.2"`) + 新月 `M31.0 50.8 A2.2 2.2 0 1 1 29.4 54.3 A1.75 1.75 0 1 0 31.0 50.8 Z` (`#F3C85F`)
-     - 眼色：`#FAF2E1`（无鼻点）
-   - **`calico`（三花小猫 · `square`）**：
-     - 领口：`SOFT_COLLAR('#C45A43')` + 领心 `#F7EFE2`
-     - 猫头底色：`#FBF4E7`
-     - 裁剪内层：左上暖橘斑 `M10 14 L30.8 14 C32.0 22.0 28.6 29.8 21.4 31.8 C16.8 33.0 13.0 31.2 10 28 Z` (`#DF8947`)；右上炭黑斑 `M36.5 14 L54 14 L53 34.5 C47.5 34.0 42.0 31.2 39.2 26.2 C37.2 22.5 36.6 18.2 36.5 14 Z` (`#3B3633`)；右颊微橘斑 `<ellipse cx="45.2" cy="41.2" rx="6.0" ry="4.6" fill="#E39759" opacity="0.88" />`
-     - 鼻点：`#CE9482`
-   - **`ginger-beret`（橘猫画师 · `pill`）**：
-     - 领口：`SOFT_COLLAR('#475B6C')` + 奶白小领 `#FBF3E4`
-     - 猫头底色：`#E6A15A`；裁剪内耳蜗 `#F5CA98` + 奶油腮颊 `<ellipse cx="30.5" cy="44.2" rx="13.8" ry="7.4" fill="#FBF2E3" />`
-     - 倾斜鼠尾草绿贝雷帽：`M21.0 23.6 C22.2 15.2 34.8 13.0 42.8 18.4 C44.8 19.8 44.2 23.0 40.8 23.8 C35.2 25.0 26.5 25.0 21.0 23.6 Z` (`#5D7D67`) + 帽蒂 `M33.2 15.5 C33.5 13.4 35.0 12.6 36.2 13.2` (`stroke="#486351"`, `stroke-width="1.7"`)
-     - 鼻点：`#C9826C`
-   - **`siamese`（拿铁暹罗 · `arch`）**：
-     - 领口：`SOFT_COLLAR('#4D6C8E')` + 浅牛仔蓝围巾叠层 `#6285A8`
-     - 猫头底色：`#F2E6D5`；裁剪内左右焦糖耳 `#6F5344` + 柔雾咖啡面罩 `<ellipse cx="29.4" cy="36.8" rx="10.0" ry="7.0" fill="#B5927B" opacity="0.48" />`
-     - 鼻点：`#5D4437`
-   - **`blue-glasses`（蓝猫学者 · `hex`）**：
-     - 领口：`SOFT_COLLAR('#D5C4AD')` + 奶白内搭三角 `#F6F0E6`
-     - 猫头底色：`#8F9EAB`；裁剪内浅雾耳蜗 `#B5C1CB` + 银白下巴 `<ellipse cx="30.5" cy="46.2" rx="10.2" ry="4.8" fill="#E7ECF1" />`
-     - 轻盈暖黄铜细框椭圆眼镜（注意 `stroke-width="1.2"`、`rx="5.1" ry="4.2"`，严禁粗圆框变大眼青蛙）：左 `(24.7, 35.8)`、右 `(34.0, 35.8)`、鼻梁 `M29.8 35.6 H28.9`，`stroke="#C59C54"` `stroke-opacity="0.85"`
-     - 眼色：`#23272B`，鼻点：`#6E7B87`
-   - **`tuxedo`（奶牛绅士 · `diamond`）**：
-     - 领口：`SOFT_COLLAR('#343235')` + 象牙白领口三角 `#FAF6EE` + 酒红小领结 (`#BA4839` / 中心结 `#9E392C`)
-     - 猫头底色：`#FAF6EE`；裁剪内不对称炭黑斜刘海 `M12 14 L52 14 L52 31 C44.5 30.0 38.0 26.8 31.8 27.8 C25.5 28.8 20.5 26.2 13 25.5 Z` + 右鬓角 `M34.5 24 C38.0 28.5 43.2 32.8 49.5 33.8 L52 20 Z` (`#343235`)
-     - 鼻点：`#C69083`
-   - **`pearl-cat`（珍珠白猫 · `triangle`）**：
-     - 后层垂坠金黄头巾尾：`M40.5 24.5 C49.5 27.5 53.2 37.5 49.8 48.8 C46.2 49.8 42.5 47.6 41.2 43.5 Z` (`#E5A52E`)
-     - 领口：`SOFT_COLLAR('#62798F')`
-     - 猫头底色：`#FAF4E8`；裁剪内柔粉耳蜗 `#F0D3CA` + 非对称斜裹钴蓝头巾 `M13 28.5 C20.5 20.5 34.5 19.5 47.5 27.5 C49.5 29.0 50.5 33.0 49.5 36.5 C43.0 28.0 28.5 24.8 13.5 31.8 Z` (`#2A62B2`)
-     - 单颗纯白珍珠：`<circle cx="43.0" cy="42.8" r="2.1" fill="#FFFFFF" />`
-     - 鼻点：`#D6A297`
-   - **`tabby-scarf`（暖棕狸花 · `star`）**：
-     - 领口：`SOFT_COLLAR('#5A4D45')`
-     - 猫头底色：`#CEBCA3`；裁剪内柔棕额帽 `M13 14 L51 14 L51 27.5 C43 26.0 37.0 24.0 32.0 25.8 C27.0 24.0 21.0 26.0 13 27.5 Z` (`#8E745E`) + 暖白嘴腮 `<ellipse cx="30.2" cy="44.6" rx="12.0" ry="6.4" fill="#F4ECDF" />`
-     - 暖赤陶围巾：`M21.8 46.8 C26.2 49.8 37.8 49.8 42.2 46.8 C43.0 50.0 40.8 53.0 38.0 53.4 C33.5 54.0 28.8 54.0 24.8 53.2 C22.2 52.6 21.0 49.6 21.8 46.8 Z` (`#C4563F`) + 围巾尾 (`#AD4631`)
-     - 鼻点：`#8D6957`
+`BotAvatar.tsx` 的 `CatPortrait` 使用 `viewBox="0 0 100 100"`。主体采用 `translate(-8, 12) rotate(19 42 62)`，从左下角探入。面部、耳与爪用 `#241F1E` 粗描边，圆眼带亮白高光，脸颊两侧各有两道短胡须。右下角小肉垫独立绕 `(75, 91)` 旋转 `19°`，留在裁切范围内。共享头像使用 `28%` 圆角与 `1px` 内描边。精确路径与配色见 [SVG 源码](https://github.com/ly-ccx/Peer-Agent/blob/c530d16861e6c5b5765fdc772a7f83fc66b5a054/apps/desktop/renderer/src/project-agent/BotAvatar.tsx) · [品种源码](https://github.com/ly-ccx/Peer-Agent/blob/c530d16861e6c5b5765fdc772a7f83fc66b5a054/apps/desktop/renderer/src/project-agent/botCatParts.ts)。
 
-#### 2.2.1 全部 8 只绘本猫精确 SVG 路径源码表（已实景验收 v2，可直接复制进 `BotAvatar.tsx`）
+| `mood` | `data-avatar-expression` | 表情 |
+|---|---|---|
+| `idle` | `round` | 亮圆眼 |
+| `working`、`thinking` | `gaze` | 视线微偏。调用方传入 `animate`、头像可见且当前环境允许动效时，眼睛可微动 |
+| `waiting_provider`、`needs_you`、`error` | `alert` | 睁大眼睛与高光 |
+| `reply` | `smile` | 微笑的闭眼弧 |
+| `sleeping`、`paused` | `asleep` | 向下的闭眼短弧 |
 
-以下路径全部基于 `viewBox="0 0 64 64"`，经浅/深双主题 `56px` 与 `36px` 实景视觉验收；实施时请直接使用以下精确坐标（切勿自由改写成尖角几何猫）：
+生成头像的状态来自已知 Bot 事实，微动由 `botAvatarMotion` 与 `useAvatarMotion` 门控。闲置态与 `prefers-reduced-motion` 下头像动画数均为 `0`。自动化可读 `data-avatar-kind`、`data-avatar-shape`、`data-avatar-breed`、`data-avatar-mood`、`data-avatar-animated` 与 SVG 上的 `data-avatar-expression`。
 
-```tsx
-// 共用头部轮廓与柔圆领口
-export const CAT_HEAD_PATH =
-  'M15.4 30.2 C14.6 24.4 16.0 17.6 18.8 17.2 C21.8 16.8 25.0 20.6 26.8 22.6 C29.8 22.0 34.4 22.0 37.4 22.6 C39.4 20.6 42.4 16.8 45.4 17.2 C48.2 17.6 49.4 24.4 48.6 30.2 C49.8 32.8 50.2 35.4 49.8 38.2 C48.8 45.2 41.8 49.6 32.0 49.6 C22.2 49.6 15.2 45.2 14.2 38.2 C13.8 35.4 14.2 32.8 15.4 30.2 Z';
+### 2.3 桌面入口与尺寸
 
-export const SOFT_COLLAR_PATH =
-  'M21.0 46.8 C23.0 52.8 27.2 55.2 32.0 55.2 C36.8 55.2 41.0 52.8 43.0 46.8 C39.5 48.8 35.8 49.6 32.0 49.6 C28.2 49.6 24.5 48.8 21.0 46.8 Z';
-
-// 共用左右柔和耳蜗（置于 clipPath 内）
-const LEFT_INNER_EAR = 'M18.8 20.2 C18.0 22.4 18.5 24.6 20.2 25.4 C21.8 24.6 22.4 22.5 21.0 20.4 Z';
-const RIGHT_INNER_EAR = 'M45.2 20.2 C46.0 22.4 45.5 24.6 43.8 25.4 C42.2 24.6 41.6 22.5 43.0 20.4 Z';
-
-// 各角色精确补充图层（按渲染前后顺序）：
-// 1) midnight (circle):
-//    collarFill='#C4553F'
-//    collarInner='M27.2 48.5 C28.8 52.8 30.8 54.6 32.0 54.6 C33.2 54.6 35.2 52.8 36.8 48.5 Z' (#F5EDE0)
-//    headFill='#353640', innerEarFill='#505261', chin=<ellipse cx="30.2" cy="46.4" rx="9.2" ry="5.0" fill="#F4ECE0"/>
-//    collarArc='M23.5 47.6 Q32.0 51.4 40.5 47.6' (stroke='#E5AA3B' strokeWidth=2.2 strokeLinecap='round')
-//    crescent='M31.0 50.8 A2.2 2.2 0 1 1 29.4 54.3 A1.75 1.75 0 1 0 31.0 50.8 Z' (#F3C85F)
-//    eyeFill='#FAF2E1', eyeOffset=(-0.5, 0.2), noseFill=null
-//
-// 2) calico (square):
-//    collarFill='#C45A43'
-//    collarInner='M27.4 48.8 C29.0 52.8 30.8 54.4 32.0 54.4 C33.2 54.4 35.0 52.8 36.6 48.8 Z' (#F7EFE2)
-//    headFill='#FBF4E7'
-//    clipPatches:
-//      'M10 14 L30.8 14 C32.0 22.0 28.6 29.8 21.4 31.8 C16.8 33.0 13.0 31.2 10 28 Z' (#DF8947)
-//      'M36.5 14 L54 14 L53 34.5 C47.5 34.0 42.0 31.2 39.2 26.2 C37.2 22.5 36.6 18.2 36.5 14 Z' (#3B3633)
-//      <ellipse cx="45.2" cy="41.2" rx="6.0" ry="4.6" fill="#E39759" opacity="0.88"/>
-//    eyeFill='#28201B', eyeOffset=(-0.4, 0.4), noseFill='#CE9482'
-//
-// 3) ginger-beret (pill):
-//    collarFill='#475B6C'
-//    collarInner='M26 48.6 Q32 52.4 38 48.6 L36.4 53.0 Q32 54.8 27.6 53.0 Z' (#FBF3E4)
-//    headFill='#E6A15A', innerEarFill='#F5CA98'
-//    muzzle=<ellipse cx="30.5" cy="44.2" rx="13.8" ry="7.4" fill="#FBF2E3"/>
-//    beret='M21.0 23.6 C22.2 15.2 34.8 13.0 42.8 18.4 C44.8 19.8 44.2 23.0 40.8 23.8 C35.2 25.0 26.5 25.0 21.0 23.6 Z' (#5D7D67)
-//    beretStem='M33.2 15.5 C33.5 13.4 35.0 12.6 36.2 13.2' (stroke='#486351' strokeWidth=1.7 strokeLinecap='round')
-//    eyeFill='#28201B', eyeOffset=(-0.4, 0.7), noseFill='#C9826C'
-//
-// 4) siamese (arch):
-//    collarFill='#4D6C8E'
-//    collarScarf='M23.5 47.6 Q32 52.0 40.5 47.6 L39.2 52.4 Q32 55.2 24.8 52.4 Z' (#6285A8)
-//    headFill='#F2E6D5'
-//    clipPatches:
-//      'M12 14 L27 14 L25 27.5 C20.5 28.0 16.0 26.8 12 24 Z' (#6F5344)
-//      'M37 14 L52 14 L52 24.5 C48.0 27.0 43.5 28.0 39 27.5 Z' (#6F5344)
-//      <ellipse cx="29.4" cy="36.8" rx="10.0" ry="7.0" fill="#B5927B" opacity="0.48"/>
-//    eyeFill='#28201B', eyeOffset=(-0.4, 0.4), noseFill='#5D4437'
-//
-// 5) blue-glasses (hex):
-//    collarFill='#D5C4AD'
-//    collarInner='M27.6 48.5 L32 53.5 L36.4 48.5 Z' (#F6F0E6)
-//    headFill='#8F9EAB', innerEarFill='#B5C1CB'
-//    chin=<ellipse cx="30.5" cy="46.2" rx="10.2" ry="4.8" fill="#E7ECF1"/>
-//    glasses:
-//      <ellipse cx="24.7" cy="35.8" rx="5.1" ry="4.2" stroke="#C59C54" strokeWidth="1.2" strokeOpacity="0.85" fill="#FFFFFF" fillOpacity="0.1"/>
-//      <ellipse cx="34.0" cy="35.8" rx="5.1" ry="4.2" stroke="#C59C54" strokeWidth="1.2" strokeOpacity="0.85" fill="#FFFFFF" fillOpacity="0.1"/>
-//      <path d="M29.8 35.6 H28.9" stroke="#C59C54" strokeWidth="1.2" strokeOpacity="0.85"/>
-//    eyeFill='#23272B', eyeOffset=(-0.4, 0.4), noseFill='#6E7B87'
-//
-// 6) tuxedo (diamond):
-//    collarFill='#343235'
-//    collarInner='M27.4 48.4 L31.5 54.0 L35.6 48.4 Z' (#FAF6EE)
-//    headFill='#FAF6EE'
-//    clipPatches:
-//      'M12 14 L52 14 L52 31 C44.5 30.0 38.0 26.8 31.8 27.8 C25.5 28.8 20.5 26.2 13 25.5 Z' (#343235)
-//      'M34.5 24 C38.0 28.5 43.2 32.8 49.5 33.8 L52 20 Z' (#343235)
-//    bowTie='M27.8 49.0 L31.5 50.8 L27.8 52.6 Z M35.2 49.0 L31.5 50.8 L35.2 52.6 Z' (#BA4839)
-//    bowKnot=<circle cx="31.5" cy="50.8" r="1.25" fill="#9E392C"/>
-//    eyeFill='#261F1B', eyeOffset=(-0.4, 0.5), noseFill='#C69083'
-//
-// 7) pearl-cat (triangle):
-//    backDrape='M40.5 24.5 C49.5 27.5 53.2 37.5 49.8 48.8 C46.2 49.8 42.5 47.6 41.2 43.5 Z' (#E5A52E)
-//    collarFill='#62798F', headFill='#FAF4E8', innerEarFill='#F0D3CA'
-//    clipBand='M13 28.5 C20.5 20.5 34.5 19.5 47.5 27.5 C49.5 29.0 50.5 33.0 49.5 36.5 C43.0 28.0 28.5 24.8 13.5 31.8 Z' (#2A62B2)
-//    pearl=<circle cx="43.0" cy="42.8" r="2.1" fill="#FFFFFF"/>
-//    eyeFill='#28201B', eyeOffset=(-0.6, 0.7), noseFill='#D6A297'
-//
-// 8) tabby-scarf (star):
-//    collarFill='#5A4D45', headFill='#CEBCA3'
-//    clipCap='M13 14 L51 14 L51 27.5 C43 26.0 37.0 24.0 32.0 25.8 C27.0 24.0 21.0 26.0 13 27.5 Z' (#8E745E)
-//    clipMuzzle=<ellipse cx="30.2" cy="44.6" rx="12.0" ry="6.4" fill="#F4ECDF"/>
-//    scarfMain='M21.8 46.8 C26.2 49.8 37.8 49.8 42.2 46.8 C43.0 50.0 40.8 53.0 38.0 53.4 C33.5 54.0 28.8 54.0 24.8 53.2 C22.2 52.6 21.0 49.6 21.8 46.8 Z' (#C4563F)
-//    scarfTail='M34.8 50.8 L38.4 50.2 L39.2 55.6 C37.4 56.2 35.8 56.0 34.8 55.2 Z' (#AD4631)
-//    eyeFill='#28201B', eyeOffset=(-0.4, 0.4), noseFill='#8D6957'
-//
-// 共用清醒眼坐标（基准 x1=23.6, x2=32.5, y=32.8，叠加各角色 eyeOffset(dx, dy)）：
-//   <rect x={23.6 + dx} y={32.8 + dy} width="3.0" height="5.2" rx="1.5" fill={eyeFill} />
-//   <rect x={32.5 + dx} y={32.8 + dy} width="3.0" height="5.2" rx="1.5" fill={eyeFill} />
-```
-
-### 2.3 `BotAvatar.tsx` 细节注意事项
-- 每个 `<clipPath id={...}>` 必须使用 `useId()` 派生的唯一 ID，防止侧栏 + 顶栏 + 抽屉同时渲染同一只猫时 SVG `clipPath` ID 冲突导致裁切失效！
-- **禁止**在 `.bot-avatar-generated svg` 上添加厚重 `drop-shadow` 或塑料光泽渐变；仅保留极轻自然贴合纸面的呈现（浅色主题下对纯白/奶白猫可加极轻 `filter: drop-shadow(0 1px 1.5px rgba(28, 25, 22, 0.08))` 保证浅色纸面边缘柔润清晰）。
-- 保留 `data-avatar-kind="generated"`、`data-avatar-shape={visualShape}`、`data-avatar-breed={catId}`、`data-avatar-mood={mood}`、`data-avatar-sleeping={sleeping}` 以便自动化测试断言。
-- 保留 `botAvatarDisplayColor(color)` 导出函数（`BotConversation.tsx` 与 `BotSettingsTab.tsx` 均有引用）。
-- 在 `BotSettingsTab.tsx` 外观设置区域：
-  - 将颜色色板标签从易产生误解的「颜色」微调或补充提示为「对话点缀色」（或保留既有 i18n 键不破译文、加一行简短辅助说明），明确点选色板更新的是对话主题色而非把猫染成绿/紫色；
-  - 「重新生成」按钮继续调用 `regenerateAvatar: true`，让用户一键轮换不同绘本猫造型。
+- 新建 Bot 时按工作区确定性生成头像。进入 Bot 设置的「外观」后可用 `68 × 68px` 大预览与八宫格直选，四列两行，每个品种缩略图 `42 × 42px`。选择器收起旧配饰和底盘控件，品种可直接点选，也可用「随机换猫」选择另一槽位。
+- 「聊天点缀色」保留独立八色点选，头像的品种背景随浅色 Paper / 深色 Frost 切换。
+- 侧栏 Bot 行为 `36px`，聊天顶栏为 `32px`，消息身份行的生成式回复头像为 `28px`。回复与静态预览复用 `BotAvatar`，自定义照片的回复头像沿用 `32px`。
 
 ---
 
@@ -700,10 +531,12 @@ node apps/desktop/scripts/verify-overlay-backdrop-filter.mjs
 
 | 截图 | 验证核心要点 |
 |---|---|
-| `verify-home-light.png` / `verify-home-dark.png` | 8 只路线 A 自然绘本猫毛色温润自然（无荧光绿/紫/粉）、3/4 豆豆眼清晰、柔圆领口无平切底边、浅深双主题轮廓通透、首页欢迎卡协调；静息侧栏无厚灰大搜索框 |
+| `verify-home-light.png` / `verify-home-dark.png` | 8 只方案 A 探头猫，逐图核对左下角 `19°` 探头、墨褐描边、亮眼短须、右下角小肉垫与两主题品种底色；静息侧栏无厚灰大搜索框 |
 | `verify-sidebar-tasks-light.png` / `verify-sidebar-tasks-dark.png` | 工作中 Bot 副标题显示 `N 个工作中`；下挂任务带极细竖向引导线 + 状态弧/点 + 自家小猫 CLI 微标 + 完整可读任务标题（无 `📁` 胶囊挤标题）；选中某子任务为柔和霜纸底（**绝非纯黑块**），无行内「重验」按钮；超过 4 条显示 `再显示 N 个任务` |
 | `verify-inline-stream-light.png` / `verify-inline-stream-dark.png` | Bot 主对话回复下方渲染无边框单行任务动态流（`[小猫 CLI 微标] 任务标题 + 语义状态 ›`），与正文严格左对齐、hover 柔和；输入框上方 Touch Bar 简洁呈现活跃任务与历史任务入口 |
-| `verify-drawer-light.png` / `verify-drawer-dark.png` | 概况页 2×2 卡片零多余竖线、「挂载能力」无嵌套边框；设置页 `对话模型 / 任务执行 / 复核` 右侧行内对齐「跟随全局」且下拉框下零悬空文案；外观区 56px 绘本猫预览清晰 |
+| `verify-drawer-light.png` / `verify-drawer-dark.png` | 概况页 2×2 卡片零多余竖线、「挂载能力」无嵌套边框；设置页 `对话模型 / 任务执行 / 复核` 右侧行内对齐「跟随全局」且下拉框下零悬空文案；外观区 `68px` 大预览与八个 `42px` 品种缩略图清晰，可直选并读回品种 |
+
+**M1 实测回执（PR #418）**。候选 `6f29305a8e5a68319f2cd44cd2f9efb8e7988c3c` 的隔离 Electron 的 Paper / Frost 六张截图覆盖八个品种的侧栏、聊天顶栏与 `28px` 生成式回复头像、`68px` 大预览与八宫格。核对品种换选后保存、Renderer 重载后品种一致和独立点缀色。九个 `mood` 由 SVG 模板单测覆盖。DOM 实测闲置态和开启减少动效后的活跃回复均为 `0` 个 CSS / Web 动画。截图为实现者自审，最终发布验收按组合候选执行。[PR #418](https://github.com/ly-ccx/Peer-Agent/pull/418)
 
 ### 8.3 本地打包与 PR 收口
 1. 打包并校验本地 macOS 安装包（供用户实机试测）：
