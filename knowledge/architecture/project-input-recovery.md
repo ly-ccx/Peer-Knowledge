@@ -1,7 +1,7 @@
 # 项目输入恢复：草稿、待确认意图与真实回执
 
 创建时间：2026-10-23
-最后更新：2026-11-27
+最后更新：2026-12-01
 
 > 状态：E02–E04 本轮实施约束。沿 ADR85 已接受的本地输入队列/多入口和体验规范；本次先记录存储与协议影响，再实现。用户已授权这三个工作包的 P0 落地，不扩大能力、权限、Evidence 或签收规则。2026-11-27 补充明确宿主拒收分流与用户显式移除/退回草稿契约，不改变磁盘 schema、权限、Evidence 或既有 ADR 边界。
 
@@ -9,7 +9,7 @@
 
 本次含 A 级的本机表达连续性存储/协议补充，B 级输入状态编排与 C 级 IME/状态表达。宿主拥有持久化；renderer 仍只发结构化请求。没有新增模型工具、执行通路、System Context 来源或远程权限。
 
-恢复数据进入已登记 `projectRuntime`（device）的项目目录：`project-runtime/<workspaceId>/input-drafts/<surface>.json` 和 `input-draft-blobs/<digest>.json`。只支持 desktop/quick_chat/tui；不导出、不入模型上下文，不作为已接收、许可、执行或 Evidence。历史队列与会话格式不改写；不存在即空草稿，损坏/不可写明确失败，禁止静默重置覆盖。
+恢复数据进入已登记 `projectRuntime`（device）的项目目录：`project-runtime/<workspaceId>/input-drafts/<surface>.json` 和 `input-draft-blobs/<digest>.json`。当前支持 `desktop` 与 `tui`。按 [ADR 85 修订](../decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)，`quick_chat` 仅为历史记录来源；不导出、不入模型上下文，不作为已接收、许可、执行或 Evidence。历史队列与会话格式不改写；不存在即空草稿，损坏/不可写明确失败，禁止静默重置覆盖。
 
 附件沿既有 user_upload 类型和限额校验。大内容单独以内容摘要存 blob，草稿 manifest 只存引用，按键写入不重复传输/序列化整个图片；不接受任意路径引用。每份记录最多 32 个待确认 envelope、引用附件合计 96 MiB；正文最多 100,000 字符。暂不自动回收孤立 blob，避免删除其他待确认输入的附件；空间维护另立卡。
 
@@ -32,6 +32,6 @@ Protocol 定义恢复快照、附件引用和读/写请求。Desktop 新增受�
 
 ## 本轮允许范围与发布验证
 
-允许：protocol 恢复契约与纯投影、runtime-core 恢复 kernel、runtime-node 本地 draft store/数据登记注释；Desktop project-agent 应用服务/IPC/preload/client、BotComposer/Conversation 与 hook、Quick Chat、共享 IME seam/经典输入的调用、决策与核验消费者；TUI project client/host、ProjectApp 的输入与回执适配；i18n、必要契约测试；知识矩阵/计划/交付记录。禁止改 Provider、工具权限、模型提示、发布物、其他任务工作区与个人数据/运行实例。
+允许：protocol 恢复契约与纯投影、runtime-core 恢复 kernel、runtime-node 本地 draft store/数据登记注释；Desktop project-agent 应用服务/IPC/preload/client、BotComposer/Conversation 与 hook、共享 IME seam/经典输入的调用、决策与核验消费者；TUI project client/host、ProjectApp 的输入与回执适配；i18n、必要契约测试；知识矩阵/计划/交付记录。禁止改 Provider、工具权限、模型提示、发布物、其他任务工作区与个人数据/运行实例。
 
 必要的契约测试随代码编写，但本轮按用户要求不运行测试、build/type/architecture/IPC 检查、截图或交互回归。IPC 目录和生成 preload 只做生成同步/内容审阅。发布前必须在合并所有 PR 的最终候选验证草稿跨切换/重开、未知回执同 ID、附件恢复、并发/损坏/写失败、IME/补全/Escape、过期决定与核验/签收/交回边界。实现已审阅不等于候选验证通过。

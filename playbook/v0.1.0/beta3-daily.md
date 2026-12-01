@@ -192,6 +192,8 @@ B3-09 → B3-10 → B3-11
 
 ## B3-11 全局入口适配
 
+> **2026-12-01 修订。** [ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)退役 Quick Chat 与其全局快捷键。此卡相关实现项及验收点仅作为 beta.3 的历史记录。
+
 - **级别**：B。**规模**：M。**依赖**：B3-10。
 - **目标**：快捷对话、Appshot、全局搜索、托盘、快捷键在机器人模式下都指向机器人。
 - **代码锚点**：`quick-chat-window.mjs`（`createQuickChatWindowController`，173）与渲染层 `?window=quick-chat`；`appshot-delivery.mjs`、`appshot-service.mjs`；`ConversationSearchPalette.tsx`；`tray-controller.mjs`；快捷键注册（`rg "globalShortcut|accelerator" apps/desktop/electron/main -l`）。

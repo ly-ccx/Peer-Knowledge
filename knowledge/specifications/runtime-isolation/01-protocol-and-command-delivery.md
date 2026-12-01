@@ -1,7 +1,9 @@
 # 01 协议与命令交付
 
+> **2026-12-01 迁移范围。** [ADR 85 修订](../../decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)已退役 Quick Chat。下文与冻结路由清单保留旧源码基线；迁移应排除 Quick Chat 专用通道和窗口角色，`quick_chat` 仅作为历史来源读取。
+
 创建时间：2026-11-11
-最后更新：2026-11-11
+最后更新：2026-12-01（标注 Quick Chat 退役范围；此前更新 2026-11-11）
 状态：详细设计候选；引用 [ADR128](../../decisions/128-local-runtime-isolation-and-bounded-query-contract.md)。
 
 ## 1. 通用类型与验证

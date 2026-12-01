@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## 快速会话退役（2026-12-01，决议已接受）
+
+F5-21 标为退役。U06 与 T03 的现行覆盖按剩余输入与菜单入口登记。[ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)
+
 ## 子任务工作台 WorkingPlan 浮层（2026-12-01）
 
 P06、U08/U14、M01、T03/T05/T10。胶囊和浮层共用底边，浮层借用原胶囊占位向上展开；仅转场透明度与形态响应，Frost 前景和表面随主题立即切换。悬停保住输入焦点，键盘打开后进入顶栏按钮，收起时还给胶囊。减少动效直接落到静态终态，步骤状态继续来自宿主投影。验收范围为隔离源码 Electron 的键鼠、几何、明暗和动效，不作为安装版或系统读屏验收。候选 `e4832d0ba` 已通过隔离 Electron 专项。[Peer-Agent PR #412](https://github.com/ly-ccx/Peer-Agent/pull/412)
@@ -421,7 +425,7 @@ E16/E17-F5；基线 040a3e1b，本批代码 [59451598](https://github.com/ly-ccx
 | F5-18 服务目录/已连接视图 | 一次共享 fade 交接；移除 170ms 私有退场及逐组/逐卡延迟 | 已就绪视图直接承接，筛选不重新级联，模型设置/目录确认仍沿原 Overlay | S；V 长目录/过滤/返回/编辑状态 · E08/E16/E17 |
 | F5-19 设置高级区/视觉兜底/自动化高级表单 | 保既有 SettingsDisclosureContent/grid/reducer | 保原 expanded、收起后 inert、可取消收尾与焦点；不另造折叠状态 | S 沿用；V 反向/动态控件/保存中 · E08/E17 |
 | F5-20 原生 details：模型行、档案设置/任务/记忆/目标/Evidence/过程/诊断、回复关联任务及更多任务、资源旧值/自动化比较、后台日志 | C215：CSS 支持检测后 height/opacity/content-visibility，完成释放 overflow | 保 details/summary/open/onToggle/ref；共享取消/降级；无支持保持原生静态 | S 关联任务取消失败覆盖展开后的文字裁切；V 嵌套/快速开合/默认 open/读屏/控件溢出 · E06/E16/E17 |
-| F5-21 原生 Quick Chat 弹选窗口 | DOM 每次真实打开一次 fade 入场；退出依主进程/OS 即时隐藏，既有 closed 事件同时送达独立菜单宿主清旧内容 | 不延迟选择/失焦/hide IPC，不另造窗口许可/状态 | S；V 真窗口重开/焦点/旧事件/多屏 · E11/E13 |
+| F5-21 原生 Quick Chat 弹选窗口 | 已退役 | 原入场、失焦与关闭交接供历史追溯 | [ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话) |
 | F5-22 OAuth 授权码、保存完成/切页/目标交接 | 保共享入场；这些结束由真实流程或目标页面立即承接 | 删除 noop onClose，Escape 不再把待授权面淡为空壳；真实完成不为动画等待 | S；V 授权完成/失败/重复 Escape/目标消失 · E08/E13 |
 | F5-23 Workbench tabs/browser keepalive、历史正文/行内技术详情 | 保原局部 tabs/折叠/静态阅读，不额外 remount guest 或重播历史 | 这是内容/对象连续性；不因“全产品动效”给每条历史补入场 | S 沿用；V 真实 guest/读位/焦点 · E05/E11/E13 |
 | F5-24 Gateway 两网页、TUI/CLI/ACP、系统 select/dialog/context menu | Gateway 原生 select/行内面；终端无 DOM；系统窗口按宿主绘制 | DOM 动画 N/A/有意静态，无跨宿主 renderer CSS；ACP 工具更新按同一调用追加结构化事实，焦点由编辑器持有 | ACP 参数、结算和取消已过 [SDK 与进程验证](../../playbook/native-cli/evidence/p4-acp-tool-presentation-20261119.json)；V 真宿主/辅助技术 · E11/E13 |
@@ -543,7 +547,7 @@ U01/U03/U05/U06/U07/U08/U14/U15 的设置、新建、模型、档案消费者已
 | U03 几何、间距与密度 | S 8/12/16 曲线、`superellipse(1.4)` 支持检测、space 与 SettingsGroup；E07/E17-F3 回复头像/身份间距消费共享 token，别名/空正文不占 gap；S E15 共享 ChoiceStrip/文件输入与远程普通/紧凑几何 | S E07/E15 当前消费者已审阅；V 200%/窄容器/长名和其他存量 | P1 · E07/E15 |
 | U04 表面、玻璃、边界与层级 | S chrome/paper/control/glass、overlay、共享 settings-floating；正文稳定底面 | V 嵌套 blur/透明降级/强制颜色、局部 z-index/portal 与模态的交互边界；原生材质需安装包实测 | P1 · E07/E15/E17 |
 | U05 按钮/图标/链接 | S PeerIcon/SVG、原生 button、stone/graphite 主操作与已有 focus token；S E15 文件确认/取消 SVG、MCP 按钮/复制失败反馈、远程 focus/target | 当前消费者已审阅；V 读屏/实际目标尺寸/强制颜色及其他操作 | P1 · E06/E15；关键决定 E04 |
-| U06 输入/文本编辑/Composer | S 受控 BotComposer、Quick Chat/TUI shared recovery kernel；正文/引用/附件/pending 先保存，匹配 input 确认；经典沿旧持久 seam；E11 远程 composition/229、原请求回执与会话 draft，终端卡片焦点/编辑分开；S E15 C211 文件名 IME/keyup/repeat、失焦留名、明确确认/取消，写入失败保原编辑；主 Bot 悬浮表面见 2026-11-02 补记。Quick Chat 深浅主题静态终态采用现有主文字色，原生合成已复测 | E02/E08/E11/E15 当前路径已审阅；V 真终端/软键盘/读屏/重开与原持久化限制 | P0 E02/E03；P1 E08/E11/E15 |
+| U06 输入/文本编辑/Composer | S 受控 BotComposer、TUI shared recovery kernel；正文/引用/附件/pending 先保存，匹配 input 确认；经典沿旧持久 seam；E11 远程 composition/229、原请求回执与会话 draft，终端卡片焦点/编辑分开；S E15 C211 文件名 IME/keyup/repeat、失焦留名、明确确认/取消，写入失败保原编辑；主 Bot 悬浮表面见 2026-11-02 补记 | E02/E08/E11/E15 当前路径已审阅；V 真终端/软键盘/读屏/重开与原持久化限制 | P0 E02/E03；P1 E08/E11/E15 |
 | U07 Checkbox/Switch/枚举/Slider | S boolean-controls 原生 checkbox/role=switch；AppearanceSlider/ReasoningEffort/EffortRange；S E15 C210 本地 radio、嵌套 Switch 键盘不触发卡片、真实开关回执与逐项 pending | E08/E15 当前消费者已审阅；V 真实设备/读屏/其他 slider/switch 与未知回执 | P1 · E06/E08/E15 |
 | U08 搜索/Dropdown/菜单/tooltip | S Dropdown/CascadingMenu/OverflowMenu/查找/tooltip 共用层级、IME/Tab/外点/归焦；过滤 radio、真实 listbox；E08-F2 模型浮层承接配置失败恢复，入口保留状态提示；E16/E17-F4 AppMenu 共享入退场、关闭即停用 | S E08 C114 纳入共享层级/IME/roving，浏览不写入；G07 已审阅；V 无模型/失效与跨窗口 | P1 · E03/E06/E15 |
 | U09 tabs/分段/资源标签 | S Capability/Workbench/档案/Resource tabs 有键盘/roving/panel；昂贵视图手动激活，关闭回相邻；S E15 Capability/Skills tabs 改复用 C210，同 panel 关联、焦点/选择分离 | G05/E06/E15 当前消费者已审阅；V RTL/多实例/失效/动态关闭和 guest | P1 · E06/E15/E17 |
@@ -592,7 +596,7 @@ UI 的交付单位是“一个角色 + 全部适用状态 + 实际消费者”�
 |---|---|---|---|
 | T01 导航/换机器人/任务 | S BotListShell/任务现场/HistorySheet、经典 activePage、TUI view、remote selected；E11 TUI 先保存后关闭/卸载切换，远程按 bot 保草稿/读位和旧请求隔离；S E17 tools 离开也经 dirty guard，MCP 表单当前编辑不静默丢失 | 本机同 bot 的设置/能力/自动化往返、草稿保留点查通过；当前路径已审阅；V 原生/旧源/跨窗口/未知与真实 IME；背景不夺焦点 | P0 输入 E02；P1 E05/E11/E17 |
 | T02 模态/抽屉/嵌套 | S Overlay/Drawer/focus scope、档案→现场→Evidence、confirm；S E17 表单 dirty 在退场前决定；Overlay/档案/rail 中断共用清理 | 当前路径已审阅；V 嵌套/反向/源消失/原生关闭与归焦 | P1 · E06/E17 |
-| T03 菜单/提示/锚定 | S Dropdown/CascadingMenu/Tooltip、anchoredOverlay 与原生 QuickChat popover | S E08 统一模型菜单加入 shared owner/键盘/锚点失效关闭；E17-F4 设置应用菜单补入退场与静态终态，动作不等动画；V 定位/窄窗/真实跨窗口/反向与归焦 | P1 · E06/E11/E17 |
+| T03 菜单/提示/锚定 | S Dropdown/CascadingMenu/Tooltip、anchoredOverlay | S E08 统一模型菜单加入 shared owner/键盘/锚点失效关闭；E17-F4 设置应用菜单补入退场与静态终态，动作不等动画；V 定位/窄窗/真实跨窗口/反向与归焦 | P1 · E06/E11/E17 |
 | T04 标签/分段/分区 | S SettingsPage、BotDrawerSegments、ResourceTabStrip、CapabilityTabs、模型面板；S E15/E17 Capability/Skills tabs 和 MCP radio 共用 C210；切离 MCP 经 guard | 当前消费者已审阅；V 快速竞争/失效选择/旧设置消费者与真实焦点 | P1 · E06/E08/E15/E17 |
 | T05 折叠/展开/详情 | S SettingsDisclosureContent、BotProcess、ReplyDetails、问题 dismissal；S G12/E16/E17 无 API/拒绝/无事件静态收尾，原问题持焦点才交本地 composer | 当前实现已审阅；V 反向/卸载/旧闭包/背景解决不夺焦点/真实系统 | P1 · E05/E06/E16/E17 |
 | T06 待发/接收/连续回复 | S shared recovery kernel + device store，完整 envelope 先保存；匹配 input/public echo 确认，同 ID retry；30秒只结束界面等待；E11 远程匹配原 requestId+ok+received 才确认、手动同 ID 重试；S E16 静态/后台直接交出已收到文本，停止显示泵；无新请求/正文 | E07/E17-F3 连续回复别名定位保留且不占段落间距；E08-F2 模型设置不插入对话布局，保存反馈留原位置；E02/E11/E16 当前路径已审阅；V 正文/思考/工具交接/取消、未知与真实宿主 | P0 · E02/E03；P1 E11/E16/E17 |

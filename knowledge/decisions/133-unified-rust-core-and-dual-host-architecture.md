@@ -3,7 +3,7 @@
 > **2026-11-29 ADR 140 契约对齐。** §2 的 Rust 单核双宿主原则覆盖记忆策略、准入、索引与迁移。Desktop、CLI/TUI，以及 daemon、stdio 与 standalone 统一由 Rust Core 裁决和写入。Renderer 消费类型化投影与已提交回执，宿主按 v2 契约接纳受管 Markdown 的外部编辑。[ADR 140 §3.1–§3.2](./140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源)
 
 创建时间：2026-11-16
-最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-29 记录：登记 C0–C4d 过渡文档的取代关系与 RC46 落地基线；2026-11-16 补充定案方案 B：彻底退出嵌入式 JS/TS Runtime SDK，不再维护“JS 外壳包一层调 Rust”的 npm 运行库；外部集成收敛至 `peer acp` / `peer exec` / `@peer-agent/protocol` / Rust crate）
+最后更新：2026-12-01（按 [ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)同步 Desktop 窗口清单。2026-11-29 同步 ADR 140 Bot 长期记忆契约。原 2026-11-29 记录：登记 C0–C4d 过渡文档的取代关系与 RC46 落地基线；2026-11-16 补充定案方案 B：彻底退出嵌入式 JS/TS Runtime SDK，不再维护“JS 外壳包一层调 Rust”的 npm 运行库；外部集成收敛至 `peer acp` / `peer exec` / `@peer-agent/protocol` / Rust crate）
 状态：Accepted（2026-11-16 用户确定终局架构标准：后续以 Rust 为核心构建唯一运行时内核，桌面端复用同一套体系并叠加桌面专属效果；外部不另留 JS 薄壳嵌入 SDK；具体实现与发布验收逐项另记）
 级别：A（全产品运行时终局架构、Rust 单核收敛、Desktop/CLI 双宿主边界、公开 TS SDK 过渡与退场策略、在途方案冲突收口）
 关联：
@@ -52,7 +52,7 @@
 │ 表达与宿主扩展层（两套入口共享同一个 Rust Core，各自只管 UI 与宿主独占能力） │
 ├─────────────────────────────────┬───────────────────────────────────────┤
 │ CLI / TUI / Headless / ACP      │ Desktop（Electron + React Frost 2.0） │
-│ • peer-tui (Ratatui)            │ • 窗口 / Tray / Quick Chat / 快捷键   │
+│ • peer-tui (Ratatui)            │ • 窗口 / 托盘 / 快捷键              │
 │ • peer-cli (argv / exec / ACP)  │ • ResourceWindow / OpenUI / 动效      │
 │ • 直接装配同一 Rust Core        │ • 桌面专属 Host Capability Provider    │
 │                                 │   (L1 Embedded Browser / 桌面交互等)  │
@@ -73,7 +73,7 @@
    - `crates/peer-protocol`、`crates/peer-runtime`、`crates/peer-store`、`crates/peer-credential-helper` 及后续按内聚边界拆分的原生 crate 共同构成唯一底层内核；
    - 长期只保留这一份真实执行语义，不再以任何长期 JS/TS runtime sidecar 承载产品业务主线。
 2. **Desktop 是“复用同一 Rust Core + 桌面专属效果/能力”的轻量宿主**：
-   - Electron（Main / Preload / Renderer）负责桌面交互壳层、视觉表现（Frost 2.0、多窗口、`NativeResourceWindow`、Quick Chat Popover、OpenUI 渲染宿、OTA 更新、托盘与系统快捷键）及少数桌面独占器官（如内置 `<webview>` `browser_*`、桌面截图/交互结果宿主等）；
+   - Electron（Main / Preload / Renderer）负责桌面交互壳层、视觉表现（Frost 2.0、多窗口、`NativeResourceWindow`、OpenUI 渲染宿、OTA 更新、托盘与系统快捷键）及少数桌面独占器官（如内置 `<webview>` `browser_*`、桌面截图/交互结果宿主等）；
    - 这些桌面独占能力作为 **Host Capability Provider** 通过受控协议向 Rust Core 声明 Manifest、受 Runtime Projection 裁剪并交回 PermissionGrant 与 Evidence；
    - Desktop 不再自建或长期维护第二套 Agent Loop、第二套 GoalRunner、第二套模型请求恢复或第二套本地业务 Store 逻辑。
 3. **跨阶段不变的唯一主链**：

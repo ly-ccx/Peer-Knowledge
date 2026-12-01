@@ -6,7 +6,7 @@
 
 
 创建时间：2026-07-25
-最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-15 记录：跨 ADR 对齐：登记 [ADR 97](97-reasoning-replay-and-continuation-custody.md) / [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) 两条窄例外与 mid-turn `_compaction` 冷重载不变量）
+最后更新：2026-12-01（登记 Quick Chat 兼容 Adapter 退役。2026-11-29 同步 ADR 140 Bot 长期记忆契约。原 2026-11-15 记录：跨 ADR 对齐：登记 [ADR 97](97-reasoning-replay-and-continuation-custody.md) / [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) 两条窄例外与 mid-turn `_compaction` 冷重载不变量）
 状态：Accepted / Implemented
 关联代码仓：`/Users/liangyin/Documents/DEV/github/peer_agent`
 
@@ -156,8 +156,8 @@ message。
 删除生产路径中的 `toProjectionMessages()` 和 `modelMessagesFromStored()` 独立解释逻辑。
 删除 Desktop Main 的 `continuityContextFromMessages()` 私有解析；System Context 所需的
 continuity metadata 也从共享 Projector 的 canonical continuity lowering。
-Renderer `toApiMessages()` 只允许作为 Quick Chat / legacy 非持久化调用的兼容 Adapter，
-不得参与 conversation send。
+Renderer `toApiMessages()` 只允许作为 legacy 非持久化调用的兼容 Adapter，
+不得参与 conversation send。Quick Chat 用法按 [ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)退役。
 
 ### 3.4 Request Projection 的完整顺序
 

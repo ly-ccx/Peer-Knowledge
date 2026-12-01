@@ -1,7 +1,9 @@
 # 07 迁移清单与验证合同
 
+> **2026-12-01 迁移范围。** [ADR 85 修订](../../decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)已退役 Quick Chat。下文与冻结路由清单保留旧源码基线；迁移应排除 Quick Chat 专用通道和窗口角色，`quick_chat` 仅作为历史来源读取。
+
 创建时间：2026-11-11
-最后更新：2026-11-16（与 ADR 129 / ADR 133 收口：限定 TS 侧只落地 RI-00 / RI-01 止损，RI-03 直接收敛至 Desktop 接入独立 Rust Core 进程而不重造完整 TS 版 M00–M14；明确核心禁依赖冻结中的遗留 TS runtime-sdk）
+最后更新：2026-12-01（标注 Quick Chat 退役范围；2026-11-16 与 ADR 129 / ADR 133 收口：限定 TS 侧只落地 RI-00 / RI-01 止损，RI-03 直接收敛至 Desktop 接入独立 Rust Core 进程而不重造完整 TS 版 M00–M14；明确核心禁依赖冻结中的遗留 TS runtime-sdk）
 状态：详细设计候选；验证用例未运行，不把设计断言称为运行通过。
 
 ## 1. 唯一迁移顺序

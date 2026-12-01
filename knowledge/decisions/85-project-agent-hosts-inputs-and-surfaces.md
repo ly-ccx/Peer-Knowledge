@@ -3,11 +3,11 @@
 > **2026-11-29 ADR 140 契约对齐。** 决策 6–8 的注册表、档案及远程范围继续适用。Bot 记忆目录改用 ADR 140 v2 的 Markdown 真源、派生索引和设备治理分类，统一合并全局设置与项目档案的有效策略。决策 11 在记忆档案范围以 RC.46 无损接纳、单根单写者和隔离兼容导出为准。经典会话 JSONL 与远程范围沿现有契约。[ADR 140 §3.1](./140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源) · [§5.1](./140-bot-layered-readable-memory-and-long-term-governance.md#51-rc46-零损接纳与回退保护)
 
 创建时间：2026-09-26
-最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-15 记录：明确后台 `work_session` 的 L2 Playwright + `web_fetch` 网页隔离与 L1 用户资源标签归属，以及 ADR 87 展示交接契约）
+最后更新：2026-12-01（Item #92 退役快速会话浮窗与全局快捷键。2026-11-29 同步 ADR 140 Bot 长期记忆契约。2026-11-15 明确后台 `work_session` 的 L2 Playwright + `web_fetch` 网页隔离与 L1 用户资源标签归属，以及 ADR 87 展示交接契约）
 
 ## 状态
 
-Accepted（2026-09-26，P0-2）。实现未开工。四项选择维持：受管文件夹 `~/Peer/<名字>/`；远程可看、可发消息，批准只在电脑上；桌面与 TUI 用宿主租约；未归属旧会话进「我 → 历史对话」。
+Accepted（2026-09-26，P0-2。2026-12-01 项目主人确认 Item #92，退役范围见[修订决议](#2026-12-01-退役快速会话)，代码实施与发布验收另记）。四项选择维持：受管文件夹 `~/Peer/<名字>/`；远程可看、可发消息，批准只在电脑上；桌面与 TUI 用宿主租约；未归属旧会话进「我 → 历史对话」。
 
 时限按本文执行，不另开一轮：租约心跳 5 秒、20 秒未心跳视为失效；同一项目的事件 2 秒合并成一次唤醒；`stale` 批准不自动重放，用户点「批准并继续」后只对同一 `capabilityId + argsDigest` 放行一次，30 分钟内有效。
 
@@ -50,7 +50,7 @@ A 级。新增跨进程运行边界（宿主租约、持久输入队列、持久
    - 只有持有租约的一方运行该项目的 `ProjectAgentRunner`、`SessionSupervisor`、`ExecutionScheduler`、`WatchRunner`，以及属于该项目任务（`role: work_session`）的 Goal Runner 推进。普通会话（非任务）的 Goal 不受影响。
    - 两端的 Goal Runner 都通过 `canRunPlan` 检查：任务计划只在持有租约时推进。
    - 不抢占：持有方正常退出时释放；心跳过期视为失效，另一方可以接手，并按「重启恢复」顺序（分层文档 §7.6）恢复。用户可以在非持有端执行显式「接管」，持有方在下一次心跳时让出。
-2. **所有入口的用户输入走持久输入队列。** 桌面界面、快捷对话、TUI、远程入口提交给机器人的消息，一律写成 `ProjectInput { inputId, workspaceId, surface, text, anchorRefs, quoteRefs, attachmentRefs, createdAt }`，追加到 `project-runtime/<workspaceId>/input-queue.jsonl`。
+2. **所有入口的用户输入走持久输入队列。** 桌面界面、TUI、远程入口提交给机器人的消息，一律写成 `ProjectInput { inputId, workspaceId, surface, text, anchorRefs, quoteRefs, attachmentRefs, createdAt }`，追加到 `project-runtime/<workspaceId>/input-queue.jsonl`。
    - 只有宿主消费：按顺序把输入写入机器人对话（用户消息），唤醒代理回合，推进游标。`inputId` 幂等，重复提交不产生两条消息。
    - 非宿主端通过会话存储的变更通知读取结果，不直接写机器人对话。
    - 桌面界面也走这条路（IPC → main → 输入队列），不另开「界面直接写对话」的通道。
@@ -81,6 +81,16 @@ A 级。新增跨进程运行边界（宿主租约、持久输入队列、持久
 12. **自定义头像图片只通过受限的展示接口进入渲染层。** 档案仍只持有相对图片引用 `avatar.<ext>`，不保存绝对路径或数据 URL。桌面主进程按已登记的 `workspaceId` 查档案，并从该项目目录读取其头像；只接受已保存的 PNG、JPEG、WebP，大小不超过 1 MiB。渲染层通过专用只读 IPC 取得有界的 `data:` URL，用于显示图片，不传入文件路径，也不能借这个接口读取任意本机文件。更换头像仍走现有的本机文件选择与档案更新通道；头像身份不改变代理能力、权限或 Evidence。
 13. **头像运行表情只读真实状态。** 当前桌面宿主持有的项目代理 runner 将 `idle / thinking / waiting_provider / error` 作为临时只读状态附在机器人列表项上，状态变化沿现有 `project-agent:changed` 通知刷新，不另建能力执行或权限通道。没有本进程 runner 时状态为未知，不由渲染层猜测为正在思考。`needsYou` 继续来自卡片、批准和任务投影；回复到达、悬停、点击的短暂表情是渲染层事件，不能冒充运行状态或 Evidence。状态不写入档案，也不改变代理决策。
 
+## 2026-12-01 退役快速会话
+
+项目主人已接受 Item #92。Peer Desktop 移除「快速会话 / Quick Chat」全局浮窗及其独立 Popover，精简客户端窗口面。释放 macOS 的 `Cmd+Shift+N` 和其他平台的 `Ctrl+Shift+N`（Electron `CommandOrControl+Shift+N`）。Desktop 在启动、设置保存及恢复默认时均停止注册 Quick Chat 的全局热键，包括用户曾自定义的绑定，并移除菜单与快捷键设置中的对应动作。
+
+旧 `settings.json` 中的 Quick Chat 字段允许随旧设置读入，运行时忽略其值。升级无需清空或专门改写旧设置，历史字段不触发窗口创建、按键注册或设置项显示。已经持久化的会话和输入保留原记录，`quick_chat` 可作为历史来源读取。
+
+本修订取代 [ADR 60](60-quick-chat-independent-popover-window.md) 及下文 2026-10-02 窗口准入与 2026-10-07 快捷入口模型选择中 Quick Chat 专用窗口角色、准入和交互。决策 2 约束现存的输入入口。
+
+验收覆盖干净启动与含历史字段的升级启动、无 Quick Chat 菜单或设置项、无默认或自定义 Quick Chat 全局热键注册，以及既有会话的正常读取。
+
 ## 被修订的条款
 
 | 原条款 | 修订 |
@@ -92,12 +102,13 @@ A 级。新增跨进程运行边界（宿主租约、持久输入队列、持久
 | ADR 80：需要你冒泡（运行时契约 §6） | 补充持久待批准与 `stale` 恢复（决策 3） |
 | ADR 80 决策 9：送达策略 | 补充系统通知的唯一来源（决策 4） |
 | 旧落地计划第 5 阶段：TUI 与远程入口接入 | 纳入 0.1.0，范围按决策 8、9 |
+| ADR 60 与本 ADR 的 Quick Chat 窗口准入、模型选择 | 2026-12-01 Item #92 退役浮窗、Popover 和 Quick Chat 全局热键。旧设置只做读入兼容，历史输入来源保留 |
 
 ## 后果
 
 - 新增存储：`projects/`（portable）、`project-runtime/`（device）；都要登记 `DATA_STORE_ENTRIES`。
 - Goal Runner 的 `canRunPlan` 成为租约检查点；桌面与 TUI 都要接。
-- 输入队列让「谁在运行」与「从哪里说话」解耦：远程、TUI、快捷对话复用同一条路径，不需要各写一套。
+- 输入队列让「谁在运行」与「从哪里说话」解耦：Desktop、TUI 和远程入口复用同一条路径。
 - 持久待批准让「需要你」在重启后仍然存在，代价是批准 `stale` 项要走一次任务恢复。
 - 远程入口第一次有写操作（发消息），但写的只是「说一句话」；执行、授权、证据仍在本机。
 
@@ -126,6 +137,8 @@ A 级。新增跨进程运行边界（宿主租约、持久输入队列、持久
 诊断自审发现 Registry.get/list 在注册表损坏时会备份并修复，这不符合诊断只读合同。新增 Registry.diagnosticSnapshot：每次读取及完整验证原文件，缺失返回空数组，损坏抛出固定 CORRUPT_REGISTRY；不备份、不修复、不创建目录、不更新内存身份。返回条目副本。原 get/list/sync 的恢复行为保持。Desktop 诊断只从该快照与只读 active profile ID 交集读取项目；注册表损坏投影 PROJECTS_UNAVAILABLE，导出本身不得触发修复。原 resolveConversationId 已有只读 profile 查询可沿用。
 
 ## RC 验证补齐：快捷聊天窗口准入（2026-10-02，Accepted）
+
+> 本节及其模型选择补充为历史记录。Quick Chat 窗口准入按 [2026-12-01 修订](#2026-12-01-退役快速会话)退役。
 
 真实Electron验证发现B3-11机器人快捷聊天已调用project-agent:list和project-agent:submit-input，但catalog未授予quick-chat角色，导致列表与发送被拒绝。按既有产品入口补齐这两个通道的quick-chat角色；这属于A级窗口准入修复，负责人已授权自主收口全部RC，未引入新能力/工具/IPC。主进程仍以已注册窗口、顶层frame和精确本地origin为准，renderer的URL或role字符串不构成授权真源。
 

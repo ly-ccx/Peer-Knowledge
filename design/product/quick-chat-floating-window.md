@@ -1,8 +1,8 @@
 # 快速会话浮窗（Quick Chat）产品与交互方案
 
 创建时间：2026-07-13
-最后更新：2026-07-27
-状态：Draft（待产品确认，未进入代码实现）
+最后更新：2026-12-01
+状态：已退役（[ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)移除 Quick Chat 浮窗、独立 Popover 与全局快捷键。正文保留为原产品方案）
 
 关联文档：
 
