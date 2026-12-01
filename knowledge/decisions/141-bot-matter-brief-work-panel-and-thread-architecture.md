@@ -2,7 +2,7 @@
 
 创建时间：2026-11-30
 
-最后更新：2026-12-01（登记 Phase 2A/2B 开发线合入与专项验证）
+最后更新：2026-12-01（登记 Phase 2A/2B 开发线合入与专项验证，追加 Item #99 的 Native TUI 交互）
 
 状态：Accepted（2026-11-30 项目主人拍板。架构与体验约束生效，Phase 2A/2B 已合入开发线，发布验收另记）
 
@@ -95,3 +95,9 @@ Automation / Objective Watch 自动建单默认关闭。Phase 3 按单条规则�
 分别给源码实现、定向验证和最终组合发布候选登记回执。使用隔离数据根、真实 Core 协议和宿主入口验证权限、恢复与工作树行为。验收包括 Desktop 键盘、IME、焦点与读位，以及终端对等；正式发布沿全量门禁。
 
 Phase 2A/2B 已合入 `PeerAgent/dev/0.1.0` `fdeb9e6a097c91716f476eff71c0f4dec3c2ec63`，覆盖 SQLite WAL 事务 Store、Desktop 工作现场与详情、Native CLI 和 TUI。候选 `efa84a5ef8f39a9ed42cb48583fc04e3782cac34` 已通过隔离 Electron 专项、Native CLI 集成与 TUI PTY，三端 PR L2 门禁通过。最终组合候选沿独立发布门禁验收。[Peer-Agent PR #411](https://github.com/ly-ccx/Peer-Agent/pull/411) · [PR L2](https://github.com/ly-ccx/Peer-Agent/actions/runs/46608144338) · [交互覆盖矩阵](../../design/product/peer-interaction-standardization-matrix.md#adr-141-任务书与工作现场2026-11-30规范已接受)
+
+## 6. Native TUI 2.0（2026-12-01，Item #99）
+
+项目主人接受 Peer Frost v2 Terminal Edition。该设计将 §3、§5 中 Phase 2 的 Native TUI 只读入口升级为工作现场内的任务书详情、快捷决策及独立线程评论。F4 和 F6 进入同一工作现场；选中任务书及关联 Run 时在同一主区域逐级导航。Run 的协同记录沿 ADR 143 的只读投影。当前终端运行的 Worker 通过现有 ConversationOutput 端口提供临时输出流，已提交的报告与工具依据仍由原宿主投影提供。
+
+终端通过 Native CLI 宿主调用 Core 的同一 `project.matter.*` 处理契约。快捷决策携带 operationId 与当前版本，评论携带 operationId 和 Matter 身份。宿主沿既有租约与事务校验提交，终端刷新权威回执与活动。Ratatui 仅接收展示数据与发出视图动作。此次采纳更新终端界面与宿主接线，发布验收另记。
