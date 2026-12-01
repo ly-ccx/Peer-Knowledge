@@ -1,5 +1,7 @@
 # 菜单栏托盘 · 近期会话入口产品方案
 
+> **2026-12-01 更新。** [ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)退役 Quick Chat。下文涉及 Quick Chat 的入口比较与 New Chat 选项仅作原方案记录。New Chat 指向主窗口。
+
 创建时间：2026-07-27  
 最后更新：2026-07-27  
 状态：Draft（设计文档，未进入代码实现）

@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## 快速会话退役（2026-12-01，决议已接受）
+
+P26、C032–C035、G02 标为退役，保留原编号供历史回执引用。P32 的快捷键清单移除 Quick Chat 动作。候选验证覆盖带历史设置的升级与无旧全局热键注册。[ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)
+
 ## 子任务工作台 WorkingPlan 披露（2026-12-01）
 
 P06、C216–C218。追问框上方的紧凑胶囊使用当前子任务的宿主 WorkingPlan 只读投影。悬停临时预览，显式激活固定后可滚动查看步骤；表面原地向上展开，顶部关闭按钮替代胶囊的交互。键盘激活后焦点进入关闭按钮，关闭或 Escape 回到胶囊，点击外部把焦点交给实际目标。编辑区位置、草稿和停止入口沿原工作台归属。候选 `e4832d0ba` 已通过隔离 Electron 专项。[Peer-Agent PR #412](https://github.com/ly-ccx/Peer-Agent/pull/412)
@@ -520,7 +524,7 @@ E16/E17-F5，P1（草稿保存恢复沿 E02/E08 的关键链路优先）；**源
 | P04/P20/P21/P27/P34 · 应用/侧栏/页首/模型/配色/补全/查找菜单 | C214 承接 21 模块的 25 处轻层；关闭即停交互，视觉收尾不决定选择/导航；锚点预览随实际来源更新 | P1 E16/E17-F5 已实现；开关/子层/快速反向、ref/归焦/IME/读位/窄窗待 E13 |
 | P01–P03/P05/P08–P18/P24/P25/P36/P40/P43–P46 · 模态/抽屉 | 逐个盘点 Overlay/Drawer 挂载及内部关闭路径；补按钮绕过，档案 push/cover 与 rail 沿原身份；选区草稿保存成功后才退场，失败不藏编辑现场 | 保存期间新编辑/失败/旧代次、nested/anchor 移除/无事件/API 异常和跨窗口待 E13 |
 | P17/P28–P41/P45/P46 · 设置/配置/详情折叠 | 设置每分区只一次 fade；目录不逐卡级联；C215 承接 13 模块 17 处原生折叠，原生语义与受控值保留 | 字号/焦点/嵌套/溢出与动态高度、保存未知/dirty 离开、减少动效待 E13 |
-| P26/P55–P78 · 原生/远程/终端/兼容 | 原生 Quick Chat 入场轻 fade，关闭由主进程现有窗口语义承担；系统 select/dialog/context menu、终端与远程原生/行内面明确登记静态或宿主负责 | 原生退出不为动画延迟；不跨宿主导入 renderer CSS。真实宿主/辅助技术验证仍 E11/E13 |
+| P55–P78 · 原生/远程/终端/兼容 | 系统 select/dialog/context menu、终端与远程原生/行内面明确登记静态或宿主负责 | 原生退出不为动画延迟；不跨宿主导入 renderer CSS。真实宿主/辅助技术验证仍 E11/E13 |
 
 本批新增 C214/C215，实际 Desktop 非测试 TSX **215**；数量是源码登记。新增 closePreparation 仅为 UI 关闭前保存/校验，不新增协议、IPC、权限、Evidence、持久化或 System Context 边界。四个关闭准备边界测试已写未运行；没有测试、构建/类型/架构/IPC、截图或交互回归，不是独立评审或发布验收。
 
@@ -583,7 +587,7 @@ UI 映射 U01/U03/U05–U12/U14–U16；动效 M01–M06/M08/M12/M14/M15/M18；�
 |---|---|---|
 | E11 · TUI/经典 | PR198 Enter/LF/kpenter、失败正文/诊断与卸载；本批补 Tab 进入卡片焦点、方向/Enter 选择、Esc 回编辑，按原卡 ID 保焦点；真实 host 决定 action。client.close 先确认 shared recovery 的草稿落盘，再关闭轮询/卸载/释放 host；失败留原编辑器，退出仍保证 host drain | 终端/IME 信号、按住/释放/重复 Enter、旧卡消失、自由回答、失败保存与退出重开、客户端不授予执行；终端 sticky/滚动行为不以源码替代验收 |
 | E11 · 远程 | 显式查看/发消息范围不变；composition/229，Enter 换行、Ctrl/⌘Enter 发；按 bot/session 保存正文与未确认 envelope；原 requestId+ok+received 才确认。任务先显示 loading/错误/重读，关闭/切换/退出使旧响应失效并归焦；传统任务 device/workspace 保选择且晚 JSON 不跨退出 | 软键盘/真实 IME/触控/读屏、离线/撤权/未知/晚回执；页面重载仍不承诺草稿，远程不新增附件/批准/执行 |
-| E11 · CLI/ACP/原生入口 | CLI 参数/text/json/退出码/SIGINT 与 ACP 结构化 permission/updates 沿原 Runtime，补交接对照；Quick Chat/托盘/通知维持既有事实与窗口 seam | 真实终端/多窗口/安装与更新/读屏行为仍 V；没有重写未触及入口，也未把机器协议当图形 UI |
+| E11 · CLI/ACP/原生入口 | CLI 参数/text/json/退出码/SIGINT 与 ACP 结构化 permission/updates 沿原 Runtime，补交接对照；托盘与通知沿用既有事实与窗口 seam | 真实终端/多窗口/安装与更新/读屏行为仍 V；没有重写未触及入口，也未把机器协议当图形 UI |
 | E12 · 启动 G10 | 删除 2200ms 的 minHold gate，session 真实就绪即进入壳层；复用 reader 的 loading/error/reload，初读失败可重读、刷新失败保旧壳层；可选目录预取不挡可用，也不接迟到结果 | 冷启/真实磁盘与错误/重试/窗口关闭、减少动效静态终态；没有实测启动耗时 |
 | E12 · 大历史 | Desktop 最近追读最多 4 页，未接上保消息/旧游标并显式继续，期间卡片事实继续读；TUI 不递归 stat 全历史，50 条公共索引页、同目标请求合并/关闭后不发布；远程一页/ID 去重/显式缺口，加载更早保锚点，返回 bot 恢复会话读位 | 大突发/跨多批/读取失败/游标不前进/切换与用户手势；索引冷暖、长历史耗时/内存与真实终端滚动仍 E13 |
 | E12 · 恢复与备份 | 原 recovery admission、checkpoint、public index 与 portable seal 继续决定可恢复性；unknown 保留原输入/任务身份，不自动重发/执行重放，诊断显示原结构化恢复事实 | 最终候选安装包重启/未知副作用/损坏索引/内容证明/备份迁移对照；本批未执行迁移、恢复或个人数据操作 |
@@ -613,7 +617,7 @@ UI 映射 U01/U03/U05–U12/U14–U16；动效 M01–M06/M08/M12/M14/M15/M18；�
 |---|---|---|
 | E07 · token/共享部件 | tokens 补普通/紧凑控件高度与焦点语义；复用 Frost 色/space/字号/曲率。SettingsRow、FormFeedback、统一按钮/输入与设置/模型/新建消费者落地；模型样式独立，专属 keyframes 改共享 motion，强制颜色/实色/减少透明度兜底 | 深浅/注册主题/200%/长名/窄容器、对比度与真实目标尺寸；没有以共享 CSS 修改宣告全产品通过 |
 | E08 · 新建 | 复用名称优先布局；名称规范化提示、字段错误关联、IME、单次提交。失败保名称，取消目录选择不清名称；抛错标“未确认建成”，先查列表，不自动重发 | 无效/保留名/目录取消、受管同名、创建已确认但列表读失败、未知/部分宿主写入；未新增创建幂等协议 |
-| E08 · 模型 | 浏览服务商只浏览，模型/强度/通道选中取受控值；共享层级/IME/roving。宿主 profile/role projection 为已保存配置，当前运行快照另行展示；失败请求按 workspace 保留，手动重试只应用原编辑字段，保留较新无关角色/范围 | 继承/固定/档位/范围变化、凭据失效/旧读取/换机器人、真实本轮与下轮一致；经典/Quick Chat 的事实与多窗口边界另取证 |
+| E08 · 模型 | 浏览服务商只浏览，模型/强度/通道选中取受控值；共享层级/IME/roving。宿主 profile/role projection 为已保存配置，当前运行快照另行展示；失败请求按 workspace 保留，手动重试只应用原编辑字段，保留较新无关角色/范围 | 继承/固定/档位/范围变化、凭据失效/旧读取/换机器人、真实本轮与下轮一致；经典入口的事实与多窗口边界另取证 |
 | E08 · 保存/离开 G04 | shared editableResource 区分 saved/draft/loading/saving/error/stale；旧读取不盖新编辑，写回执才更新 saved，失败保留/重试。个性化/Git/通用/模型分工/视觉兜底与机器人名称、策略动作消费；设置分区/返回/全局页面及深链离开受 guard 控制 | 保存失败、规范化回执、并发输入/远端变化、保存并离开/舍弃/继续、焦点与旧导航；会话内草稿不是进程重启持久化 |
 | E08 · 连接/目录/模型设置 | 敏感连接字段不进共享草稿 cache；编辑/目录/模型设置的 dirty 与忙碌在原现场处理，Overlay 先处理离开再退场。目录不因父 render 清选择；手动添加保留原模型，新连接首个手动模型确认后关闭；真实导入完成即收尾，不固定等 420ms | OAuth/Key/目录读取/部分导入/回滚失败、外部关闭/OS、模型元数据与多窗口；现有多项宿主写入仍非新原子事务 |
 
@@ -641,9 +645,9 @@ UI 映射 U01/U03/U05–U12/U14–U16；动效 M01–M06/M08/M12/M14/M15/M18；�
 | 工作包 / 差异 | 已实现与事实来源 | 覆盖行 / 仍待发布核对 |
 |---|---|---|
 | E02 · G01 | BotComposer 受控正文/quote/附件进入本机 draft store；完整 pending envelope 落盘后才提交；真实 input/public user_input 才确认；切换与重开恢复但不自动重发 | P06、C136/C137/C155/C202；跨 bot/重开、附件读入和写失败、磁盘冲突/损坏、确认落盘失败 |
-| E02 · G02 | Quick Chat bot 按目标+surface 隔离；手动重试原 inputId；迟到回执不清新草稿、不隐藏其他机器人现场；经典全局草稿沿原路径保留 | P26、C035/C202；真实独立窗口关闭/重开、快速换 bot、经典附件限制 |
+| E02 · G02 | 已退役 Quick Chat 恢复入口，历史记录留作兼容 | P26、C035；旧验证记录供追溯 |
 | E02 · G03 | TUI project client 接同一恢复 kernel/store；原生 textarea 恢复，消费实际队列 receipt；`/retry-input <id>`、`/save-draft` | P58/P65、TUI ProjectApp/InputRecoveryStatus；真实终端退出/重开、失败/未知和非宿主 |
-| E03 | Desktop 共享 composition guard 保护 Enter/Escape/方向/退格、229/Process 与 keyup；补全 Escape 仅关闭当前候选并保留正文；菜单/浮层/全局快捷键先让给 IME。TUI 复用 Enter press/repeat/release、LF/kpenter seam，仅消费宿主实际提供的 composition 信号 | P06/P21/P26/P58/P66；C012/C017/C030/C031/C079/C136；各 OS/IME 事件序列、候选→第二次 Enter、Shift+Enter，不能宣称所有终端 IME 已支持 |
+| E03 | Desktop 共享 composition guard 保护 Enter/Escape/方向/退格、229/Process 与 keyup；补全 Escape 仅关闭当前候选并保留正文；菜单/浮层/全局快捷键先让给 IME。TUI 复用 Enter press/repeat/release、LF/kpenter seam，仅消费宿主实际提供的 composition 信号 | P06/P21/P58/P66；C012/C017/C030/C031/C079/C136；各 OS/IME 事件序列、候选→第二次 Enter、Shift+Enter，不能宣称所有终端 IME 已支持 |
 | E04 | CardView 不再以 generic ok 设置 done；真实 approval 绑定 workspace/approvalId，普通提交回读当前卡；新宿主投影优先于旧局部回执。approval/plan/result/completion 卡不再被旧 presentation resolution 覆盖；TUI cancel 持久为 cancelled 且不给执行许可；未知历史核验不写失败 | P05/P07/P12/P17/P22/P24/P59/P61；C134/C142/C170；列表/原卡/详情对照、过期/撤权/迟到、核验≠签收≠Git交回仍待候选取证 |
 
 30 秒仅结束输入回执的界面等待，进入送达未确认；不判定宿主失败、取消或重发。保存失败阻止新发送、保留本机内容；并发草稿冲突不覆盖另一窗口，提示复制保留后重开。只保证已成功落盘的数据；硬退出前未完成的 IPC 写入/文件读入不承诺恢复。孤立附件 blob 不自动删除，空间维护后置。
@@ -693,7 +697,7 @@ P0/P1/P2 是**改造排程**，不是 bug 严重度；发布门槛沿用现有�
 | ID / 排程 | 当前实现与缺口 | 改造任务 / 静态退出条件 |
 |---|---|---|
 | G01 / P0 | [BotComposer](https://github.com/ly-ccx/Peer-Agent/blob/3583d06a971f16bcf8f0b23090bc452f2b21e08a/apps/desktop/renderer/src/project-agent/conversation/BotComposer.tsx) 发起 void onSend 后立即清空文本/附件；BotConversation 按 workspaceId 重建；useBotConversation 虽已有 inputId/失败重试，但切换时清 pending | E02：正文、引用、附件、未确认发送按机器人有恢复责任；不能误称所有失败都丢失。新增持久边界先 ADR；**本轮实现已审阅，候选验证待发布**，见首页 |
-| G02 / P0 | [QuickChatWindow.submit](https://github.com/ly-ccx/Peer-Agent/blob/3583d06a971f16bcf8f0b23090bc452f2b21e08a/apps/desktop/renderer/src/app/components/QuickChatWindow.tsx) bot 路径成功回执后才清草稿，已有保护；但 inputId 在每次 submit 内重新生成。未知送达后人工重试缺少同 ID 延续 | E02/E11：保存待确认 envelope 与目标，未知重试同 ID；不把“可能重复接收”的风险写成已复现重复副作用；**本轮实现已审阅，候选验证待发布**，见首页 |
+| G02 · 已退役（历史） | [QuickChatWindow.submit](https://github.com/ly-ccx/Peer-Agent/blob/3583d06a971f16bcf8f0b23090bc452f2b21e08a/apps/desktop/renderer/src/app/components/QuickChatWindow.tsx) bot 路径成功回执后才清草稿，已有保护；但 inputId 在每次 submit 内重新生成。未知送达后人工重试缺少同 ID 延续 | E02/E11：保存待确认 envelope 与目标，未知重试同 ID；不把“可能重复接收”的风险写成已复现重复副作用；**原实现审阅记录**，退役范围见首页 |
 | G03 / P0 | [TUI ProjectApp](https://github.com/ly-ccx/Peer-Agent/blob/c8423eb2d55c8c6cf6029fe30053e42b1ca40730/apps/tui/src/project-agent/ProjectApp.tsx) textarea 先 clear 再 submit；普通文本调用 client.submit 后固定返回 ok，未使用其 receipt，异常只给 notice。client 本身已有真实同步队列回执 | E02/E11：消费真实 receipt，失败恢复编辑文本与输入身份；项目输入与经典 composer-submit 分开处理，不能用 PR198 普通 composer 修复代替；**本轮实现已审阅，候选验证待发布**，见首页 |
 | G04 / P1 | [SystemInstructionsPanel](https://github.com/ly-ccx/Peer-Agent/blob/3583d06a971f16bcf8f0b23090bc452f2b21e08a/apps/desktop/renderer/src/app/components/SystemInstructionsPanel.tsx) 读取/保存 catch 静默，无可见失败；本地 draft 与 SettingsPage 的 key={section} 重挂载没有共同的离开未保存契约 | E08/E17：保存失败明确反馈且保住编辑；分区切换先处理 dirty；不改变既有 System Context 准入路径；**E08 实现已审阅，候选验证待发布**，见首页 |
 | G05 / P1 | [CapabilityTabs](https://github.com/ly-ccx/Peer-Agent/blob/3583d06a971f16bcf8f0b23090bc452f2b21e08a/apps/desktop/renderer/src/capabilities/components/CapabilityTabs.tsx) 有 role=tab/selected，但无方向键/roving；[ResourceTabStrip](https://github.com/ly-ccx/Peer-Agent/blob/3583d06a971f16bcf8f0b23090bc452f2b21e08a/apps/desktop/renderer/src/workbench/ResourceTabStrip.tsx) 有 roving tabIndex 但无方向键，非活动页选择按钮不能经普通 Tab 进入；二者本地也未提供 panel ID 关联 | E06/E15：先统一 tabs/radio 语义、键盘与 panel 关联，再统一指示器；BotDrawerSegments 已有方向键，保留复用；**E06 实现已审阅，候选验证待发布**，见首页 |
@@ -738,13 +742,13 @@ IME 已有 isComposing/Process 保护，不宣告“中文必然误发”。Over
 | P23 经典工作台雷达/任务/历史 | Q/V；HomePage→GlobalWorkbenchPage、TaskOverviewPage、TasksPage/HistoryPage | E16 粒子/FLIP/思考球与显示收尾已审阅；V 旧消费者事实/签收文案、跨列焦点/真实降级 | P1 · E04/E11/E16 |
 | P24 经典结果/Git 交回/冲突处理 | V/F/A；ConversationResultView/SourceCheckoutPanel/HandoffConflictPanel | V diff失败/冲突重试/提交未知、操作成功与关闭分开 | P0 事实 / P1 控件 · E04/E09/E17 |
 | P25 选区对话/引用/子任务 | I/O；SelectionChatWorkspace/SelectionQuoteAction、持久子会话与 quote refs | V 原文失效/返回定位/已有草稿/保存失败/权限边界 | P1 · E02/E05/E09 |
-| P26 Quick Chat 独立窗口/原生弹选 | I/O/Q；S bot 按目标+surface 恢复；经典 localStorage 草稿保留 | G02/E03 实现已审阅。Quick Chat 输入提示及操作标签采用主题主文字色，深浅原生合成专项已复测。V 原生重开、迟到换 bot、IME/经典附件 | P0 · E02/E03/E11 |
+| P26 Quick Chat 独立窗口/原生弹选 | 已退役 | 原 G02/E03 和深浅原生合成记录供追溯 | [ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话) |
 | P27 全局/会话搜索/页内查找 | Q/O；ConversationSearchPalette/ChatFindBar、搜索 API/当前文本 | E05/E06 查找只显式导航、IME/归焦已审阅；V 旧请求/无结果/未挂载内容/源消息 | P1 · E05/E06 |
 | P28 设置框架/搜索/返回 | Q/F；SettingsPage，分区导航非跨面板全文搜索 | G04/E08 实现已审阅；V 搜索空结果、dirty 分区/返回/全局导航/deep-link 与焦点 | P1 · E08/E17 |
 | P29 设置·通用/主动性/通知 | F；GeneralPanel、getSettings/updateSettings | E08 回执/draft/retry 已审阅；V 静音时段/locale/真实送达与并发 | P1 · E08/E10 |
 | P30 设置·外观 | F/G；AppearanceProvider/Panel/Slider/PaletteSelect | V 深浅/注册主题/字号/实色/重开回读、视口不重置 | P1 · E07/E15/E17 |
 | P31 设置·个性化 | F；SystemInstructionsPanel、既有设置入口 | G04/E08 实现已审阅；V 读失败/保存未知/迟到与 dirty 离开；System Context 准入未变 | P1 · E08/E17 |
-| P32 设置·快捷键 | F；ShortcutsPanel、录制/冲突/注册状态 API | V 组合键/IME/取消录制/冲突/注册失败/恢复默认 | P1 · E03/E06/E08 |
+| P32 设置·快捷键 | F；ShortcutsPanel、录制/冲突/注册状态 API | V 组合键/IME/取消录制/冲突/注册失败/恢复默认；Quick Chat 动作已退役 | P1 · E03/E06/E08 |
 | P33 设置·服务商/渠道/模型 | F/Q/O；LlmSettingsPanel、ConfiguredModelRow、目录与模型弹层 | E07/E08 表单/目录/手动模型与错误/离开已审阅；V OAuth/凭据/配额/部分写入与多窗口 | P1 · E07/E08 |
 | P34 模型/强度/请求通道弹层 | F/Q/G；ModelSelectionPanel/BotModelControls、角色模型解析；含 PR197；E08-F2 保存忙态归模型按钮，错误/待恢复在原浮层，收起后入口留提示 | E07/E08 复用 PR197并补浏览/受控值/层级、失败恢复与当前/下轮分离；V 慢保存/失败关开/首读失败、真实快照/继承/长值/窄窗与读屏 | P1 · E01/E07/E08 |
 | P35 设置·模型分工/视觉兜底 | F；ModelRoutingPanel/FallbackVisionSetting、router preview/update | 本轮补独立角色强度/单模型/候选能力约束、已保存预览；E08 routing patch/预算与 vision fallback 回执/保留已审阅；V 解析失败/范围/缺渠道/保存与当轮快照 | P1 · E08 |
@@ -829,10 +833,10 @@ IME 已有 isComposing/Process 保护，不宣告“中文必然误发”。Over
 | C029 · `app/components/ModelSettingsDialog.tsx`<br>`ModelSettingsDialog` | F/O · S E08 表单错误保留、单次保存、离开前 save/discard/stay、忙碌字段禁用 | E08 实现已审阅；V 无效 metadata/写失败/关闭/回执、读屏 | P1 · E08/E17 |
 | C030 · `app/components/OverflowMenu.tsx`<br>`OverflowMenu` | Q/O · S 共享 layer、方向/Home/End、跳过禁用项、roving 与触发者归焦；S F5：MotionSurface 统一入退场、关闭即 inert/aria-hidden、反向取消旧收尾；行为仍由原受控状态决定 | E06 实现已审阅；V 空/全禁用、外点/Tab/相邻工作点 | P1 · E06 |
 | C031 · `app/components/Overlay.tsx`<br>`Overlay` | O · S layer ownership、native inert、Tab/focusin、portal 子层、幂等关闭/API 降级与真实归焦；E08 onRequestClose 在退场前处理 dirty；S F5：关闭准备可同步或异步拒绝；在途合并，卸载失效旧结果；确认后退场即 inert，既有 watcher 有界收尾 | Layer 注销后 ownsScope 必须失效，避免卸载顺序让旧焦点拦截器重捕获归焦；E06/E08/E16/E17 实现已审阅；共享 visualMotion 处理 API/ready/finished/无事件/隐藏，保 dirty veto；V 嵌套/关闭竞态/归焦 | P1 · E06/E08/E16/E17 |
-| C032 · `app/components/QuickChatPopover.tsx`<br>`QuickChatPopover` | Q/O · S 原生弹选内容：目标/模型/强度、键盘索引；事实：受控 props / 所属 hook（装配模块由子树承接）；S F5：原生弹选 DOM 轻 fade 入场；退出/选择交主进程现有窗口生命周期，不等待 DOM 动画 | 待核长列表/滚动、选中消失、返回窗口焦点及 IME 优先 | P1 · E03/E06/E11 |
-| C033 · `app/components/QuickChatPopoverHost.tsx`<br>`QuickChatPopoverHost` | H/O · S 窗口状态订阅与 structured select/hide IPC；接口：`onQuickChatPopoverState`, `quickChatHidePopover`, `quickChatSelectPopoverValue`；S F5：订阅既有 closed 事件清旧视图，卸载清两项订阅；不新增 IPC | 待核跨窗口 Escape、卸载订阅和旧选择事件归属 | P1 · E11/E17 |
-| C034 · `app/components/QuickChatTaskCard.tsx`<br>`QuickChatTaskCard` | Q/A · S 目标卡选中与 disabled 展示；事实：受控 props / 所属 hook（装配模块由子树承接） | 待核目标删除/失效、实际选择与视觉一致 | P1 · E08/E11 |
-| C035 · `app/components/QuickChatWindow.tsx`<br>`QuickChatWindow` | I/O · S bot 按目标恢复 draft/pending、真实 receipt/同 ID retry；经典沿旧 localStorage；共享 IME | G02 实现已审阅；V 迟到换 bot/隐藏、重开与附件限制 | P0 · E02/E03/E11 |
+| C032 · `app/components/QuickChatPopover.tsx`<br>`QuickChatPopover` | 已退役 | 原组件登记供追溯 | [ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话) |
+| C033 · `app/components/QuickChatPopoverHost.tsx`<br>`QuickChatPopoverHost` | 已退役 | 原组件登记供追溯 | [ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话) |
+| C034 · `app/components/QuickChatTaskCard.tsx`<br>`QuickChatTaskCard` | 已退役 | 原组件登记供追溯 | [ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话) |
+| C035 · `app/components/QuickChatWindow.tsx`<br>`QuickChatWindow` | 已退役 | 原组件登记供追溯 | [ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话) |
 | C036 · `app/components/ReleaseNotesView.tsx`<br>`ReleaseNotesView` | V · S 发布说明只读展示；事实：受控 props / 所属 hook（装配模块由子树承接） | 待核空/长文/链接打开失败、版本身份与滚动 | P1 · E09/E12 |
 | C037 · `app/components/RemoteAccessPairing.tsx`<br>`RemoteAccessPairing` | V/A · S 受控配对信息与 copied/failed 反馈；事实：受控 props / 所属 hook（装配模块由子树承接） | 待核码过期/刷新/复制失败，不能泄露到普通日志 | P1 · E08/E11 |
 | C038 · `app/components/RemoteAccessPanel.tsx`<br>`RemoteAccessPanel` | F/Q · S gateway/controller 状态、加载/错误/重试；事实：受控 props / 所属 hook（装配模块由子树承接） | 待核断联/撤回/授权范围、无 bot 与真实失败区分 | P1 · E08/E11 |
@@ -1044,7 +1048,7 @@ IME 已有 isComposing/Process 保护，不宣告“中文必然误发”。Over
 | r/project-agent/conversation/useCardPresence.ts/useQuestionDismissal.ts；state/conversationMotion.ts | S G12/E16/E17 animateVisual 静态/缺 API/拒绝/fallback，反向与卸载取消旧收尾；只原持焦点才交本地 composer，真实 resolved 仍 props | 实现已审阅；V 连续卡片变化/旧 promise/静态终态/真实 IME 与焦点 · P1 E16/E17 |
 | r/workbench/workbenchResizeStages.ts、browserPanelReveal.ts、browserSessionState.ts | 窄窗/分栏阶段、稳定 browser 顺序、会话身份 | G06；V iframe 越界/卸载与取消恢复 · P1 E06/E17 |
 | r/app/fx/particleShatter.ts/useShatterExitCollapse.ts；styles/particle-shatter.css | S G11/E16 采样/引擎前置偏好检查，AbortSignal/隐藏停止捕获和帧，失败保真实源；collapse 使用共享终态/token | 实现已审阅；V 捕获/解码/CSP/API/卸载与实际签收事实独立 · P1 E16；装饰 P2 E14 |
-| apps/desktop/electron/main/tray-controller.mjs、quick-chat-window.mjs、window-routing.mjs | 托盘/原生弹选/窗口路由；不是普通 DOM 组件 | V 跨窗口焦点、关窗/重新打开、原任务目标/错误 · P1 E11/E12/E17 |
+| apps/desktop/electron/main/tray-controller.mjs、window-routing.mjs | 托盘/窗口路由；不是普通 DOM 组件 | V 跨窗口焦点、关窗/重新打开、原任务目标/错误 · P1 E11/E12/E17 |
 | apps/desktop/electron/main/task-notification-broker.mjs、task-notification-policy.mjs；runtime-node 的 surfacing | 原生送达/去重/前台抑制与机器人送达策略各有职责 | V 各入口对同一事实不重复打扰，通知设置遵循真实 scope · P1 E10/E11 |
 | apps/tui/src/index.tsx | S E11 单次模式切换，先 await client.close 保存成功再 unmount/释放 host；失败保原输入；退出 finally 保证 host drain | 实现已审阅；V 启动失败/并发退出/真实终端清理 · P1 E11/E12 |
 | apps/tui/src/app.tsx | S PR198 精确 head 的经典 Enter/失败草稿/模式卸载已接入；仍沿普通 composer/选择器/状态面板 | 实现已审阅；V 真终端/IME/保存失败/队列/权限 · P0 E01/E03/E11 |
@@ -1071,7 +1075,7 @@ IME 已有 isComposing/Process 保护，不宣告“中文必然误发”。Over
 
 | 本矩阵范围 | 既有 acceptance-test-guide 入口 / packet 场景族 | 新增或仍待明确的证据 |
 |---|---|---|
-| P01–P06/P18/P26/P55 | A–D/K/L；startup、composer-*、history-*、quick-chat-bots-*、conversation-*-failed | G01/G02/G03 的跨切换草稿、未知回执去重、IME 事件序列；原生窗口/托盘焦点 |
+| P01–P06/P18/P55 | A–D/K/L；startup、composer-*、history-*、conversation-*-failed | G01/G03 的跨切换草稿、未知回执去重、IME 事件序列；原生窗口/托盘焦点 |
 | P07/P10–P14/P17/P22/P24 | E–G；image-live-*、coordination-*、verification-*、completion-review-*、task-report-* | 列表/原卡/详情消费同一决定；迟到/失效/停止与取消、G12 无 API/取消终态 |
 | P08/P13/P20–P27/P48–P54 | D/F/L/P；classic-*、conversationFlow/details、selection-* 等现有条件 | G05/G06/G07/G08 的键盘/拖动/错误/焦点；不能从截图推断已覆盖 |
 | P15/P16/P29/P46/P47 | H/J/K；bot-memory、automation-* | G09/E10 读失败保旧事实、逐项回执/会话 draft 与未知先核对已审阅；V 自动化暂停/取消/实际重试和送达 |

@@ -1,5 +1,9 @@
 # Peer 当前产品改造计划
 
+## 快速会话退役（2026-12-01，决议已接受）
+
+Item #92 从 F5-D、E02/E03/E11 的候选范围移出 Quick Chat 窗口与弹选。退役验收覆盖升级后忽略旧设置、菜单与快捷键设置移除旧动作，以及启动、保存和恢复默认时均不注册 Quick Chat 热键。[ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)
+
 ## ADR 142 渠道月度预算与隔离校准（2026-11-30，待实现）
 
 Phase 1 进下一 RC。E08/E15/E17 覆盖 P33/P36、C002/C026 的渠道组保存、Frost 摘要、校准回执和窗口连续性，Rust 计费、PT 月度查询、隔离及手动降级走定向验证，最终组合走 E13。Phase 2 批量开启、终端顶部展示与独立账单适配器按需排程。[ADR 142](../../knowledge/decisions/142-channel-local-monthly-spend-budget-and-isolated-sync.md)
@@ -106,7 +110,7 @@ E16/E17-F5，P1；关键草稿保存恢复继续按 E02/E08 优先。**全量源
 | F5-A 菜单/轻层 | C214 MotionSurface 接 21 模块 25 处；共享入退场/关闭停用/反向与 ref 所有权；含经典菜单、补全、查找、悬停预览 | 开关/子层/快速反向/原焦点/IME/读位/锚点移除/窄窗 |
 | F5-B 模态/抽屉 | 逐点盘点全部 Overlay/Drawer 和按钮关闭；补绕过、push/cover/rail、RTL；子会话先保存再退场，失败/期间新编辑保现场，旧代次与重复关闭隔离 | dirty/异步保存失败/迟到/反向、原生窗口/嵌套/无结束事件 |
 | F5-C 设置/折叠 | 12 分区一次 fade；移除服务目录级联与独立 timer；C215 MotionDetails 接 13 模块 17 处原生折叠；保原 SettingsDisclosureContent；修 OAuth 空壳关闭 | 原生折叠/嵌套/内容变化/溢出/减少动效/读屏 |
-| F5-D 宿主与例外 | Quick Chat 入场/closed 接线，关闭由主进程；系统表单/窗口、Gateway 原生与终端、内容历史明确静态/宿主负责，不重挂 guest | 实际 Electron/多屏/终端/远程与辅助技术；不以静态登记代替验收 |
+| F5-D 宿主与例外 | 系统表单/窗口、Gateway 原生与终端、内容历史明确静态/宿主负责，不重挂 guest | 实际 Electron/多屏/终端/远程与辅助技术；不以静态登记代替验收 |
 
 新增 C214/C215 后实际 Desktop 非测试 TSX 215，数量不是符合率。C 级表达与 UI 关闭准备，无协议、IPC、权限、Evidence、持久化或 System Context 变更。四个关闭准备边界用例已补写未运行。逐源清单见[实施记录](../../playbook/v0.1.0/surface-motion-sweep.md)；[交互矩阵](peer-interaction-standardization-matrix.md)和[UI/动效/过渡覆盖表](peer-ui-motion-transition-matrix.md)已同步，后续取证回写这些原行，不另开验收账本。
 
@@ -162,7 +166,7 @@ E04/E08-F1（P1）：用户反馈“等待/耗时较久”占位与截图返回�
 | E08 / R2 · 新建、模型、配置 | **当前路径实现已审阅；候选验证待发布** | 复用 PR197/200；新建名称/IME/未知创建；模型浏览不写入、真实配置与当轮快照分开；G04 与通用/Git/routing/vision/档案保存恢复、连接/目录/元数据 dirty 离开；新增只在会话内保留非凭据草稿 |
 | E05 / R2 · 滚动与导航 | **实现已审阅；候选验证待发布** | Bot/经典共享用户意图策略；布局碰到底不恢复跟随，发送/compaction/背景查找不抢回。按机器人保存有界会话内阅读锚点，旧页每批最多 4 页，可中断/继续/回最新；经典重用真实 turn 快照 |
 | E06 / R2 · 焦点与浮层 | **实现已审阅；候选验证待发布** | 模态/菜单/档案/查找/tooltip 共享逻辑层级，modal inert/Tab/focusin、最上层 Escape、单次外点/归焦；G05 tabs、G06 拖动撤销/屏障/清理、G07 tooltip 已实现；隐藏内容 inert，昂贵切换显式激活 |
-| E02 / R1 · 草稿和发送恢复 | **实现已审阅；候选验证待发布** | Desktop Bot/Quick Chat/TUI 共用本机恢复 kernel/store；完整 envelope 先落盘，同目标/同 inputId 手动 retry；只以匹配的真实 input 或公共会话确认。G01–G03 已实现，发布前核对重开/切换/写失败/冲突/损坏/附件/未知回执。Quick Chat 输入提示、模型和思考强度的原生材质对比专项见 ADR 118 实施记录 |
+| E02 / R1 · 草稿和发送恢复 | **实现已审阅；候选验证待发布** | Desktop Bot 与 TUI 共用本机恢复 kernel/store；完整 envelope 先落盘，同目标/同 inputId 手动 retry；只以匹配的真实 input 或公共会话确认。G01/G03 已实现，发布前核对重开/切换/写失败/冲突/损坏/附件/未知回执 |
 | E03 / R1 · IME | **实现已审阅；候选验证待发布** | 共享 composition/229/Process/keyup，候选 Escape 不删正文，菜单和全局动作先让给 IME；TUI 复用真实宿主键名/事件 seam。各系统 IME 与真实终端仍须取证，不宣称终端总能提供 composition 信号 |
 | E04 / R1 · 决策与结果一致性 | **实现已审阅；候选验证待发布** | generic ok 不制造 done；宿主真实 approval/current card 和当前核验/验收事实优先，旧 presentation resolution 不覆盖；TUI cancel 独立并拒绝执行。清单/生命周期/权限策略沿现有真源消费，核验/签收/Git交回不合并。跨消费者/迟到/过期/撤权对照归 E13 |
 | E13 | **发布前待执行** | 原批用例未全跑；本次用户授权的基础点查与三项检查见上节，不能替代发布证据。合并所有开放 PR 后，对最终候选完整执行 build/test/type/architecture/IPC 和产品 packet |
@@ -286,7 +290,7 @@ RC26 有完整的当时发布验证；新规范新增的跨切换草稿、完整
 
 ### C4：从源码差异补齐到三个标准化体系
 
-矩阵 G01–G03 将输入恢复扩到主 Bot、Quick Chat 和 TUI 项目输入；不能把经典 composer 的修复当成全部入口完成。G04–G09 对应设置静默失败/dirty 离开、tabs 键盘、分割条取消、tooltip、图片失败与记忆读取/写入回执。G10–G12 对应品牌等待、粒子 JS 减少动效与问题折叠 API 降级；G10 已随 E12 移除固定等待并补重读，G11/G12 已随 E16/E17 实现静态/中断/API 兜底；三者实际行为仍待 E13。
+矩阵 G01/G03 将输入恢复覆盖到主 Bot 和 TUI 项目输入；不能把经典 composer 的修复当成全部入口完成。G04–G09 对应设置静默失败/dirty 离开、tabs 键盘、分割条取消、tooltip、图片失败与记忆读取/写入回执。G10–G12 对应品牌等待、粒子 JS 减少动效与问题折叠 API 降级；G10 已随 E12 移除固定等待并补重读，G11/G12 已随 E16/E17 实现静态/中断/API 兜底；三者实际行为仍待 E13。
 
 这些差异都附固定源码；其余状态列具体待核边缘，发布再取行为证据。E15–E17 接住 UI、动效和过渡的横向责任，具体修改仍由已有闭环工作包与当前允许文件承接，不启动一次全产品重写。
 
@@ -300,8 +304,8 @@ RC26 有完整的当时发布验证；新规范新增的跨切换草稿、完整
 |---|---|---|---|
 | E00 / P0 | 本次事实基线、在途清单、规范集成、全产品 P/C/U/M/T 矩阵与旧文档收敛 | 本文；C 级文档 | 发布/远端/本地/草案分别标注；不把旧卡重新列为未实现 |
 | E01 / P0 | PR197–200 与 ADR106 的范围、冲突、来源和集成责任清单 | E00；沿原 PR A/B/C | 先完成 ADR 审查再集成对应 A 级实现；不把本地试用组合当发布候选 |
-| E02 / P0 | **实现已审阅，候选待发布验证**。草稿与发送恢复：`project-agent/conversation/BotComposer.tsx`、`state/useBotConversation.ts`、`BotConversation.tsx`、QuickChatWindow、TUI ProjectApp/client；复用输入队列/回执 | E00；状态编排 B；新增持久边界 A 先行 | 每机器人草稿隔离；失败后文本/引用/附件可继续；切换/重开不无声丢失未确认输入；未知送达仍按原目标/同 inputId 重试，消费真实 receipt；不因手工重试重新分配身份 |
-| E03 / P0 | **实现已审阅，候选待发布验证**。共享输入事件与 IME 处理：BotComposer、经典 Composer、Quick Chat、TUI 已有提交 seam | E02 的发送责任；C/B | Enter 确认候选不发送，补全/Escape 只消费当前层；正常快速键入与 Shift+Enter 可用；不重写 Provider |
+| E02 / P0 | **实现已审阅，候选待发布验证**。草稿与发送恢复：`project-agent/conversation/BotComposer.tsx`、`state/useBotConversation.ts`、`BotConversation.tsx`、TUI ProjectApp/client；复用输入队列/回执 | E00；状态编排 B；新增持久边界 A 先行 | 每机器人草稿隔离；失败后文本/引用/附件可继续；切换/重开不无声丢失未确认输入；未知送达仍按原目标/同 inputId 重试，消费真实 receipt；不因手工重试重新分配身份 |
+| E03 / P0 | **实现已审阅，候选待发布验证**。共享输入事件与 IME 处理：BotComposer、经典 Composer、TUI 已有提交 seam | E02 的发送责任；C/B | Enter 确认候选不发送，补全/Escape 只消费当前层；正常快速键入与 Shift+Enter 可用；不重写 Provider |
 | E04 / P0 | **实现已审阅，候选待发布验证**。决策与结果一致性：CardView/ApprovalReceipt、TaskVerification、Attention/Lifecycle 消费者、BotAccessControl | E01；C/B；缺协议事实升级 A | 同一决定/任务的列表、卡片、详情一致；过期/拒绝/取消/未知独立表达；签收与 Git 交回分别显示 |
 | E05 / P1 | **实现已审阅，候选待发布验证**。滚动与导航控制：BotConversation、conversation scroll hook、`chat/state/threadScrollPolicy.ts` 与调度器 | E02；C/B | 上滚/引用定位不被新内容抢回；图像晚到与虚拟测量不改阅读意图；明确返回最新才恢复跟随 |
 | E06 / P1 | **实现已审阅，候选待发布验证**。焦点、菜单、抽屉、对话框、分段与分割条：共享 overlay/focus scope 和现有选择器 | E04/E05；C | 最上层 Escape、进出焦点、Tab、隐藏内容、拖动取消完整；正常背景更新不夺焦点 |

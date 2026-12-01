@@ -1,5 +1,7 @@
 # 桌面端性能提升根治方案设计
 
+> **2026-12-01 更新。** [ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)退役 Quick Chat。下文 Quick Chat 预热行仅作历史方案记录。
+
 > 创建时间：2026-07-18  
 > 最后更新：2026-07-18  
 > 状态：设计稿（本文件只定方案与验收，不直接改代码）  

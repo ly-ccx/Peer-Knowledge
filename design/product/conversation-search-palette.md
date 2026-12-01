@@ -338,7 +338,7 @@ searchConversations(params?: {
 | `ChatFindBar`（`⌘F`） | **当前线程**消息查找；互不替代 |
 | 侧栏列表 | 当前工作区任务索引；搜索是全局补充 |
 | `batch_search` / agent 工具 | Agent 搜代码/知识库；与用户 UI 的搜索任务入口无关 |
-| Quick Chat 浮窗 | 系统级**新建**入口；搜索是**找回**入口 |
+| Quick Chat 浮窗（已退役） | 原系统级新建入口，退役范围见 [ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话) |
 | `Overlay` | 统一模态基座，必须复用 |
 
 ### 7.6 工作区显示名解析

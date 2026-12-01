@@ -1,5 +1,7 @@
 # Appshots（应用窗口快照）产品功能文档
 
+> **2026-12-01 更新。** [ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)退役 Quick Chat。下文涉及 Quick Chat 的组合入口仅作原方案记录。
+
 创建时间：2026-07-30  
 最后更新：2026-07-30  
 状态：Draft（产品方案，本轮只落知识库，不改代码）  

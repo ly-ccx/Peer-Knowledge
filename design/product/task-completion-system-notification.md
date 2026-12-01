@@ -1,5 +1,7 @@
 # 任务完成系统通知方案
 
+> **2026-12-01 更新。** [ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)退役 Quick Chat。下文涉及 Quick Chat 任务卡、前台抑制及通知分流的条款仅作原方案记录。通知点击回流到主窗口。
+
 创建时间：2026-07-21
 最后更新：2026-07-27
 状态：Draft（产品方案，待实现）
