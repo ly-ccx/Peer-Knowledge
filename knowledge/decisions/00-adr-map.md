@@ -1,7 +1,7 @@
 # ADR 文档图谱
 
 创建时间：2026-11-06
-最后更新：2026-11-30（登记 ADR 143 正式定案（Accepted），复核目录覆盖、状态及关联条款）
+最后更新：2026-12-01（登记 ADR 108-bot / 114 单文件只读预览修订及 ADR 109 §8 对齐）
 
 > 这是 `knowledge/decisions/` 的索引，不是一条新的架构决定。
 > 2026-11-15 全量跨 ADR 对齐以 `7600b00` / `923fb71` 为历史基线；原生 CLI 与现行双宿主决策已纳入下列目录。
@@ -230,14 +230,14 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`104-progressive-interaction-and-coordination-storage.md`](./104-progressive-interaction-and-coordination-storage.md) | 2026-10-22 | 2026-11-15 | 补充重号消歧说明，并与 §9 统一 read-models 存储路径表述；2026-10-28 历史分叉、安全恢复与旧 writer 屏障补充 |
 | [`105-portable-coordination-baseline-integrity.md`](./105-portable-coordination-baseline-integrity.md) | 2026-10-22 | 2026-11-15 | 规范标注 `状态：Accepted` 并消歧 [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) |
 | [`106-readonly-git-and-delegation-capability-admission.md`](./106-readonly-git-and-delegation-capability-admission.md) | 2026-10-23 | 2026-11-15 | 明确依赖指向 ADR 104-progressive，与重号 Proposed 草案 ADR 104-visibility 消歧 |
-| [`108-bot-reply-document-preview.md`](./108-bot-reply-document-preview.md) | 2026-10-24 | 2026-11-15 | 补充重号消歧说明，并标注展示容器部分由 ADR 109 / 114 取代 |
+| [`108-bot-reply-document-preview.md`](./108-bot-reply-document-preview.md) | 2026-10-24 | 2026-12-01 | A 级修订规定 Desktop 用户显式点击的根外单文件只读预览，保留通用及后台允许根边界。展示容器部分由 ADR 109 / 114 取代 |
 | [`108-cli-basic-shell-commands.md`](./108-cli-basic-shell-commands.md) | 2026-11-06 | 2026-11-15 | 补充重号消歧说明，并对齐 `peer update` 跨频道毕业语义 |
-| [`109-resource-reference-preview-and-artifact-collaboration.md`](./109-resource-reference-preview-and-artifact-collaboration.md) | 2026-10-25 | 2026-11-15 | 跨 ADR 对齐：更新 §§1–39 全节覆盖说明，标注目录标签/头部快捷入口被 [ADR 125](125-resource-window-directory-tabs.md) 部分取代，§23 裸文件名规则被 [ADR 114](114-reply-citation-resolution-and-open.md) 取代；原 2026-10-27 补充 §35 记录保留 |
+| [`109-resource-reference-preview-and-artifact-collaboration.md`](./109-resource-reference-preview-and-artifact-collaboration.md) | 2026-10-25 | 2026-12-01 | §8 对齐根外单文件预览及宿主授权回执。目录标签与头部快捷入口由 [ADR 125](125-resource-window-directory-tabs.md) 部分取代，§23 裸文件名规则由 [ADR 114](114-reply-citation-resolution-and-open.md) 取代 |
 | [`110-follow-up-responsibility-and-current-list.md`](./110-follow-up-responsibility-and-current-list.md) | 2026-10-28 | 2026-11-15 | 补充 ADR 126 / 127 对 `indexed` / 未知 claim 闭包与 `plan.status` 边界的衔接说明；2026-11-08 同步 ADR 124 可见性修订 |
 | [`111-project-agent-duplex-supervision-and-continuity.md`](./111-project-agent-duplex-supervision-and-continuity.md) | 2026-10-28 | 2026-11-15 | 明确 [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) 引用消歧 |
 | [`112-runtime-module-and-loading-boundaries.md`](./112-runtime-module-and-loading-boundaries.md) | 2026-10-28 | 2026-11-01 | 关联 ADR 117 实施边界 |
 | [`113-checkpoint-content-addressed-storage-and-retention.md`](./113-checkpoint-content-addressed-storage-and-retention.md) | 2026-10-29 | 2026-11-15 | 跨 ADR 对齐：将拟议特性门槛从 `6` 迁至 `> 11` 未占用代次，并明确引用 [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md)；全文仍为 Proposed |
-| [`114-reply-citation-resolution-and-open.md`](./114-reply-citation-resolution-and-open.md) | 2026-10-30 | 2026-11-15 | 消歧 [ADR 108-bot](108-bot-reply-document-preview.md) 引用 |
+| [`114-reply-citation-resolution-and-open.md`](./114-reply-citation-resolution-and-open.md) | 2026-10-30 | 2026-12-01 | 按 [ADR 108-bot](108-bot-reply-document-preview.md) 修订根外路径定位、`scope_denied` 的二次确认和硬拒绝语义，以及 Desktop 验收条款 |
 | [`115-input-prediction-and-draft-boundary.md`](./115-input-prediction-and-draft-boundary.md) | 2026-10-31 | 2026-11-15 | 跨 ADR 对齐：`input_prediction` 账本分拆为 `usage/input-prediction.jsonl` 并收口单开关契约 |
 | [`116-session-control-and-resource-settlement.md`](./116-session-control-and-resource-settlement.md) | 2026-11-01 | 2026-11-15 | 标注 ADR 126 / 127 已接受，对 §6.1–§6.3 / §12 的部分取代；2026-11-08 曾确认 ADR 124 可见性修订不改释放条件 |
 | [`117-intent-driven-coordination-and-goal-closure.md`](./117-intent-driven-coordination-and-goal-closure.md) | 2026-11-01 | 2026-11-15 | 补充 ADR 82 持久目标作为合法委派来源，以及与 ADR 120 / 126 / 127 对 §14–§15 资源等待契约的对齐 |
@@ -397,14 +397,14 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 104 | [ADR 104：交互优先读取与协调日志增量存储](./104-progressive-interaction-and-coordination-storage.md) | 2026-10-22 | 2026-11-15 | Accepted（统一 §9 read-models 存储路径口径；交互优先 SQLite 与协调真源） |
 | 105 | [ADR 105：协调基线的可迁移内容证明](./105-portable-coordination-baseline-integrity.md) | 2026-10-22 | 2026-11-15 | Accepted（协调基线可迁移内容证明契约；引用消歧至 ADR 104-progressive；发布验收另记） |
 | 106 | [ADR 106：结构化只读 Git 与委派能力准入](./106-readonly-git-and-delegation-capability-admission.md) | 2026-10-23 | 2026-11-15 | Accepted（明确依赖指向 ADR 104-progressive，与重号 Proposed 草案 ADR 104-visibility 消歧） |
-| 108 | [108. Bot 回复文件引用的有界只读预览](./108-bot-reply-document-preview.md) | 2026-10-24 | 2026-11-15 | Accepted（展示容器部分已由 ADR 109 / ADR 114 取代） |
+| 108 | [108. Bot 回复文件引用的有界只读预览](./108-bot-reply-document-preview.md) | 2026-10-24 | 2026-12-01 | Accepted（Desktop 显式点击的根外单文件只读预览。展示容器部分由 ADR 109 / 114 取代） |
 | 108 | [ADR 108：CLI 基础壳命令](./108-cli-basic-shell-commands.md) | 2026-11-06 | 2026-11-15 | Accepted（实现未发布验收；收窄 ADR 48-cli 自动更新与 ADR 61 预发布毕业语义） |
-| 109 | [ADR 109：内容引用、资源预览与产物协作契约](./109-resource-reference-preview-and-artifact-collaboration.md) | 2026-10-25 | 2026-11-15 | Accepted（第一阶段 R1–R4d/R5/R5a/R6；独立窗口与 R7–R10 待后续包；部分被 ADR 114 / 125 取代） |
+| 109 | [ADR 109：内容引用、资源预览与产物协作契约](./109-resource-reference-preview-and-artifact-collaboration.md) | 2026-10-25 | 2026-12-01 | Accepted（§8 对齐单文件预览。第一阶段 R1–R4d/R5/R5a/R6；独立窗口与 R7–R10 待后续包；部分被 ADR 114 / 125 取代） |
 | 110 | [ADR 110：跟进责任收口与当前待办列表判定](./110-follow-up-responsibility-and-current-list.md) | 2026-10-28 | 2026-11-15 | Accepted（衔接 ADR 124 `indexed` 退役及 ADR 126 / 127 unknown claim 闭包边界）。[ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md) 细化同一问题的责任迁移，用户回答后跟进归还 Bot。 |
 | 111 | [ADR 111：主 Bot 双向监督、可靠续接与上下文连续性](./111-project-agent-duplex-supervision-and-continuity.md) | 2026-10-28 | 2026-11-15 | Accepted（ADR 104-progressive 消歧；ADR 138 扩展同 Worker 的全生命周期续作）。[ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md) 增补 §5–§7、§9 的双通道、同一身份升级与决定回灌。 |
 | 112 | [ADR 112：运行时模块与功能加载边界](./112-runtime-module-and-loading-boundaries.md) | 2026-10-28 | 2026-11-01 | Accepted（实际沿用 schema 2，最小 reader/writer 为 5；关联 ADR 117 深模块边界） |
 | 113 | [ADR 113：检查点内容寻址存储与本机数据保留](./113-checkpoint-content-addressed-storage-and-retention.md) | 2026-10-29 | 2026-11-15 | Proposed（未接受；兼容门槛迁至 `> 11`，仅 §4.6 提前落地） |
-| 114 | [114. 回复引用的定位与打开](./114-reply-citation-resolution-and-open.md) | 2026-10-30 | 2026-11-15 | Accepted（消歧 ADR 108-bot 引用；取代 ADR 109 §23 裸文件名定位规则） |
+| 114 | [114. 回复引用的定位与打开](./114-reply-citation-resolution-and-open.md) | 2026-10-30 | 2026-12-01 | Accepted（Desktop 根外单文件预览、二次确认及拒绝。取代 ADR 109 §23 裸文件名定位规则） |
 | 115 | [ADR 115：智能输入建议与用户草稿边界](./115-input-prediction-and-draft-boundary.md) | 2026-10-31 | 2026-11-15 | Accepted（`input_prediction` 账本独立写入 `usage/input-prediction.jsonl` 并收口单开关契约） |
 | 116 | [ADR 116：任务控制、执行停稳与资源交接](./116-session-control-and-resource-settlement.md) | 2026-11-01 | 2026-11-15 | Accepted（§6.1–§6.3 / §12 部分被 ADR 126 / 127 取代；2026-11-08 确认可见性不改释放） |
 | 117 | [ADR 117：意图驱动的协调判断、持续责任与目标闭环](./117-intent-driven-coordination-and-goal-closure.md) | 2026-11-01 | 2026-11-15 | Accepted（补充 ADR 82 持久目标委派来源；§14–§15 对齐 ADR 120 / 126 / 127；未合入未发布） |
@@ -445,7 +445,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 
 2026-11-06 起，修改和新增功能先过本页，再写代码。细则见 [change-intake.md](../../playbook/change-intake.md)。
 
-新增一篇 ADR 时，使用还没有被占用的编号（当前从 `141+` 顺延），并在同一天给本页目录加一行。修订一篇 ADR 时，改那篇的「最后更新」，写明新增、删减、修复或优化了什么，以及哪一条款被替代，同时改本页对应行。禁止复用已有编号或回填历史缺号。不要因为本页写了「页头已接受 / Accepted」，就把它说成发布验收已经通过。
+新增一篇 ADR 时，使用还没有被占用的编号（当前从 `144+` 顺延），并在同一天给本页目录加一行。修订一篇 ADR 时，改那篇的「最后更新」，写明新增、删减、修复或优化了什么，以及哪一条款被替代，同时改本页对应行。禁止复用已有编号或回填历史缺号。不要因为本页写了「页头已接受 / Accepted」，就把它说成发布验收已经通过。
 
 2026-11-06 本轮落实既有 ADR 95 / 96 / 120 的输入排序、有序持久化及统一恢复事实；各原文新增日期补充，未新增编号，既有权限、Evidence、存储所有权边界保持。实施与逐项验收见 [persisted-turn-recovery.md](../../playbook/v0.1.0/persisted-turn-recovery.md)。
 
