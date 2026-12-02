@@ -2,9 +2,9 @@
 
 创建时间：2026-07-27
 
-最后更新：2026-12-01
+最后更新：2026-12-02
 
-本文用于发布 Peer Agent Desktop、原生 CLI/TUI 与同版本 npm 包。方案 A 以基于 `v0.1.0-rc.47`（`ada7cf6a5c8c6b6d87d90a542d98f9efa9e2acfb`）合入 `PeerAgent/dev/0.1.0` 的提交 `67316d9ddc10dc7da365726de15247b49f40a22a` 为同步基线。[Peer-Agent PR #407](https://github.com/ly-ccx/Peer-Agent/pull/407)
+本文用于发布 Peer Agent Desktop、原生 CLI/TUI 与同版本 npm 包。负责人于 2026-12-02 批准「方案 1 · RC 集成分支合批」。沿用 L0/L1/L2 分层验证，RC 子需求的 PR 目标与 CI 门禁以本流程为准。
 
 ## 一、发布事实源
 
@@ -12,32 +12,36 @@
 
 | 内容 | 代码仓事实源 |
 |---|---|
-| 固定发版列车与验证范围 | [`AGENTS.md` 的 Release Pull Request Gate](https://github.com/ly-ccx/Peer-Agent/blob/PeerAgent/dev/0.1.0/AGENTS.md#release-pull-request-gate) 和 [Validation Scope](https://github.com/ly-ccx/Peer-Agent/blob/PeerAgent/dev/0.1.0/AGENTS.md#validation-scope) |
-| 按序执行的发版操作 | 工作区级 [`skills/release-process/SKILL.md` v0.1.8](https://github.com/ly-ccx/Peer-Agent/blob/67316d9ddc10dc7da365726de15247b49f40a22a/skills/release-process/SKILL.md) |
-| CI 分流、平台校验与定时调度 | [`ci.yml`](https://github.com/ly-ccx/Peer-Agent/blob/67316d9ddc10dc7da365726de15247b49f40a22a/.github/workflows/ci.yml)、[`ci-platform.yml`](https://github.com/ly-ccx/Peer-Agent/blob/67316d9ddc10dc7da365726de15247b49f40a22a/.github/workflows/ci-platform.yml) 和 [`ci-nightly.yml`](https://github.com/ly-ccx/Peer-Agent/blob/67316d9ddc10dc7da365726de15247b49f40a22a/.github/workflows/ci-nightly.yml) |
+| RC 列车与验证范围 | [`AGENTS.md` 的 Release Pull Request Gate](https://github.com/ly-ccx/Peer-Agent/blob/PeerAgent/dev/0.1.0/AGENTS.md#release-pull-request-gate) 和 [Validation Scope](https://github.com/ly-ccx/Peer-Agent/blob/PeerAgent/dev/0.1.0/AGENTS.md#validation-scope) |
+| 按序执行的发版操作 | 工作区级 [`skills/release-process/SKILL.md`](https://github.com/ly-ccx/Peer-Agent/blob/PeerAgent/dev/0.1.0/skills/release-process/SKILL.md) |
+| CI 分流、平台校验与定时调度 | [`ci.yml`](https://github.com/ly-ccx/Peer-Agent/blob/PeerAgent/dev/0.1.0/.github/workflows/ci.yml)、[`ci-platform.yml`](https://github.com/ly-ccx/Peer-Agent/blob/PeerAgent/dev/0.1.0/.github/workflows/ci-platform.yml) 和 [`ci-nightly.yml`](https://github.com/ly-ccx/Peer-Agent/blob/PeerAgent/dev/0.1.0/.github/workflows/ci-nightly.yml) |
 | 版本与发布面 | 发布以 Git tag `v<version>` 为准。工作区从根 `VERSION` 对齐受管 package 与 Cargo 清单及 `Cargo.lock`。 |
 | 产品说明与站点 | `release-notes/v<version>.md` 是用户更新日志的唯一内容源。`CHANGELOG.md` 记录累积变更，`README.md` 维护产品入口，`docs/` 由 Pages workflow 部署。 |
 | 产物、更新通道与 npm 发布 | [`release.yml`](https://github.com/ly-ccx/Peer-Agent/blob/67316d9ddc10dc7da365726de15247b49f40a22a/.github/workflows/release.yml) 与 CLI 安装器的 `packages/npm-cli/lib/platform.mjs` |
 
 ## 二、冻结发版列车
 
-先执行 `git status -sb`，在干净工作区或明确列出的改动集上工作，保留已有未提交工作和运行实例。与用户确认目标版本、目标分支和本轮用户可见变更。RC 使用约定的目标分支，例如 `PeerAgent/dev/0.1.0`。正式版目标为 `main`。受保护分支通过 PR 合流。
+先执行 `git status -sb`，在干净工作区或明确列出的改动集上工作，保留已有未提交工作和运行实例。与用户确认目标版本、目标分支和本轮用户可见变更。0.1.0 RC 的发布目标是受保护的 `PeerAgent/dev/0.1.0`，正式版目标是 `main`。受保护分支通过 PR 合流。
 
-1. 固定本班目标分支和已就绪的 PR 清单。核对 open PR，确认本班纳入项已合入目标分支。纳入项的未解决冲突或必过检查失败会阻断本班。无关 Draft 与下一班功能 PR 顺延至 Next RC，回执记录顺延项和原因。2026-11-30 的固定列车规则取代 2026-10-22 要求全仓 open PR 均合流的旧门禁。
-2. 多 Phase 大型需求优先在 `feat/<epic>` 特性集成分支上分批合入和验证。各批执行 L0/L1，收敛后用单一合并 PR 指向目标分支完成集成验收。
-3. 用 `git log` 与 `git diff` 核对上一发布 tag 到本班候选的实际变化，汇总用户可见的新功能、优化、修复、破坏性变更和已知问题。发版准备 PR 指向本班目标分支，使用 `release/**` 源分支触发 L2。将最终组合候选的 L2、视觉证据和合入范围绑定到实际发布提交。
+1. 从 `PeerAgent/dev/0.1.0` 最新远端提交创建并推送临时列车 `PeerAgent/rc-<N>-train`。首轮为 `PeerAgent/rc-50-train`。列车分支不受保护，指向它的 PR 和推送到它的提交均不自动触发 GitHub Actions CI。
+2. 日常子需求从当前列车切分支，PR 统一指向列车。本机 L0 通过且 PR 无冲突后，Worker 即可提交证据报审，无需逐单等待 GitHub Actions 三端云端 CI。主理人完成代码与适用的 1:1 视觉终审后，直接 Squash Merge 到列车分支，每单保留一个独立提交供 `git bisect` 定位。独立紧急热修仍可直接向 `PeerAgent/dev/0.1.0` 提 PR，走单 PR 门禁。
+3. 固定本班纳入的 PR 清单，确认各项已合入列车。无关 Draft 与未完成工作顺延，回执记录顺延项和原因。纳入项的未解决冲突或门禁失败会阻断本班。用 `git log` 和 `git diff` 核对上一发布 tag 到列车候选的实际变化，汇总用户可见的新功能、优化、修复、破坏性变更和已知问题。将发布说明和版本准备一并纳入列车。
+4. 本轮合齐后，由 `PeerAgent/rc-<N>-train` 向 `PeerAgent/dev/0.1.0` 提唯一一个汇总 PR。最终组合候选在此 PR 集中执行一次完整三端全量 CI（macOS L2、Ubuntu L2、Windows MSVC）及标准视觉验收。将 CI、视觉证据和合入范围绑定到实际候选。正式版的发版准备 PR 仍可从 `release/**` 指向 `main`，按受保护分支门禁触发 L2。
+5. 汇总 PR 的自动 CI 已执行完整 L2 时，采用该次结果。自动 CI 若只执行 L1，先将最新开发线同步到列车 PR 的源分支，再在该分支手动触发完整 L2，例如 `gh workflow run ci.yml --ref PeerAgent/rc-50-train -f mode=l2`。在同一汇总 PR 记录运行链接与受测 SHA，确认受测文件树与待合并候选一致且 PR 必过检查通过。候选验证失败时在列车上定位和修复，推送后在同一个汇总 PR 上重验。
 
-## 三、方案 A 分层验证
+多阶段需求可先在特性分支按范围执行 L0，收敛后以一个子需求 PR 进入当前列车。
+
+## 三、分层验证
 
 ### L0 · 单 PR 本地
 
-审阅 diff，执行改动范围内的静态检查（如 `fmt`、`clippy`、`typecheck`、`ui:check`、`ipc:check`、`check:packaged-main`）、受影响 crate 或包的单测和定向冒烟。用隔离数据验证相关失败、恢复与后续准入。纯文档和指令核对内容、引用和 diff。日常单 PR 禁止在本地重复执行全量 `pnpm test`、全量 `scripts/native-cli/verify.mjs` 或全量 200-Bot 烟测。
+审阅 diff，按影响范围编译受影响的 Rust crate，运行 `cargo fmt --check`、`cargo clippy --all-targets -- -D warnings` 和定向 `cargo test`，验证零 `unsafe`。执行 `pnpm architecture:check`、`pnpm ui:check`、受影响 TypeScript 包的 `typecheck`、定向 `node --test`、定向冒烟和适用的 `ipc:check`、`check:packaged-main`。UI 或交互改动须在隔离数据下使用真实 Electron 采集受影响场景的浅色和深色两套截图，并附 DOM 和计算样式的量化断言供主理人 1:1 视觉终审。用隔离数据验证相关失败、恢复与后续准入。纯文档和指令核对内容、引用和 diff。日常单 PR 禁止在本地重复执行全量 `pnpm test`、全量 `scripts/native-cli/verify.mjs` 或全量 200-Bot 烟测。
 
 需要 Desktop 定向烟测时，先构建工作区，并在 `target/` 准备 release `peer-native` 与 debug `vault-fixture`。在 macOS 运行 `pnpm --filter @peer-agent/desktop smoke:bots --l1-smoke`，在 Linux 运行 `xvfb-run -a pnpm --filter @peer-agent/desktop smoke:bots --l1-smoke`。烟测自行创建临时数据目录。
 
-### L1 · 日常 PR CI
+### L1 · 触发 CI 的 PR
 
-`ci.yml` 的 `changes` 按整个 PR diff 分流，混合改动采用命中的检查组合。
+独立紧急热修直提开发线时适用单 PR 门禁，合入前须确认 macOS、Ubuntu 和 Windows MSVC 全绿。若自动分流漏跑其中一端，先同步最新开发线，再对同一 PR 候选补跑完整 L2 并附证据。`ci.yml` 的 `changes` 按整个 PR diff 分流，混合改动采用命中的检查组合。
 
 | 改动范围 | 执行的检查 |
 |---|---|
@@ -50,11 +54,11 @@ macOS 与 Ubuntu 各自的 `desktop-prep` 合并构建与静态检查（选中 J
 
 ### L2 · 最终组合候选
 
-`release/**` 源分支的 PR、CI 或烟测基建改动、push 至 `PeerAgent/dev/0.1.0`、Nightly，以及手动 `workflow_dispatch` 的默认 `mode=l2` 启用三端全量门禁。复核 `ci-macos-14`、`ci-ubuntu-latest`、`ci-windows-rust` 及 Desktop 分片结果。合并候选的 `desktop-e2e-l2` 在 macOS 和 Ubuntu 各执行全部四片。每片执行 `pnpm --filter @peer-agent/desktop smoke:bots --l2-shard <index>/4`。macOS 两台 runner 分别顺序执行 1、2 片和 3、4 片，Ubuntu 四片并行。
+RC 汇总 PR 走三端全量门禁。`release/**` 源分支的 PR、触发 CI 的 PR 中的 CI 或烟测基建改动、Nightly，以及手动 `workflow_dispatch` 的默认 `mode=l2` 也启用 L2。推送到 `PeerAgent/dev/0.1.0` 的 CI 是合入后的独立检查，汇总 PR 须在合入前通过。复核 `ci-macos-14`、`ci-ubuntu-latest`、`ci-windows-rust` 及 Desktop 分片实际运行并通过。合并候选的 `desktop-e2e-l2` 在 macOS 和 Ubuntu 各执行全部四片。每片执行 `pnpm --filter @peer-agent/desktop smoke:bots --l2-shard <index>/4`。macOS 两台 runner 分别顺序执行 1、2 片和 3、4 片，Ubuntu 四片并行。
 
 第 1 片始终验证 200-Bot 目录正确性，记录列表 p50（100 ms）与搜索 p50（150 ms）。PR/push 超预算只记告警，正确性仍为必过项。Nightly 和显式传入 `enforce_catalog_performance: true` 的手动 L2 对超预算判失败。直接调用烟测默认严格执行预算，`--enforce-catalog-perf` 与 `--no-enforce-catalog-perf` 可覆盖 `PEER_ENFORCE_CATALOG_PERF=1|0`。
 
-对最终组合候选集中执行一次标准视觉验收。在仓库外的临时目录运行 `pnpm qa:product:capture --output <evidence-dir>`，逐张审阅必查截图，在 `review.json` 记录具体观察，再运行 `pnpm qa:product:verify --output <evidence-dir>`。按 [产品回归手册](product-regression.md#2-发布前的一次完整执行) 执行 Capture、审阅和 Verify。该手册中的旧全仓合流条款已由本列车规则取代。记录审阅是否独立以及真实模型、安装包、平台和无障碍覆盖范围。保留失败和待验项。候选源码变化时，将所需检查和证据重新绑定到新候选。
+对最终组合候选集中执行一次标准视觉验收。在仓库外的临时目录运行 `pnpm qa:product:capture --output <evidence-dir>`，逐张审阅必查截图，在 `review.json` 记录具体观察，再运行 `pnpm qa:product:verify --output <evidence-dir>`。按[产品回归手册](product-regression.md#2-发布前的一次完整执行)执行 Capture、审阅和 Verify。记录审阅是否独立以及真实模型、安装包、平台和无障碍覆盖范围。保留失败和待验项。候选源码变化时，将所需检查和证据重新绑定到新候选。
 
 ### Nightly · 性能预算
 
@@ -65,14 +69,14 @@ macOS 与 Ubuntu 各自的 `desktop-prep` 合并构建与静态检查（选中 J
 1. 写 `release-notes/v<version>.md`，各用一个 `<!-- locale:zh-CN -->` 和 `<!-- locale:en-US -->` 标记非空内容。将该版段落和相关 Unreleased 条目写入 `CHANGELOG.md`。涉及文档站更新时，中英文 notes 均交代用户可见变化。
 2. 检查 `docs/docs.html`、`docs/index.html` 的产品行为、安装、入口和版本文案，按实际变化更新。生成门禁要求在 stamp 和打 tag 前依次通过 `pnpm build:changelog` 与 `pnpm check:changelog`。核对 CHANGELOG 有本版标题，生成的 `docs/changelog-data/v<version>.json` 存在，manifest 包含本版，`generatedAt` 为有效的非 epoch 时间戳。每次从 notes 生成数据，禁止手工维护 `docs/changelog-data/` 或恢复内嵌 `ENTRIES`。
 3. 每版核对根 README 的已发布版本、安装方式与 CLI 平台、Desktop/TUI/CLI 入口、能力、链接及站点文案。用代码注册表核对移除和保留的入口，例如 [ADR 136](../knowledge/decisions/136-retire-qoder-cli-provider-and-gemini-oauth.md) 规定的渠道退役范围。按实际变化更新 README 和落地页，回执记录 `README: updated` 或 `README: no-op`。当前通道版本应有对应 tag 与 release note。
-4. 运行 `node scripts/stamp-version.mjs <version>` 对齐根 `VERSION`、受管 package 和 Cargo 版本，再运行 `node scripts/check-version.mjs`。保留生成检查的通过输出。将资料与版本改动纳入发版准备 PR，合流后复核最终候选的精确提交和证据。
+4. 运行 `node scripts/stamp-version.mjs <version>` 对齐根 `VERSION`、受管 package 和 Cargo 版本，再运行 `node scripts/check-version.mjs`。保留生成检查的通过输出。RC 的资料与版本改动先进入列车，随唯一汇总 PR 验收。正式版的资料与版本改动纳入发版准备 PR。合流后复核最终候选的精确提交和证据。
 5. 架构、规范或发布流程有变更时，同步知识仓对应文档，各仓分别提交推送。
 
 若本次只开启开发线，执行最小版本戳和标明「开启开发线」的 `CHANGELOG.md` 条目。首个开发版本只可写作「开发中」，此步骤禁止写 release notes、生成站点更新日志或标成当前通道。
 
 ## 五、合流、打附注 tag 与流水线
 
-发版回执包含本班已合入 PR、顺延项及原因、目标分支精确提交、最终候选 L2 与视觉验收结果，以及未覆盖或尚未通过的项。L2 或文档、版本、来源门禁失败时暂停打 tag。终审人确认发版后，从合流后的目标分支上与已验证候选内容相同的精确提交创建附注 tag。正式版要求提交已包含在 `origin/main`。预发布 `alpha`、`beta`、`rc` 使用约定的目标分支。
+发版回执包含本班已合入的子需求 PR、RC 汇总 PR、顺延项及原因、目标分支精确提交、最终候选的受测 SHA 与 L2 运行链接、视觉验收结果，以及未覆盖或尚未通过的项。RC 汇总 PR 三端全绿且发版验收通过后，使用 merge commit 合入开发线，保留列车上的子需求独立提交。合入后删除临时列车分支。L2 或文档、版本、来源门禁失败时暂停打 tag。终审人确认发版后，从合流后的目标分支上与已验证候选文件树相同的精确提交创建附注 tag。RC 使用 `v0.1.0-rc.<N>`，`alpha` 和 `beta` 使用约定的目标分支，正式版要求提交已包含在 `origin/main`。
 
 在隔离工作区取回目标分支与 tags，切到终审确认的候选提交并复核 `git rev-parse HEAD`。以下变量对应本次已确认的版本，无 `v` 前缀。
 

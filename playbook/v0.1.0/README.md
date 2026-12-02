@@ -1,11 +1,13 @@
 # 0.1.0 任务卡总目录
 
 创建时间：2026-09-26
-最后更新：2026-11-01
+最后更新：2026-12-02
 
 > 用途：把 0.1.0 的全部工作拆成可以单独派给任何模型执行的任务卡。  
 > 地位：执行层合同。方向与范围以 `design/product/v0.1.0-release-plan.md` 与 ADR 80–85 为准；执行规矩以 `playbook/project-agent-implementation-handbook.md` 为准（本目录取代手册 §7 的旧卡片）。  
 > 冲突时的优先级：ADR > 版本计划 > 本目录卡片 > 执行手册示例。发现冲突按手册 §9 提交边界变更请求。
+
+RC 期间的分支、PR 目标和验证门禁按[发版流程](../release-process.md)执行。任务卡和历史回执中的旧分支或逐单 CI 约定已由该流程取代。
 
 ---
 
@@ -36,10 +38,10 @@
 
 ## 2. 派活前负责人检查
 
-1. 卡片的「依赖」全部已合入 `PeerAgent/dev/0.1.0`。
+1. 卡片的「依赖」全部已合入本卡目标分支。
 2. 卡片的「级别」为 A 时，对应 ADR 状态行是 `Accepted`（打开文件确认）。
 3. 「允许改动」里的文件当前没有另一张卡在改（查 §4 冲突表与在途 PR）。
-4. 派活提示词用手册 §10 模板，基线分支填 `PeerAgent/dev/0.1.0`。
+4. 派活提示词用手册 §10 模板。RC 日常子需求的基线和 PR 目标填当前 `PeerAgent/rc-<N>-train`。独立紧急热修按[发版流程](../release-process.md)填写开发线目标。
 
 ---
 
@@ -105,7 +107,7 @@
 
 1. 只改了「允许改动」的文件；`main.mjs` 净增 ≤ 0；`ChatSurface.tsx`、`Sidebar.tsx`、`LlmSettingsPanel.tsx` 无功能新增；`sendMessage` 参数表除 B1-02 的 `turnProfile` 外无新增。
 2. 本机跑过：卡内定向测试、受影响包完整测试、`pnpm typecheck`、`pnpm architecture:check`；改了 IPC 的跑 `pnpm --filter @peer-agent/desktop ipc:check`；改了 TUI 的跑 `pnpm --filter @peer-agent/tui test`。
-3. 开发线 CI 通过（P0-5 上线后）。
+3. RC 列车子需求本机 L0 通过且 PR 无冲突后交主理人终审。独立紧急热修按单 PR 门禁执行，RC 汇总 PR 集中完成三端 L2。
 4. beta.3 之前：开关关闭时，界面、行为、存储写入与改动前一致（有测试）。
 5. 新增存储已登记 `DATA_STORE_ENTRIES`；新增 IPC 有协议类型、进 catalog。
 6. 交接报告按手册 §8，测试结果是真实输出。
