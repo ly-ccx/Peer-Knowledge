@@ -75,13 +75,15 @@ Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构�
 
 规范定义应有行为，不表示存量已全部实现。知识只沉淀在本仓，运行时实现仍落代码仓；新增权限、Evidence、协议、System Context 或存储边界仍按 A/B 分级治理。
 
-## 分层验证与固定发版列车（2026-11-30）
+## 分层验证与 RC 集成分支合批（2026-12-02）
 
-- **L0** 单 PR 本地执行相关静态检查、受影响 crate 或包的单测与定向冒烟。日常单 PR 禁止在本地跑全量 `pnpm test`、全量 `scripts/native-cli/verify.mjs` 或全量 200-Bot 烟测。
-- **L1** 代码仓 CI 按整个 PR diff 选择文档、Native、JS 和 Desktop 检查。纯文档仅执行 `docs-check` 的内容检查，`ci-macos-14` 与 `ci-ubuntu-latest` 仍为必过汇总检查。多阶段需求优先在 `feat/<epic>` 按 L0/L1 分批集成，最终通过单一 PR 验收组合改动。
-- **L2** 三端校验、macOS 与 Ubuntu 的四片 Desktop 烟测及标准 `qa:product:capture` 视觉验收在最终组合候选集中核对一次。候选源码变化后，以新候选重新绑定验证证据。
+负责人于 2026-12-02 批准「方案 1 · RC 集成分支合批」。RC 的 PR 目标与 CI 门禁按本节和[发版流程](playbook/release-process.md)执行，取代早期任务卡、设计稿和收尾记录里要求发布前合并全仓 PR 或日常逐单等待云端 CI 的流程描述。
+
+- **开列车** 每轮从受保护的 `PeerAgent/dev/0.1.0` 拉出临时分支 `PeerAgent/rc-<N>-train`，首轮为 `PeerAgent/rc-50-train`。列车分支不受保护，指向它的 PR 和推送到它的提交均不自动触发 GitHub Actions CI。
+- **子需求 PR 与 L0** 日常子需求从当前列车切分支，PR 统一指向列车。Worker 核对 diff，按影响范围完成受影响 crate 的编译、`fmt`、`clippy`、单测与零 `unsafe` 检查，相关包测试与定向冒烟，以及 `architecture:check`、`ui:check`。UI 或交互改动须提供隔离数据下的真实 Electron 浅色和深色两套截图，并附 DOM 和计算样式的量化断言。纯文档核对内容、引用与 diff。本机 L0 通过且 PR 无冲突即可报审，无需逐单等待 GitHub Actions 三端云端 CI。主理人完成代码与适用的 1:1 视觉终审后，直接 Squash Merge 到列车分支，每单保留一个独立提交供 `git bisect` 归因。日常单 PR 禁止在本地跑全量 `pnpm test`、全量 `scripts/native-cli/verify.mjs` 或全量 200-Bot 烟测。
+- **唯一汇总 PR 与 L2** 冻结本轮纳入清单，核对各项及发版准备已进入列车。将无关 Draft 与未完成工作顺延，记录原因。由列车分支向受保护的 `PeerAgent/dev/0.1.0` 提唯一一个汇总 PR，在最终组合候选集中执行一次完整三端全量 CI（macOS L2、Ubuntu L2、Windows MSVC），并完成标准 `qa:product:capture` 视觉验收。自动 CI 若只跑 L1，按[发版流程](playbook/release-process.md)在同步开发线后的 PR 源分支手动触发 L2，核对受测文件树与合并候选一致。候选源码变化后，将验证证据重新绑定到新候选。三端全绿且发版验收通过后，以 merge commit 合入开发线并删除临时列车分支。核对发版回执和已验证的目标提交后切 RC tag。
+- **独立紧急热修与 L1** 独立紧急热修仍可直接向 `PeerAgent/dev/0.1.0` 提 PR，按单 PR 门禁执行，确认三端全绿后合入。L1 按整个 PR diff 分流文档、Native、JS 和 Desktop 检查。纯文档的内容检查由 `docs-check` 执行，`ci-macos-14` 与 `ci-ubuntu-latest` 仍为必过汇总检查。
 - **Nightly** 每日 18:00 UTC（北京时间次日 02:00）对 `PeerAgent/dev/0.1.0` 运行 L2 并严格执行 200-Bot 列表与搜索 p50 预算。GitHub 在调度文件进入默认分支 `main` 后启用定时触发。
-- **发版列车** 冻结本班目标分支和已就绪 PR，逐项核对合流与必过检查。无关 Draft 与未完成工作顺延至后续列车，记录顺延原因。固定列车规则取代 2026-10-22 的全仓合流要求。推送 tag 前核对已验证的目标分支提交与发版回执。详见 [发版流程](playbook/release-process.md)。
 
 ## 其他产品与交付入口
 

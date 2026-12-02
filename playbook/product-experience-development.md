@@ -1,7 +1,7 @@
 # 产品体验开发执行规程
 
 创建时间：2026-10-23
-最后更新：2026-11-03
+最后更新：2026-12-02
 
 > 状态：生效。将体验规范与开发共识接入后续需求、实现、范围匹配验证和评审；完整发布回归保持独立。
 > 入口：[Frost 体验规范](../knowledge/specifications/peer-product-experience-standard.md)、[人机交互契约](../knowledge/specifications/peer-human-agent-interaction-contract.md)、[动效规范](../knowledge/specifications/motion-system.md)、[过渡规范](../knowledge/specifications/transition-system.md)。
@@ -59,7 +59,7 @@
 
 ## 5. 发布验收
 
-发布必须先完成代码仓 AGENTS 的全部开放 PR 合并门槛；冻结最终组合候选后执行完整 build、测试、类型、架构/IPC 与产品回归。体验检查进入同一份回归证据，不另造第二份“设计已通过”账本。
+按[发版流程](release-process.md)冻结本轮纳入清单和最终组合候选。RC 在唯一汇总 PR 上集中执行三端 L2，对同一候选完成完整产品回归。体验检查进入同一份回归证据。
 
 在既有 [product-regression.md](product-regression.md) 的捕获与 verify 流程中，按本次变更覆盖：
 
