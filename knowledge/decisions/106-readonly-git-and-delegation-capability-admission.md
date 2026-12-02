@@ -1,7 +1,7 @@
 # ADR 106：结构化只读 Git 与委派能力准入
 
 创建时间：2026-10-23
-最后更新：2026-11-15（明确依赖指向 ADR 104-progressive，与重号 Proposed 草案 ADR 104-visibility 消歧）
+最后更新：2026-12-02（关联 ADR 144 写任务目标绑定；2026-11-15 完成 ADR 104 重号消歧）
 状态：Accepted（用户明确授权先更新 ADR，再实现和审阅；测试及运行验收留到发布前）
 级别：A（能力暴露、任务契约与 Evidence），B（委派准入与错误恢复）
 依赖：ADR 15、16、35、49、80、91、92、101、103、[104-progressive](104-progressive-interaction-and-coordination-storage.md)（注：重号文件 [104-bot-capability-visibility](104-bot-capability-visibility.md) 仍为 `Proposed` 草案，不在本依赖链内）
@@ -47,6 +47,8 @@ Desktop/TUI 共用预检 Module；各宿主只适配自身真实投影。目标�
 结构化诊断分清 projection（未提供）、role（角色禁止）、permission（用户/策略拒绝）、execution（实际进程失败）。返回原始 reason、具体能力及可用替代工具。主 Bot 的 shell 角色拒绝提示使用 git_query 或既有文件/任务查询；不因为一个 shell 调用被拒就声称整个机器没有命令入口。
 
 能力缺项是宿主技术受阻，不是待用户验收、重新授权或缩减范围。沿既有工具结果与会话事实保留，主 Bot 在现有目标内查询/纠正能力需求；只有真实权限、缺凭证、不可逆动作或产品决定才询问用户。不能用用户一句话把缺失 Evidence 改成通过。旧报告保留原时间，不能把旧 branch/HEAD/build 复述为当前检查。
+
+2026-12-02 衔接：受管写任务沿用本篇的结构化 Git 身份与权限边界。写任务的目标绑定、命名基线和隔离准备阻塞由 [ADR 144 D1–D2](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 定义。原只读 Git 允许项及委派能力预检顺序继续适用。
 
 ## 兼容、范围与交付
 

@@ -3,7 +3,7 @@
 > **2026-11-29 ADR 140 契约对齐。** §3 的 Bot 抽屉内接入记忆四区和 ReplyContext 定位。§4 的可插拔执行器保持各自授权和事实边界，ADR 140 的 `DelegatedWorkContext` 快照只覆盖原生 Worker。外部 CLI 记忆交接须单独定案。[ADR 140 §3.4](./140-bot-layered-readable-memory-and-long-term-governance.md#34-原生-worker-快照消费与撤销穿透) · [§3.6](./140-bot-layered-readable-memory-and-long-term-governance.md#36-desktop-治理定位与真实可观测性)
 
 创建时间：2026-11-25  
-最后更新：2026-12-01（§2.1 同步已合入的方案 A 探头猫。§3 / §4 的 ADR 140 衔接见页首 2026-11-29 修订）
+最后更新：2026-12-02（§4.2 关联 ADR 144。2026-12-01 §2.1 同步已合入的方案 A 探头猫）
 状态：Accepted（阶段 1 桌面端视觉、侧栏与内联任务流体验授权立即实施；阶段 2–4 多 CLI 执行器适配按本 ADR 架构边界分期落地，代码实施与发布验收另记）  
 级别：A（产品核心视觉身份、Bot ↔ Worker 跨区域流转契约、Rust Core Control Plane 与外部 Coding Agent CLI 执行器隔离与核验边界）  
 关联：
@@ -147,6 +147,8 @@
 4. **统一核验闭环（不可信任外部 CLI 自报成功）**：
    - 外部 CLI 退出后交回的文本与产物，**一律与 Peer Native Worker 同等进入 `SessionSupervisor` 的 `finish_verifier_run` 与 `EvidenceIndexStore`**；
    - 核验器基于真实工作树差异、构建/测试输出与产物证据给出通过/失败结论，确保所有执行器共享同一质量门槛与重验流程。
+
+2026-12-02 衔接：Rust 控制面按 [ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 核验仓库、基线和实际 worktree，统一向 Runtime 传递绑定，并在准备未通过时阻塞。外部 CLI 写任务的强制隔离、权限桥接、子进程控制和核验闭环继续适用。
 
 ---
 
