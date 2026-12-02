@@ -1,7 +1,7 @@
 # ADR 104：交互优先读取与协调日志增量存储
 
 创建时间：2026-10-22
-最后更新：2026-12-02（Item #108 修订 §4.1、§7 与 §8，大历史规范提交、上下文及恢复读取预算隔离；2026-11-15 重号消歧与 §9 路径对齐）
+最后更新：2026-12-02（Item #122 增补 §4.1.2、§4.3.1，明确 Bot 公开交互与薄任务摘要的派生读边界。Item #108 修订 §4.1、§7 与 §8 的大历史读写预算。2026-11-15 重号消歧与 §9 路径对齐）
 
 > [!NOTE] 重号消歧
 > 历史并发编写导致编号 `104` 同时对应 [104-progressive-interaction-and-coordination-storage.md](104-progressive-interaction-and-coordination-storage.md)（本篇，交互优先读取与协调日志增量存储，Accepted）与 [104-bot-capability-visibility.md](104-bot-capability-visibility.md)（Bot 能力绑定与专属上下文，**仍为 Proposed**）。外部引用 `ADR 104` 时必须附带完整文件名以免混指。
@@ -22,6 +22,8 @@
 当前代码并未默认向主 Bot 模型发送所有子任务正文。Desktop executeTurn 已在父历史中筛选 user_input、agent_reply 和兼容旧消息；但筛选前仍读取完整父历史。现有恢复视图也是读完整 checkpoint 后才投影。Roster 的截取发生在完整任务投影之后。这些“先全量读取，再过滤”的入口必须前移到查询边界。
 
 2026-12-02 Item #108 补充 RC.48（`51f654da6`）现场：索引 91,287 B 与 335 行主会话正文 8,298,389 B 合计 8,389,676 B，超过共享读预算 8 MiB（8,388,608 B）1,068 B。交互页仍可读且启动恢复显示 `ready`，但输入、终态和错误卡的规范提交均返回 `BACKGROUND_HISTORY_LIMIT`。修订后的交付与受阻可见性见 [ADR 85 决策 1、2、13](./85-project-agent-hosts-inputs-and-surfaces.md#决策)。
+
+Item #122 的 RC.49 隔离样本有 171 个任务、385 行约 888 KB 的共享会话索引、1,450 行约 3.53 MB 的父会话及 7 个工作树。`project.bot.listSessions` 与 `readConversation(cards)` 的中位耗时分别约为 1,031 ms 和 1,125 ms。每任务两次完整索引解码合计约 301 MB。带投递去重的 `readConversation(interactions)` 首包可达三轮正文与索引扫描。并发探针中的 `core.ping` 被同一 IPC 执行线程上的同步列表读取阻塞超过 1 秒。端到端验收见 [ADR 121 §10](./121-desktop-session-windowing-contract.md#10-item-122bot-切换的版本复验与首屏交付)。
 
 ## 2. 不变量与本次修订范围
 
@@ -80,6 +82,17 @@ readProcessPage({ conversationId, turnId, before?, limit, byteBudget }): Process
 - 正文已持久而索引尚未完成时，沿 [ADR 131 的压缩提交契约](./131-native-cli-contract-storage-and-recovery.md)保留可对账的部分提交状态。只有完整正文已验证、派生 `messageCount` 落后、且确认无正文丢失和流式标记冲突时，才可持有效租约与锁执行确定性的 `reconcile_index`，修正派生索引后重试一次并复核原 ID。正文行不得因计数修复被删除或改写。其余版本冲突、索引超前或事实无法证明的情况显式受阻。
 - 模型请求及压缩按最近有效窗口或规范压缩边界流式构造上下文。启动恢复与已结算输入核对使用单行有界的权威读取，按需查找原身份与回执。运行回合、回复、压缩与桌面/TUI 的公开分页均须支持越过原整文件阈值的会话，保留 [ADR 57](./57-canonical-conversation-history-projector.md) 的压缩选择、工具配对及来源规则。
 
+#### 4.1.2 Bot 公开交互派生读模型（Item #122，A 级）
+
+Conversation Store 在既有 interaction projection 内持有可删除重建的公开交互读模型，沿 §9 的 `cache/read-models/interactions/<store namespace>/` 归属本机 cache。只从 canonical JSONL 已提交、通过 sidecar 排除及公开范围校验的记录增量物化。以 canonical seq 排序，按 `messageId` 与 `turnId` 建定点索引，保存轻量公开正文片段、精确已投递的 `inputId` 与消息关联、公开元数据和稳定锚点。附带的原记录位置用于按需定位，普通页无需解码私有 `rounds`。有有效索引时，最新页、向前分页和定点锚点读取的复杂度目标为 `O(log N + L + 返回字节)`，其中 `N` 为索引记录数，`L` 为本次窗口条数。产品读取不得对父会话与共享索引重复做整库 fold。
+
+`readInteractionPage` 为 Session Service 的 `getWindow` 提供已沉降的公开页。模型准备继续通过 `readInteractionContext` 和既有 Canonical Conversation History Projector 选择原始交互、压缩边界及已准入引用。选定 attempt 的恢复继续读取其权威检查点及回执。Desktop 的可见卡片按 §4.3.1 另行投影，依消息锚点合并展示。三种用途各自校验作用域、来源与可用性。
+
+- **来源校验。** 存储持有不透明的 `sourceVersion`，绑定 `workspaceId + agentConversationId + dataRoot/generation` 与已验证的规范提交边界。发布记录包含相关来源的 file identity、hash（或已验证前缀锚点）、size、generation 和已应用位置，覆盖会话索引条目、正文与 sidecar。读前及返回前核对来源和已发布快照。跨进程追加、原子替换及同长度改写都须检测。常规查询使用可信发布版本与物理元数据校验，异常在有界读或后台重验中处理，无需在热路径重算全文件 hash。
+- **条件读取。** 版本一致时可返回轻量 `unchanged`。同一来源、同一 generation 且可证实旧边界是已提交前缀时，允许从该边界分页补入增量。`rewrite`、`truncate`、sidecar provisional 边界变化或 generation 变化使旧窗失效，返回明确的整窗刷新要求，重新读取有界窗口。来源仍在变或连续性无法验证时保留结构化可用性，客户端不得猜测可拼接。Desktop 的响应与应用规则见 [ADR 121 §10.1](./121-desktop-session-windowing-contract.md#101-条件窗口读取)。
+- **构建与降级。** 后台按目标会话分块构建，支持取消。在独立候选中把数据和来源版本一同提交，重验 fence 后原子发布。候选损坏、取消或来源变化均不得覆盖已发布代。首次缺索引时只在有界字节与时间预算内读取可验证尾窗，并在后台补历史页。超出窗口预算的公开巨行沿 §4.1 的正文分片及引用契约读取。无法确认完整记录边界、持续改写或稳定损坏时返回 `rebuilding`、`version_changed` 或 `damaged`，并明确保留失败原因，避免把坏源、半行或过期缓存投影成成功空页。
+- **失败关闭。** 同一有效读作用域内，可呈现已验证的规范尾窗或标明版本的最近成功页。派生库缺失、损坏、落后或重建中均不得凭其缺失记录认定没有投递、待决操作或授权。任何执行、派发、恢复、授权及上下文准入仍由各权威入口查证 canonical JSONL、input journal、`PermissionGrant`、Evidence、宿主 lease 及上下文规则。未知投递与未知副作用保留原身份和待核对状态。
+
 ### 4.2 Coordination Store 的增量事件与查询
 
 扩展既有 Coordination Store，内部由 Legacy Adapter 与 v2 Adapter 承担格式差异。消费者使用命令与查询 Interface，不继续调用全量 read().works 做所有事情。
@@ -108,6 +121,14 @@ Renderer 读取 Interaction 不调用 ProjectFacts.cards。任务卡和恢复动
 主 Bot 的 executeTurn 改用 readInteractionContext；本轮任务信封由相关性查询供给既有 project-roster Context Source，仍只进 L7_CONTINUITY，不调整既有系统层顺序。用户问跨任务总览时允许读取有界名册和分页查询；用户要求调查指定任务时才读取报告、过程及 Evidence。本轮 selected attempt 已取得的可靠 Tool Results 可作为其执行连续性保留，不强迫每次重新取证。
 
 复用 get_session/get_verification_detail、过程详情和 Evidence Provider。需要补分页参数或新能力时，必须先定义 protocol、Manifest、Projection、PermissionGrant 和 Evidence 返回，不在 prompt source、renderer 或 IPC 临时执行文件读取。
+
+#### 4.3.1 薄任务摘要与队列展示投影（Item #122，A 级）
+
+- **索引读取归口。** 沿 [ADR 86](./86-batched-persisted-conversation-reads.md) 的存储接缝封装会话索引点读与按 ID 批量元数据查询。投影批次共享一份经校验的索引快照，每批至多读取并验证一次共享 `conversations/index.jsonl`，消除逐任务两次索引解码的 `2 × N × I` 放大。元数据查询按 ID 返回元数据，已有有界 ID 批读历史接口服务确需正文的兼容调用。批次版本受来源校验约束，不提供跨文件事务保证。
+- **任务摘要。** Project Facts 复用物化 preview、协调 WorkHead 与任务目录，按 workspace 生命周期和稳定排序键维护可重建的薄任务摘要（Thin Session Summary）。摘要只持有任务/会话身份、可见标题及预览、生命周期与行动权、排序键、公开锚点和必要结果引用，携带相关来源版本与可用性。`project.bot.listSessions` 在候选索引上先约束 workspace、过滤条件和分页范围，再补齐当前页所需字段。打开报告或任务过程时才按需读该子会话正文。来源更新、归档、删除与重绑按 scope 失效，重建遵循本地派生缓存的发布与保留规则。
+- **Pending 展示。** 在最新页使用带来源版本的 `input-queue.jsonl` 游标和经校验的记录位置有界尾读，配合按 `workspaceId + thread + inputId` 的精确 pending ID 索引，与 §4.1.2 的已提交投递身份归并。旧 cursor 按原语义验证并解析成可追溯位置，必要时后台补齐，不能猜偏移。正文已提交、交付游标尚未推进时，按精确身份去重，无法证实时返回结构化不可用或未知。展示读不移动交付游标，宿主仍按 [ADR 85 决策 2、13](./85-project-agent-hosts-inputs-and-surfaces.md#决策) 核对输入、推进交付和处理恢复。
+- **卡片、标读与授权列表。** `readConversation(cards)` 按当前已见消息锚点及 scope 内实际待决事项，查询同一份工作摘要并叠加真实决定、问题、交付和授权的可见投影。禁止为 cards 再启动一轮全量 `listSessions`。`markRead` 以经校验的最新可见消息元数据为上界，核对调用方已见的消息身份及 scope，沿既有单写路径原子推进相应游标并返回幂等回执。元数据不可用时返回结构化失败。`listObligationGrants` 在空请求或已验证无可见候选时直接用有界只读投影，候选状态不可用时不冒充空列表。真实门禁由授权方实时查证。
+- **档案查询。** `project.bot.get` 直接读取已验证的轻量 profile、policy、path 及各自修订身份。工作摘要和列表由各自查询提供。迁移调用方时仍可通过摘要端口取得它们依赖的有界字段，禁止把全历史摘要或任务列表扫描绑回 `get` 的公共入口。Main 装配复用这份轻量投影，见 [ADR 121 §10.3](./121-desktop-session-windowing-contract.md#103-main-的档案模型目录与-git-观察)。
 
 ## 5. 增量持久化的具体设计
 
