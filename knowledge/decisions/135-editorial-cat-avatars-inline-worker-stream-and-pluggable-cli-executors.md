@@ -3,7 +3,7 @@
 > **2026-11-29 ADR 140 契约对齐。** §3 的 Bot 抽屉内接入记忆四区和 ReplyContext 定位。§4 的可插拔执行器保持各自授权和事实边界，ADR 140 的 `DelegatedWorkContext` 快照只覆盖原生 Worker。外部 CLI 记忆交接须单独定案。[ADR 140 §3.4](./140-bot-layered-readable-memory-and-long-term-governance.md#34-原生-worker-快照消费与撤销穿透) · [§3.6](./140-bot-layered-readable-memory-and-long-term-governance.md#36-desktop-治理定位与真实可观测性)
 
 创建时间：2026-11-25  
-最后更新：2026-12-02（§4.2 关联 ADR 144。2026-12-01 §2.1 同步已合入的方案 A 探头猫）
+最后更新：2026-12-02（关联 ADR 145 主 Bot 直接工具过程与原生执行，§4.2 关联 ADR 144。2026-12-01 §2.1 同步已合入的方案 A 探头猫）
 状态：Accepted（阶段 1 桌面端视觉、侧栏与内联任务流体验授权立即实施；阶段 2–4 多 CLI 执行器适配按本 ADR 架构边界分期落地，代码实施与发布验收另记）  
 级别：A（产品核心视觉身份、Bot ↔ Worker 跨区域流转契约、Rust Core Control Plane 与外部 Coding Agent CLI 执行器隔离与核验边界）  
 关联：
@@ -80,6 +80,8 @@
 
 > **核心依据**：Peer 中每个 Bot 严格对应一个项目工作区，所有委派任务均归属其父 Bot。将活跃任务直接呈现于对应 Bot 下方并同步透出于主对话回复流中，可避免来回切换视图带来的上下文割裂与归属丢失。
 
+> **直接回合。** [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D5 将主 Bot 工具与即时审批锚定到当前回复的过程。§3.1–3.2 的侧栏任务计数、内联任务引用及任务汇总条消费实际委派，直接工具与审批留在对话。
+
 ### 3.1 侧栏：Bot → 活跃子任务直出树（红框 1 规范）
 1. **Bot 摘要行（`BotRow`）**：
    - 当 `item.state.running > 0` 时，副标题位优先显示安静直观的 **`{running} 个工作中`**（英文 `{running} working`），避免旧对话预览与活跃执行状态争抢注意力；空闲时显示最近回复摘要与浅色时间戳。
@@ -137,6 +139,8 @@
 └──────────────┘       └────────────────┘       └────────────────┘  └──────────────┘
 ```
 
+Peer Rust Core 也通过共享原生工具、权限与结算接缝执行主 Bot 直接回合。外部 CLI 保留受管隔离下的 Worker adapter 归属，继续使用原审批桥接、取消域、真实核验及 worktree 约束。 [ADR 145 D1–D2、D4](./145-main-bot-full-tool-parity-and-autonomous-delegation.md#2-核心决策)
+
 ### 4.2 四条硬性架构铁律
 1. **Worktree 强制隔离**：任何外部 CLI 执行写任务时，必须在 Peer `GoalWorktreeAdapter` 预先分配的隔离目录/分支内运行；任务完成后由 Peer 控制面基于真实 git diff 执行审查与 `Handoff`，外部 CLI 严禁直接污染主工作区或跳过合入确认。
 2. **统一结构化事件与取消域**：每个外部 CLI 适配器必须实现 Rust `WorkerExecutor` trait，将其原生流式输出翻译为 Peer 规范 `ExecutorEvent`（阶段、工具摘要、审批请求、产物引用、最终汇报与退出码），并绑定 Peer `CancellationToken` 与进程组清理（防止取消/崩溃后留下孤儿 CLI 子进程）。
@@ -153,6 +157,8 @@
 ---
 
 ## 5. 不变量与禁行项（Hard Invariants & Non-Goals）
+
+工作现场及任务计数沿 ADR 141 的统一来源。直接步骤和审批由宿主 scope 排除，含备用 lane 和未匹配审批路径。 [ADR 145 D5](./145-main-bot-full-tool-parity-and-autonomous-delegation.md#d5--气泡过程即时审批与工作现场来源)
 
 - **协议向后兼容**：`BOT_AVATAR_SHAPES`（8 项）与 `BOT_AVATAR_COLORS`（8 项）数组长度、枚举值及 `generateAvatar(workspaceId)` 确定性分布不可破坏。
 - **零 `unsafe` 约束**：Rust 侧新增 `executors` 模块及所有子进程管理代码严格禁止使用 `unsafe`。

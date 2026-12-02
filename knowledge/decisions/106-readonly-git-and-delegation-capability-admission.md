@@ -1,7 +1,7 @@
 # ADR 106：结构化只读 Git 与委派能力准入
 
 创建时间：2026-10-23
-最后更新：2026-12-02（关联 ADR 144 写任务目标绑定；2026-11-15 完成 ADR 104 重号消歧）
+最后更新：2026-12-02（关联 ADR 144 写任务目标绑定及 ADR 145 主 Bot 直接执行；2026-11-15 完成 ADR 104 重号消歧）
 状态：Accepted（用户明确授权先更新 ADR，再实现和审阅；测试及运行验收留到发布前）
 级别：A（能力暴露、任务契约与 Evidence），B（委派准入与错误恢复）
 依赖：ADR 15、16、35、49、80、91、92、101、103、[104-progressive](104-progressive-interaction-and-coordination-storage.md)（注：重号文件 [104-bot-capability-visibility](104-bot-capability-visibility.md) 仍为 `Proposed` 草案，不在本依赖链内）
@@ -10,7 +10,7 @@
 
 只读双仓核验要求 origin、分支、HEAD 及未提交/未跟踪工作树事实，但只读工作者投影没有 shell。主 Bot 后来以 bash 读取已保存的任务清单，遭到 `project_agent_capability_denied`；该调用没有运行 Git。这是能力准入差异，不是系统终端、Git 可执行文件或用户授权发生故障。
 
-ADR80 的主 Bot 只读与调度、ADR101 的 Full 不覆盖角色闸继续成立。问题在于缺少结构化仓库读取能力，委派前没有比较所需能力和实际投影，以及技术缺口被转成用户裁减验收范围的选择。
+该现场发生在 ADR 80 的原主 Bot 只读边界下。[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1–D2 已修订主 Bot 的能力与直接执行路径。ADR 101 的 Full 继续受角色闸约束。问题在于缺少结构化仓库读取能力，委派前没有比较所需能力和实际投影，以及技术缺口被转成用户裁减验收范围的选择。
 
 ## 决策
 
@@ -22,7 +22,7 @@ Interface 为 `local.git.query` / `git_query({path, operation?, limit?})`：oper
 
 Implementation 位于 runtime-node，由 Desktop 与 TUI 的既有 Provider Registry 装配。直接以固定 executable/argv 运行 Git，不启动 shell，不接收任意命令、环境、config、revision 或 Git 参数。不运行 fetch/pull/push/checkout/reset/commit/stash/build/test，不递归访问 submodule。进程禁止继承 GIT_* 配置注入，禁用 optional locks、fsmonitor、pager、hooks、自动维护、外部 diff/textconv 与 lazy fetch；有超时、输出上限和 AbortSignal。
 
-路径先 realpath，再沿既有本地读取授权处理工作区外访问；Git 解析出的顶层目录与 git/common directory 也须在读取授权范围内，否则授权后才能继续读取。调用前、异步等待后、返回前重检宿主权限/当前性。不扩大任意 Shell 的角色白名单。主 Bot、只读 Worker、Explorer、Verifier 可得到该结构化读取能力；Probe/Automation 的既有约束不变。
+路径先 realpath，再沿既有本地读取授权处理工作区外访问；Git 解析出的顶层目录与 git/common directory 也须在读取授权范围内，否则授权后才能继续读取。调用前、异步等待后、返回前重检宿主权限/当前性。主 Bot、只读 Worker、Explorer、Verifier 可得到该结构化读取能力，Probe/Automation 继续受原准入约束。Git 观测首选 `git_query`，主 Bot 的 Shell 和文件写另按 [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1–D4 的实际投影、授权和 Claim 准入。
 
 所有动作仍为 Provider → Manifest → Runtime Projection → Tool Call → PermissionGrant → Evidence。成功事实包含调用身份、观察时间、查询种类、仓库身份、完整性与漂移标记；大结果进入既有 tool artifact 路径，预览不替代完整证据。失败/拒绝/取消沿相同 Evidence 链，不改写旧记录。
 
@@ -44,7 +44,7 @@ Desktop/TUI 共用预检 Module；各宿主只适配自身真实投影。目标�
 
 ### 3. 受阻与用户说明
 
-结构化诊断分清 projection（未提供）、role（角色禁止）、permission（用户/策略拒绝）、execution（实际进程失败）。返回原始 reason、具体能力及可用替代工具。主 Bot 的 shell 角色拒绝提示使用 git_query 或既有文件/任务查询；不因为一个 shell 调用被拒就声称整个机器没有命令入口。
+结构化诊断分清 projection（未提供）、role（角色禁止）、permission（用户/策略拒绝）、resource（资源 Claim 冲突），以及 execution（实际进程失败）。返回原始 reason、具体能力及可行动作。Shell 未准入时可用 `git_query` 或既有查询核实只读事实。双向资源避让与隔离失败阻塞见 [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D4。
 
 能力缺项是宿主技术受阻，不是待用户验收、重新授权或缩减范围。沿既有工具结果与会话事实保留，主 Bot 在现有目标内查询/纠正能力需求；只有真实权限、缺凭证、不可逆动作或产品决定才询问用户。不能用用户一句话把缺失 Evidence 改成通过。旧报告保留原时间，不能把旧 branch/HEAD/build 复述为当前检查。
 
@@ -63,7 +63,7 @@ Desktop/TUI 共用预检 Module；各宿主只适配自身真实投影。目标�
 
 ## 本轮实现与审阅记录
 
-在 RC26 的干净工作树实现；未修改原工作区在制文件或真实应用任务数据。GitRead/Provider、工具定义和 Node Adapter 在 runtime-node；Desktop/TUI 仅装配，协议集中定义观察与准入事实。主 Bot/只读任务只新增 local.git.query，通用 shell 仍拒绝。
+在 RC26 的干净工作树实现；未修改原工作区在制文件或真实应用任务数据。GitRead/Provider、工具定义和 Node Adapter 在 runtime-node；Desktop/TUI 仅装配，协议集中定义观察与准入事实。该候选的主 Bot / 只读任务只新增 `local.git.query`，通用 Shell 仍拒绝。此句记录 RC26 实效，主 Bot 后续准入以 [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1–D4 为准。
 
 实施者自审覆盖：固定命令参数与配置过滤、跨根读取授权和版本重检、完整证据材料化、子模块/过滤器/漂移的未知语义、直接委派和协调替换前的准入顺序、历史幂等重放与成功标准字段保存。审阅中将协调预检移到版本变更/取消旧任务之前，并将成功准入存储改为工具清单指纹，避免重复保存完整清单。
 
