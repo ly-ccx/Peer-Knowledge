@@ -1,5 +1,9 @@
 # Peer 当前产品改造计划
 
+## ADR 146 内置全局 Bot（2026-12-03，待实现）
+
+E04/E05/E06/E07/E08/E10/E11/E12/E17 纳入内置全局 Bot。Phase 1 先实现 Core 主体、锁、权限和设置接缝。Phase 2 落 Desktop 与双主题 Electron 专项。Phase 3 落 Native CLI/TUI、PTY 及双语文档。E13 以 rc.51 最终组合候选核对终端、宽窄与真实批准、恢复和跳转。 [ADR 146](../../knowledge/decisions/146-builtin-global-peer-bot-and-cross-project-concierge.md) · [Desktop 与 Native TUI 设计](./peer-global-bot-design.md)
+
 ## ADR 144 默认工作树隔离与阶段回执（2026-12-02，待实现）
 
 Phase 1 沿 E04/E06 的任务详情与 Matter Run 接入同源诊断，E15/E17 核对 Desktop/TUI 的目标纠正、重连和回执连续性。Phase 2 验证实际写作用域、资源互斥与合回/清理恢复。最终组合走 E13。 [ADR 144](../../knowledge/decisions/144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md)

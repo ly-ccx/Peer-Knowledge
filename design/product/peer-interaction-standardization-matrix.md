@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## ADR 146 内置全局 Bot（2026-12-03，待实现与验收）
+
+P02–P04/P06/P07/P16/P17/P33–P34/P56–P59，C026/C126–C127/C142/C166。空库内联模型连接、已有用户的原选中恢复、显隐与置顶三态、全局记忆页、审批与显式打开项目须有相应的宿主快照或决定回执。Desktop 与 Native TUI 共用偏好根。 [ADR 146](../../knowledge/decisions/146-builtin-global-peer-bot-and-cross-project-concierge.md) · [Desktop 与 Native TUI 设计](./peer-global-bot-design.md)
+
 ## ADR 144 受管写任务的 Git 绑定与阻塞（2026-12-02，待实现与验收）
 
 P06/P10、C216–C218。Desktop 任务详情与 Matter Run、Native TUI 读取同一 Core 投影，呈现已核实目标与基线、请求和实际隔离、dirty 提示及准备失败原因。在仍可由 Bot 处理时显示 Bot 责任，只有真实待决定才走原 `needs-you` 或授权入口。重试须等原任务的新回执。 [ADR 144](../../knowledge/decisions/144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md)

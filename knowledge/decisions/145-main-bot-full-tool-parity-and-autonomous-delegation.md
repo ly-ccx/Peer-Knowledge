@@ -2,13 +2,15 @@
 
 创建时间：2026-12-02
 
-最后更新：2026-12-02（登记 Item #127 的架构决定）
+最后更新：2026-12-03（关联 ADR 146）。原记录 2026-12-02（登记 Item #127 的架构决定）
 
 状态：Accepted（项目主人在 Item #127 `e1621` 接受主 Bot 工具权限平等、自主分流及工程和体验护栏。Peer-Agent 分期实现、合流和发布验收另记）
 
 级别：A（工具投影、权限、Evidence、执行归属、资源 Claim 与 System Context）。包含 B 级宿主接线与 C 级呈现。
 
 基线：Peer-Knowledge `origin/main` `7b0038e`，含 PR #159–#161 的 ADR 144、ADR 104-progressive / 121 读模型和 ADR 141 统一工作现场增补。Peer-Agent 源码审计基线为 `dc3a8b7e49a079bd17804f675c0b0205e206c072`。 [固定源码树](https://github.com/ly-ccx/Peer-Agent/tree/dc3a8b7e49a079bd17804f675c0b0205e206c072) · [ADR 图谱](./00-adr-map.md)
+
+**内置全局 Bot。** [ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) D3–D4 扩展专属主 Bot 投影与代建的强制单次审批。直接回合仍走本 ADR 的 Grant、Claim、Evidence 和恢复链。
 
 ## 1. 背景与范围
 

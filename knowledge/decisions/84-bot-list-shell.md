@@ -3,7 +3,9 @@
 > **2026-11-29 ADR 140 契约对齐。** 决策 5 中的「记忆」仍归 Bot 详情抽屉，分为核心索引、主题笔记、全部条目及待审/冲突/健康四区。⌘K 和 ReplyContext 依真实条目或主题 ID 定位。任务导航继续沿 ADR 134/135。[ADR 140 §3.6](./140-bot-layered-readable-memory-and-long-term-governance.md#36-desktop-治理定位与真实可观测性)
 
 创建时间：2026-09-26
-最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-15 记录：补充 [ADR 109](109-resource-reference-preview-and-artifact-collaboration.md) 与 [ADR 125](125-resource-window-directory-tabs.md) 新增第 4 栏可展开资源工作区与独立资源窗口 `NativeResourceWindow`；原 2026-09-30 角色更新保留）
+最后更新：2026-12-03（关联 ADR 146）。原记录 2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-15 记录：补充 [ADR 109](109-resource-reference-preview-and-artifact-collaboration.md) 与 [ADR 125](125-resource-window-directory-tabs.md) 新增第 4 栏可展开资源工作区与独立资源窗口 `NativeResourceWindow`；原 2026-09-30 角色更新保留）
+
+**内置全局 Bot。** [ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) D1–D2 / D6 补充专用沙箱、首屏选择与侧栏置顶/混排/隐藏。项目 Bot 的排序与绑定继续沿本 ADR 和 ADR 85。
 
 ## 状态
 

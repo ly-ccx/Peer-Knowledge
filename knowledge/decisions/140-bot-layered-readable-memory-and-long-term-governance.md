@@ -2,7 +2,7 @@
 
 创建时间：2026-11-29
 
-最后更新：2026-11-29（v2 Markdown-First，补记 P1-1 平台提交与前像清理）
+最后更新：2026-12-03（关联 ADR 146）。原记录 2026-11-29（v2 Markdown-First，补记 P1-1 平台提交与前像清理）
 
 状态：Accepted（2026-11-29 项目主人正式拍板，§5.4 记录 D1–D5 的 v2 补充裁决；当前为已接受架构契约，代码实现、存量迁移与发布验收另行登记）
 
@@ -13,6 +13,8 @@
 体验配套：[产品形态与交互体验规范](../specifications/adr-140-memory-experience-and-interaction.md)定义项目手册、四级收纳反馈、Worker 继承表达、五个交互触点和 UX-01–UX-10 门禁。运行时动作与权限以本 ADR 为准。
 
 ---
+
+**内置全局 Bot。** [ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) D3 / D5 将 Peer 路由到用户级记忆，并按本 ADR 拒绝跨项目观测进入记忆采集、投影和学习。使用同一有效策略与格式围栏。
 
 ## 1. 背景与问题来源
 
