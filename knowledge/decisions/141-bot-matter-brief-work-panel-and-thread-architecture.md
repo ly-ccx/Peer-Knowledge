@@ -62,6 +62,8 @@ Phase 2 有宿主可验证的 worktree 隔离时，可开 **1 写 + 1 只读审�
 
 ### D5 · 历史只读与显式来源规则
 
+> 工作现场的会话展示与用户认领入口以 [2026-12-02 修订增补](#unified-work-panel-2026-12-02) 为准。
+
 旧历史默认只读聚合，永不批量回填 `#N`。用户或获授权的主 Bot 可显式认领挂载原会话，保留唯一归属、原回执和来源身份。Phase 1 从 PR #390 紧凑壳起步，只按可信 `sessionId` / `supersedes` 做轻量确定性折叠，引用发言沿现有入口回主聊天。
 
 Automation / Objective Watch 自动建单默认关闭。Phase 3 按单条规则显式启用，使用 `(scope, sourceDefinitionId, sourceEventId)` 幂等去重并设冷却窗口，默认向同类未关闭事项合并追加。保留触发来源和规则回链，触发事实不授予执行或交付权限。
@@ -101,3 +103,25 @@ Phase 2A/2B 已合入 `PeerAgent/dev/0.1.0` `fdeb9e6a097c91716f476eff71c0f4dec3c
 项目主人接受 Peer Frost v2 Terminal Edition。该设计将 §3、§5 中 Phase 2 的 Native TUI 只读入口升级为工作现场内的任务书详情、快捷决策及独立线程评论。F4 和 F6 进入同一工作现场；选中任务书及关联 Run 时在同一主区域逐级导航。Run 的协同记录沿 ADR 143 的只读投影。当前终端运行的 Worker 通过现有 ConversationOutput 端口提供临时输出流，已提交的报告与工具依据仍由原宿主投影提供。
 
 终端通过 Native CLI 宿主调用 Core 的同一 `project.matter.*` 处理契约。快捷决策携带 operationId 与当前版本，评论携带 operationId 和 Matter 身份。宿主沿既有租约与事务校验提交，终端刷新权威回执与活动。Ratatui 仅接收展示数据与发出视图动作。此次采纳更新终端界面与宿主接线，发布验收另记。
+
+<a name="unified-work-panel-2026-12-02"></a>
+
+## 修订增补（2026-12-02）：统一工作现场清单与退役「未认领旧会话 / 认领为任务书」
+
+项目主人于 `e1614` 接受 Item #126。RC.49 中，普通 `spawn_session` 派发即使刚刚开始，也被排到「未认领旧会话」，而任务书区持续显示零值。工作现场改为当前 Bot 工作区的统一事项流。本增补替代 D5 中可见的手工认领和按来源分列的旧展示，并将 §2 的行内等待说明移至详情及可访问状态说明。§6 的 TUI 2.0 工作现场使用同一投影。
+
+### 界面退役与兼容
+
+- Desktop、Peer TUI 2.0 和其他产品可见界面移除「未认领旧会话」（Unclaimed legacy sessions）分组、「认领为任务书」（Claim as Brief）按钮及其菜单、键盘和辅助技术入口。统一清单取代任务书专用零计数、占位与分开的交付、取消折叠组。Bot 与宿主自动追踪委派，普通派发从首次可见起即入列。
+- `project-runtime/matters.sqlite` 继续作为 Matter 的 SQLite WAL 事务真源。结构化 `needs-you` 决策、同 Matter 在真实隔离下的 **1 写 + 1 冻结版本审阅/补测**、Run 的 Git 血统与 Evidence 仍遵循 D1–D4。保留 `adopt_legacy_session` 的后台存储及 CLI 兼容接口和原授权、唯一归属、来源、回执约束。投影本身只读，既有记录直接可读，无需批量回填 `#N`、转换记录或改变普通派发建单条件。自动化与守望的自动建单仍沿 D5 的逐规则准入。
+
+### 统一工作流投影
+
+- **来源与身份。** 在当前 Bot 工作区的授权 scope 内，工作现场合并结构化 Matter 和普通委派的 GoalPlan / Session。先按 `matterId` 合并同一 Matter，按可信 `sessionId` 将指向同一普通派发的计划与执行合为一行。已有宿主确认的 Matter 归属或 Run 关联时，对应子 Session 及其计划只在该 Matter 的详情下可达。关联缺失时保留普通委派条目，标题、时间、相似文本和前端选中态均不能建立归属。重试和续作沿已确认的谱系，保留原轮次和结果入口。去重先于分组、计数及分页。重连和迟到更新沿既有 scope、版本与水位校验，切 Bot 或撤权时丢弃过期投影。
+- **需要你。** 有来自宿主的未结算决策、问题或审批时优先投影到此组，每个受影响条目只显示一次。点击直接进入对应的原决策交互。宿主确认结算后按剩余未决项与当前生命周期重新投影。此组为零时整组隐藏。
+- **进行中。** 收纳 `active`、`running`、`queued`、`waiting`、`awaiting_report` 及对应的 Matter `pending`、`in_progress` 等未关闭状态。推进、排队和等待按宿主事实表达。真实终态到达前保留原状态及恢复入口，未知执行结果继续对账。
+- **已关闭。** 合并 `delivered` / `succeeded`、`failed`、`cancelled` 等已结算终态，按权威更新时间倒序排列。Matter 的关闭资格仍由 Matter 状态与 D4 判定，子 Run 的成功或失败保留为执行事实。默认仅展示最近几项，余项按需展开，顶栏「历史」进入当前 Bot 的全量检索和归档。
+
+每组只在有条目时显示，顶栏只汇总非零的「待确认」和「进行中」。行点击直达事项详情、原任务工作区或对应决定，详情保有原授权下的重跑、追问、diff、协同记录、验收及证据。主清单之后以细分隔线收纳「产出与变更」「参考材料」「自动化与守望」。
+
+后续 Peer-Agent 实施在同一 PR 更新 Desktop、Peer TUI 2.0 对应入口与中英 i18n、用户文档，清除旧分组、动作和面向用户的引导。真实 Electron 浅色及深色逐图核对「需要你」「进行中」「已关闭」「全空」四种状态，覆盖 Matter 与普通派发去重、老数据兼容、决策回执和三端 CI。发布验收按候选另记。[定版设计与实施验收](../../design/product/peer-matter-brief-and-work-panel-design.md#unified-work-panel-design)
