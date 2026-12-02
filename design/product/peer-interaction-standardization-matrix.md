@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## 已签收输入与消费受阻（2026-12-02，待实现与验收）
+
+P06/P58、C137/C155/C202。Desktop 和 TUI 主对话从 Core 恢复已签收未落盘输入，按工作区、线程与 inputId 交接到规范气泡。恢复、租约或技术受阻时展示原因与当前可用动作。验证重开、切换、迟到刷新和双写失败。[项目输入恢复](../../knowledge/architecture/project-input-recovery.md)
+
 ## 快速会话退役（2026-12-01，决议已接受）
 
 P26、C032–C035、G02 标为退役，保留原编号供历史回执引用。P32 的快捷键清单移除 Quick Chat 动作。候选验证覆盖带历史设置的升级与无旧全局热键注册。[ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)
