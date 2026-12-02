@@ -1,7 +1,7 @@
 # ADR 121：Desktop 会话窗口契约
 
 创建时间：2026-11-05
-最后更新：2026-11-15（跨 ADR 对齐：准确区分 `BotSqliteAdapter` 消费 [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) 交互 SQLite 读模型与 `store.appendMessage` JSONL 持久真源）
+最后更新：2026-12-02（Item #122 增补 §10 的 Bot 条件窗口、IPC 隔离、Main 数据边界和首屏验收。2026-11-15 对齐 Bot 交互 SQLite 读模型与 `store.appendMessage` JSONL 真源）
 状态：Accepted（契约已定。Peer-Agent 在已发布的 `0.1.0-rc.36`、开发线 `PeerAgent/dev/0.1.0` 之上按 P0 → P1 → P2 落地。各阶段验收另记，本文不宣称实现已经通过。）
 级别：A（Desktop 与会话存储之间的窗口读取、追加返回、列表预览与修订订阅契约），B（open block、延迟高亮与贴底的渲染路径）。不新增 Capability、PermissionGrant、Evidence 或 System Context 层，不改数据根。把经典正文全量迁入独立 SQLite，或取消 Bot 交互 SQLite 读模型，超出本文，须先修订 ADR 74 与 [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md)。
 
@@ -88,7 +88,7 @@ interface SessionMeta {
 
 ### 3.1 getWindow
 
-`getWindow` 的产品返回值就是 `{ meta, window, cursor, hasMore }`。
+`getWindow` 的无条件产品窗口返回 `{ meta, window, cursor, hasMore }`。Bot 的来源版本和条件响应见 §10.1。
 
 - `window` 只含请求游标一侧的有界消息。
 - `hasMore` 表示该方向还有未返回的历史。
@@ -162,7 +162,7 @@ openSlot、preview 和高亮状态都不是 PermissionGrant、Tool Result 或 Ev
 |---|---|---|
 | 正文与读模型 | 现有 canonical JSONL 与 sidecar（ADR 86） | 读取 [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) 定义的 Bot 交互 SQLite 读模型与索引视图；规范消息持久化追加（`store.appendMessage`）与完整正文真源仍落在 canonical JSONL |
 | 窗口 | 按游标读取切片。产品打开不把文件转成一个字符串 | 通过 `readInteractionPage` / SQLite 读模型按同一游标形状查询窗口 |
-| 追加 | JSONL 提交成功后再更新 preview。返回 meta 与 preview | 由宿主经 `store.appendMessage` 提交 canonical JSONL 并同步更新 SQLite 读模型 / preview 与 revision |
+| 追加 | JSONL 提交成功后再更新 preview。返回 meta 与 preview | 宿主经 `store.appendMessage` 提交 canonical JSONL。只在 SQLite 读模型 / preview 与已提交来源版本校验一致后发布该版本的读窗口，投影滞后按 §10.1 处理 |
 | 列表 | 只读物化 preview。禁止为列表解析 JSONL 正文 | 只读同形 preview 字段 |
 | 修订 | `contentRevision` 与 sidecar 版本变化进入 `subscribeRevision` | 持久化 revision 映射为同一个事件形状 |
 | 诊断 | `full: true` 可顺序扫描该会话文件 | `full: true` 可读取 canonical 正文全记录 |
@@ -180,7 +180,7 @@ ADR 74 的混合存储与 [ADR 104-progressive](104-progressive-interaction-and-
 | ADR 22 | 活跃流的身份、累积缓冲和 reattach 仍由 main 侧负责。openSlot 是这些增量的渲染槽，不在 renderer 再造一份可恢复真源 |
 | ADR 86 | `getPersistedConversationHistories` 仍可服务已经持有有界 ID、并且确需持久化历史的非 UI 任务。Desktop 列表、窗口、发送准备不使用它充当 preview 或产品窗口 |
 | ADR 98 | `returnMessages: false` 是 Desktop append 走向「只返回元数据」的前一步。共享 Conversation Store 的旧方法，在尚未迁移的调用方上仍可按 ADR 98 默认返回完整会话。Desktop 产品路径改走 Session Service，不再调用那个默认。查询范围、严格失效、权限与真实性能门槛继续有效。P3 的视口虚拟化继续有效；本文只追加贴底与热更新范围 |
-| ADR 104-progressive | `readInteractionPage` / `readInteractionContext` 仍是模型与恢复使用的交互视图。`getWindow` 是 Desktop 展示窗口，可以包含用户在该页看见的卡片。两种载荷不能互换：展示窗口不进入模型，交互上下文也不直接当成整面 UI 状态 |
+| ADR 104-progressive | `readInteractionPage` 提供已沉降的公开交互页，`readInteractionContext` 提供模型准备所需的有界交互，宿主恢复读取所选 attempt 的权威检查点和回执。Desktop 展示窗口可按锚点合并独立读取的可见卡片。模型与恢复各自走原准入边界 |
 
 主链保持一条：Capability Provider → Manifest → Runtime Projection → Tool Call → PermissionGrant → Evidence。窗口读取、preview、openSlot 与 fingerprint 都不旁路这条链，也不新开工具通道。
 
@@ -212,7 +212,7 @@ ADR 74 的混合存储与 [ADR 104-progressive](104-progressive-interaction-and-
 
 ### 8.1 P0 冷路径
 
-- 产品打开调用 `getWindow`，返回值只含 meta、window、cursor、hasMore。`window` 长度不超过请求上限，载荷不随未见历史条数增长。
+- 产品打开调用 `getWindow`。普通窗口包含 meta、window、cursor、hasMore，Bot 版本字段按 §10.1 补充。`window` 长度不超过请求上限，载荷不随未见历史条数增长。
 - 产品 `append` 返回 meta 与 preview，返回值中没有消息数组。测试能证明这次返回没有为了组装返回值重读整份正文。
 - 一次发送只创建一个 LoadHandle。load、project、fingerprint 各计一次。句柄飞行中 revision 变化时，该次发送作废。
 - Renderer 在发送准备之后拿不到完整投影历史。
@@ -254,3 +254,43 @@ P0、P1、P2 可以分批合入。只通过 P0 时，不得宣称热路径或双
 | 列表缺 preview 时同步扫描 JSONL | 把被禁止的全文扫描留成隐式回退 |
 | 为了统一接口把经典正文一次迁入 SQLite | 违反 ADR 74 的按种类存储，且迁移窗口不可控 |
 | 让展示窗口兼任模型上下文 | 与 ADR 104-progressive 的交互视图和 ADR 57 的唯一 projector 重叠，并可能把内部过程送进模型 |
+
+## 10. Item #122：Bot 切换的版本复验与首屏交付
+
+2026-12-02 已接受。条件来源版本与派生存储边界属 A 级，IPC 调度和 Main 拆读属 B 级。PR 1 验收 Desktop 热切，PR 2 验收条件读模型与冷开。两阶段的结果分别记录。[ADR 104-progressive §4.1.2](./104-progressive-interaction-and-coordination-storage.md#412-bot-公开交互派生读模型item-122a-级) 定义读模型及来源校验，[§4.3.1](./104-progressive-interaction-and-coordination-storage.md#431-薄任务摘要与队列展示投影item-122a-级) 定义工作摘要及 pending 投影。
+
+### 10.1 条件窗口读取
+
+在 Session Service 的有界 `getWindow` / `readConversation(interactions)` 请求上增加可选的 `sourceVersion`。客户端只提交上一份已验证且仍持有的窗口版本。该版本由存储签发，绑定 `workspaceId + agentConversationId + dataRoot/generation` 及已提交的来源边界。`contentRevision` 继续服务规范正文与发送校验。条件请求还要匹配原窗口范围与游标，授权和 scope 先于任何命中判定。结果沿既有 typed protocol 与 preload 返回。
+
+| 结果 | 条件与应用 |
+|---|---|
+| 普通窗口 | 无条件请求或旧版调用方收到原有有界窗口形状。支持版本的客户端从普通窗口取得 `sourceVersion` |
+| `unchanged` | 当前来源已复验、版本相同且查询范围等同。仅返回轻量状态与版本，客户端沿用该窗口，不传正文 |
+| 已提交增量 | 旧版本是可验证的已提交前缀。返回绑定原边界和目标版本的有界增量、续页游标及 `hasMore`。客户端仅向匹配的窗口连续应用，原增量未补齐时保留续页位置，不把新边界当成已完整加载 |
+| 整窗刷新 | `rewrite`、`truncate`、sidecar provisional 边界变化、generation 变化或旧边界不连续。显式要求按新来源替换当前有界窗口。此刷新仍服从窗口预算及 §3.6 的诊断限制 |
+| 结构化不可用 | 读取中来源变化、重建或稳定损坏沿 `version_changed`、`rebuilding`、`damaged` 返回，可附独立验证过的尾窗。canonical 写成功但派生发布未跟上时，只读窗口仍报告落后或重建，规范写回执的事实保持可对账 |
+
+会话已归档、删除、重绑、数据根切换或读取权限撤销时，按当前作用域拒绝或清退相关缓存及链接。正文、工作摘要、卡片和输入队列各按自己的来源版本复验，正文 `unchanged` 不延续其他段的有效性。修订事件无正文，可唤起相应 scope 的再读。Renderer 核对 workspace、会话、数据根世代、来源版本及请求身份后才应用响应，落后响应不得覆盖较新窗口或写入另一 Bot。仍允许读取的同作用域旧窗口可标明状态后保留。保留合法焦点、草稿、稳定消息锚点与阅读偏移，沿 [过渡系统 T01](../specifications/transition-system.md#2-十类过渡) 与 §3.4 的滚动策略恢复。执行动作仍由宿主验证当前事实。
+
+### 10.2 IPC 调度与宿主状态
+
+- 单线程 Tokio IPC I/O executor 只负责协议收发与派发，同步磁盘、索引及投影读取进入有界 blocking pool。限制排队与并发，交互首包和版本查询优先于卡片和后台索引重建。低优工作分块并让出容量，前台读取不经共享的全局串行投影槽，`core.ping` 与无关请求持续收发。
+- 以 `(workspaceId, conversationId, sourceVersion)` 为作用域，只有读方法、窗口参数和可见范围等同的请求可合并在途工作。合并前各调用方通过自身准入，交付结果时复验仍有效。过期只读请求可有界取消或丢弃结果，取消单一等待者不影响仍有效的其他等待者。`markRead` 等写操作保留 per-key 顺序、结构化失败与既有断连语义。断连或超时按原幂等身份核对回执，不能推断未提交或擅自重放。
+- `hostStatus` 消费已发布的 scope 版本快照，经既有变更事件定向通知受影响的订阅者。首读、重连或版本落后触发相应 scope 的复验。保留 [ADR 85 决策 1、13](./85-project-agent-hosts-inputs-and-surfaces.md#决策) 的 failure hold、未知状态与 lease 实时核验，快照不授予执行或消费资格。
+
+### 10.3 Main 的档案、模型目录与 Git 观察
+
+- Main 通过轻量 `project.bot.get` 获得经校验且有修订身份的资源 owner/path、profile 和 policy。模型目录由 Main 持有一份本地全局缓存，按 `llm-providers.json` 与 routing 修订、OAuth 到期和变更事件刷新，按 Bot 的 policy revision 派生角色视图。档案与模型装配不读会话正文、全历史摘要或任务列表。模型选择和凭据写入沿既有命令边界。
+- `BotBranchPill` 与 `BotWorkPanel` 共享同一个 Git 观察服务。每个经 realpath 和当前 scope 验证的工作树共享短期结果与 single-flight 观察，独立核对 linked worktree 的 index 和共享 common refs。首帧交付经验证的轻量 `HEAD`、branch、upstream 或明确等待态。完整 dirty 观察和自动发现延后至首可交互帧之后，可逐仓交付。dirty 按工作树文件、index、watcher 或短 TTL 配合显式刷新复验，Git 写入、重绑与授权撤销时清退或重验对应 scope。没有观察值时显示等待或未知，禁止填为 clean。保留既有只读 Git 限制与授权检查。
+
+### 10.4 Item #122 验收门
+
+| 场景 | 验收条件 |
+|---|---|
+| PR 1 热切 `A → B → A` | 已缓存 Bot 从点击到正确第一帧 p95 **<16 ms**。正文、工作摘要、模型标签和上次已验证的 Git 观察可见。连续帧无白屏、旧 Bot 闪现或 IPC 回包依赖。滚动脚本检验稳定锚点、偏移、超出最近两页、改变宽度与贴底意图 |
+| PR 2 冷开 | 派生窗口可用时，点击到正确正文、可交互 composer、轻量工作摘要及模型标签 p95 **<80 ms**。分段预算为路由及排队 ≤8 ms、Core 读取与轻量模型/工作摘要并行 ≤35 ms、序列化及 IPC ≤10 ms、渲染 ≤17 ms，其余为余量。Git 首帧按 §10.3 交付，完整 dirty 独立计时。首次缺索引、重建或损坏时单独量测，在 80 ms 内给出有界首窗或结构化可用状态，状态回执单独计数 |
+| 规模与隔离 | 使用 171 个任务、7 个工作树、数 MB 父会话和至少 10 倍无关历史的隔离夹具，并发运行相邻 Bot 追加、卡片刷新、后台重建与快速切换。记录 click、IPC 请求/返回、Core 排队与许可、JSONL 扫描次数及字节、SQLite 等待、响应字节、渲染 commit/paint、Git 子进程和观察次数，以及 CPU、RSS 和 p50/p95/p99。验证轻量 `core.ping` 在并发扫描期间能持续收发且不等待扫描完成。有效交互索引上的读页与定点锚点无需全量 fold，任务页无逐项索引重读，cards 无全量任务重投影，Git 消费者复用同一在途观察 |
+| 一致性与安全 | 覆盖跨 Bot 迟到响应、档案保存、归档删除、重绑、权限撤销、跨进程追加与原子替换、同长度改写、截断、sidecar provisional、generation 变化、半行损坏、旧 input cursor、未知投递、缺索引、取消重建及重建期间撤销。覆盖 `unchanged`、多页已提交增量及整窗刷新，校验启动恢复、租约、拒绝、超时、未知执行和 Evidence 可见可追溯，未确认操作不得自动重做 |
+
+按真实 Electron release 构建复测 daemon 和 stdio 两种 Core 传输，记录候选 SHA、夹具、测点、失败项与未覆盖范围。以上是 Item #122 的产品验收预算，分别记录既有 ADR 的协调重建及模型上下文读指标。
