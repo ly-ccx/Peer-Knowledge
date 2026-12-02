@@ -3,7 +3,7 @@
 > **2026-11-29 ADR 140 契约对齐。** D3 增加同一 Worker 续作发送前的快照撤销复核。D4 的终态和验证事实供 Curator 只读消费，`SessionSupervisor` 仍是唯一终态发射者。D5 的增量请求在记忆范围保留稳定 L7 前缀及当轮尾区，最终发送复核实际引用、版本及撤销代次。自然回复、整包唤醒、1,500 ms 超时与 Failure Hold 沿本 ADR。[ADR 140 §3.3–§3.5](./140-bot-layered-readable-memory-and-long-term-governance.md#33-稳定-l7-前缀与渐进披露)
 
 创建时间：2026-11-26  
-最后更新：2026-12-02（Item #108 修订 D5，暂挂按目标线程隔离。2026-11-29 同步 ADR 140 Bot 长期记忆契约）
+最后更新：2026-12-02（ADR 145 修订自主分流。Item #108 修订 D5，暂挂按目标线程隔离。2026-11-29 同步 ADR 140 Bot 长期记忆契约）
 状态：Accepted（2026-11-26 用户明确拍板并授权交由执行 Agent 照单实施，代码实施与发布验收另记）  
 级别：A（主 Bot 认知回路、调度唤醒机制、子任务续作模型与对外回复契约的体系级演进）  
 关联：
@@ -104,8 +104,7 @@
 
 ### 决策五（D5）：主 Bot 轻量化派发、增量上下文指纹与失败暂挂（Failure Hold）
 
-1. **轻量化派发纪律**：
-   - 系统提示词明确：除极少量确定路径的单文件速查外，任何代码调研、排障、修改、命令执行均直接通过 `spawn_session` 或 `message_session(followup)` 交由 Worker 完成，禁止主 Bot 在派发前先在主对话中连续扫仓消耗上下文窗口。
+1. **轻量化自主分流**。[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1、D3 取代原先「仅单文件速查、其余强制派发」的提示。主 Bot 对范围明确的短任务可获准直接执行并自然答复，对复杂、需要隔离或长时工作可立即派发或续作 Worker。直接执行由软步数和耗时提示辅助，交接只在已结算安全点发生。
 2. **增量上下文指纹与硬超时降级**：
    - 新增会话级 `SessionContextTracker`（内存态，按 `conversation_id` 维护 L7 各区块 SHA-256 指纹）：首次回合下发全量，后续同会话回合仅当区块内容发生真实变化时才下发增量块，未变区块以极短占位声明保持模型认知连续；
    - 所有 L7 上下文外读操作（记忆、工作上下文、邮箱、会话摘要）统一施加 `1500ms` 硬超时，超限或局部读盘异常时降级跳过该区块并记诊断日志，**绝不阻塞用户发消息或主 Bot 回复**。
@@ -131,7 +130,7 @@
 
 | 既有 ADR | 受本 ADR 修订/替代的具体条款 | 保留不变的部分 |
 |---|---|---|
-| ADR 80 | 修订回复通道（自然回复为主、`post_reply` 降为可选）与唤醒载荷（整包直投） | 只读主 Bot 边界、Anchor 锚定、`SurfacingPolicy` 策略表、Evidence 真源 |
+| ADR 80 | 修订回复通道（自然回复为主、`post_reply` 降为可选）与唤醒载荷（整包直投） | Anchor 锚定、`SurfacingPolicy` 策略表、Evidence 真源。原只读边界已由 [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1、D3 修订。 |
 | ADR 88 | 修订终态事件由 `SessionSupervisor` 单真源发射；新增限额 `FailureHold` | 幂等回复去重、`reportFactKeys` 账本、熔断器基本模型 |
 | ADR 94 | 替代“必须调用 `wait_for_sessions` 才能静默”的规则，改为自然结束 / `NO_REPLY` | 用户停止卡片（`agent_stopped`）、重试连续性（`retry_continuity`） |
 | ADR 95 | 收窄 `WatchPublisher` 不再发终态事件，仅保留 `stalled` / `needs_user` / `progress` | 10 分钟停滞窗口定义、同类失败计数（`SAME_CAUSE_RETRY_LIMIT = 3`） |

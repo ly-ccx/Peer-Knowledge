@@ -2,7 +2,7 @@
 
 创建时间：2026-12-02
 
-最后更新：2026-12-02（登记 Item #120 的架构决定）
+最后更新：2026-12-02（登记 Item #120 的架构决定及 ADR 145 直接回合资源衔接）
 
 状态：Accepted（2026-12-02 项目主人在 Item #120 `e1586` 批准 D1–D5。实现、合流和发布验收另记）
 
@@ -63,11 +63,15 @@ Item #120 的 Bot 注册在含七个一级仓库或 linked worktree 的聚合目
 - **Git 元数据。** 共享 common-dir 下的 refs/objects、worktree 增删、分支管理和主树合回由 Rust 控制面统一执行，在对应资源 Claim 与 common-dir 锁内更新。Worker 需要提交到任务分支等写动作时走宿主受控路径，权限限于已绑定目标、分支及获准操作。
 - **构建与运行资源。** 只读内容寻址缓存可以共享。可写 `target/`、`node_modules`、临时产物与状态目录按任务隔离，或使用显式资源键做互斥与配额分配。dev 端口也须按任务分配或互斥。核对实际解析路径、监听目录和子进程传播，防止并行构建互踩或任务写入触发主 checkout 上的 dev server 意外重载。
 
+[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D4 将主 Bot 直接写及新旧 Worker 接入同一原子 Claim 域，沿用本篇的 `repoCommonDir`、`repoRoot`、`executionRoot` 与实际写作用域。共享 Git 元数据由 Rust 控制面按本节准入，通用 Shell 和不透明本机写 MCP 按可达受管资源保守占用。
+
 ### D4 · 稳定身份、跨工作区 Claim、合回与清理
 
 **准备与恢复。** 继续使用 `<DATA>/goal-plans/worktrees/...`。为新任务保存稳定分支 `PeerAgent/task/<slug>-<durable-id>`，后缀来自任务的短耐久唯一标识，宿主检查名称冲突后方可创建。标题变更不重算分支，独立派发或 fresh supersedes 使用新身份。同一准备重试或原任务恢复以原身份对账并幂等复用。复用前检查 canonical `executionRoot`、`git rev-parse --git-common-dir` 及 Git 的 linked worktree 登记、目标 common-dir、预期 `taskBranch` 与冻结 `baseSha`。初建核对树以指定提交为起点，恢复核对创建记录及可证实的提交血统，允许同一任务已有提交。仅存在 `.git`、同名分支或某个可读取目录不足以复用。核验失败保持阻塞，保留现场。旧绑定按原记录读取及验证，已在运行中的 in-place 任务绝不热切执行根。新绑定的启用受单写者与 writer floor 控制，旧数据缺字段不得补造执行或权限事实。 [ADR 88](./88-project-agent-execution-continuity.md) · [ADR 131](./131-native-cli-contract-storage-and-recovery.md) · [ADR 138](./138-project-bot-unified-scheduling-followup-and-natural-reply.md)
 
 **资源 Claim。** 复用设备级资源账本和宿主准入。以 canonical Git common-dir、checkout 路径、目标分支及共享资源键表达冲突域，以执行 generation 及其归属约束占用、更新与释放。不同 `workspaceId`、Bot 或路径别名指向同仓时仍冲突。启动前原子取得所需 Claim，晚到的旧 generation 回执不能释放新写者占用。common-dir 管理操作锁与任务树写 Claim 各保护对应资源，因此不同隔离树上不存在冲突的执行仍可按全局及任务配额并行。handoff 另取主 checkout 及目标分支写 Claim，并在实际更新 Git 元数据时持相应 common-dir 锁。进程中断、部分准备或合回效果未知时先按已持久化的操作身份对账，遵循既有停稳、保护与受控闭包规则。 [ADR 116](./116-session-control-and-resource-settlement.md) · [ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md) · [ADR 127](./127-unknown-outcome-reconciliation-and-delegated-resolution.md)
+
+**直接回合争用。** 直接写先占时，原地 Worker 保持排队并复验后继续。Worker 先占时，主 Bot 收到结构化资源冲突，可答复或显式请求独立 worktree。后者按 D2 记录 `requestedIsolation` 和已核实的 `effectiveIsolation`，准备受阻时禁止原地回退。未知结果沿本节及 ADR 126 / 127 保护原作用域。 [ADR 145 D4](./145-main-bot-full-tool-parity-and-autonomous-delegation.md#d4--写操作对称-claim-与-adr-144-worktree-协同)
 
 **合回。** 先为实际任务提交和冻结基准保存可核验的 diff 与测试 Evidence，再依既有 policy 或用户确认执行 handoff。持 Claim 复核目标 checkout 和命名分支、预期目标 tip、任务血统、权限和双方干净状态。分支或预期 tip 漂移、主树 dirty、出现 merge 冲突均停止本次合回，保留任务树和具体的脱敏原因。在本次操作开启 merge 并失败时安全 abort，核实主 checkout 恢复到操作前状态后才发出已回滚回执。无法证实 abort 或操作结果时进入原资源对账，保留保护和现场。禁止 force、覆盖主树、私自切换分支或将本地 handoff 当作 push 授权。结果可审阅、签收与已合回各有回执。 [ADR 141 D4](./141-bot-matter-brief-work-panel-and-thread-architecture.md#d4--有据交付与-needs-you-快捷决策)
 

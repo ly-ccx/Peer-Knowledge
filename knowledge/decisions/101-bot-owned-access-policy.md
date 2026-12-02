@@ -1,7 +1,7 @@
 # ADR 101：主 Bot 授权主体与子 Agent 动态继承
 
 创建时间：2026-10-21
-最后更新：2026-10-21
+最后更新：2026-12-02（ADR 145 修订主 Bot 直接工具权限）
 状态：Accepted（用户确认主 Bot 统一选权限、派生子 Agent 继承，并授权本轮先设计、评审再实现与测试；实现和验收事实另记，不以设计状态代替验收）
 级别：A（权限主体、持久化、协议与撤回），B（Desktop/TUI、恢复与 IPC），C（权限入口）
 依赖：ADR 49、80、84、85、89、90、91、92、100
@@ -11,7 +11,7 @@
 
 任务子会话输入框显示可选“完全访问”，主 Bot 输入框没有权限入口。用户必须深入任务现场管理授权，且按钮看似属于一个子任务，实际改的是进程共享档位。用户明确要求：在主 Bot 对话选权限，所有派生子 Agent 会话继承主 Bot 的权限。
 
-产品依据是“用户负责目标、边界与关键判断，代理持续推进，例外在主对话处理”，见 [产品对齐](../../design/product/peer-product-alignment.md)。本次不改变主 Bot 只读与调度职责，也不把 Full 解释成绕过计划、角色、拒绝规则或操作系统权限。
+产品依据是“用户负责目标、边界与关键判断，代理持续推进，例外在主对话处理”，见 [产品对齐](../../design/product/peer-product-alignment.md)。本 ADR 原决议保留了当时的只读与调度职责。[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1–D2 修订主 Bot 能力范围，直接回合动态适用同一 Bot 策略。Full 仍受投影、角色、相关任务准入、拒绝规则和操作系统权限约束。
 
 ### 1.1 已核对代码事实（基线 8f0109d4）
 
@@ -31,7 +31,7 @@
 2. 主 Bot 是本地用户管理权限的入口，不是许可签发者；权限仍由宿主为每次 Tool Call 生成 PermissionGrant，Provider 产生 Evidence。
 3. 每 Bot 持有设备本地持久策略。子会话、Worker、Explorer、Verifier、视觉核验、恢复与嵌套委派动态读取同一主体的当前策略，不能独立保存更宽策略。
 4. 继承授权档位，不等于继承任意一次批准。once 仍绑定具体调用；显式 scope/session 仍绑定具体能力、操作、主体和当前策略版本；图片资源许可仍绑定文件身份与期限。
-5. Role / Mode / Goal / Probe / Automation / 显式 deny / 租约 / 取消先约束能力；档位只决定已准入调用是否需要用户批准。主 Bot 与只读 Verifier 不因 Full 获得写能力。
+5. Role / Mode / Goal / Probe / Automation / 显式 deny / 租约 / 取消先约束能力；档位只决定已准入调用是否需要用户批准。主 Bot 的直接写能力由 [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1–D2 按实际投影与授权准入。只读 Verifier 的写限制继续适用。
 6. 不复制授权档位到 delegationOrigin 或 turnProfile。它们保存的宿主关系用于解析主体，调用执行时回读当前版本。
 7. 普通独立会话继续使用经典全局策略；同一 Workspace 中的普通会话不因路径相同自动继承 Bot。
 8. 新策略不得改变任一历史 ToolResult、Evidence、已执行副作用或已发送模型上下文的事实。

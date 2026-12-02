@@ -3,7 +3,7 @@
 > **2026-11-29 ADR 140 契约对齐。** 决策 6–8 的注册表、档案及远程范围继续适用。Bot 记忆目录改用 ADR 140 v2 的 Markdown 真源、派生索引和设备治理分类，统一合并全局设置与项目档案的有效策略。决策 11 在记忆档案范围以 RC.46 无损接纳、单根单写者和隔离兼容导出为准。经典会话 JSONL 与远程范围沿现有契约。[ADR 140 §3.1](./140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源) · [§5.1](./140-bot-layered-readable-memory-and-long-term-governance.md#51-rc46-零损接纳与回退保护)
 
 创建时间：2026-09-26
-最后更新：2026-12-02（Item #108 修订决策 1、2、13 与诊断导出，明确耐久交付、受阻和跨端投影。2026-12-01 退役快速会话。既有 ADR 140 记忆、网页隔离与 ADR 87 展示交接见对应条款）
+最后更新：2026-12-02（Item #108 修订决策 1、2、13 与诊断导出，明确耐久交付、受阻和跨端投影。ADR 145 衔接直接回合工具、审批和停止。2026-12-01 退役快速会话。既有 ADR 140 记忆、网页隔离与 ADR 87 展示交接见对应条款）
 
 ## 状态
 
@@ -61,8 +61,9 @@ A 级。新增跨进程运行边界（宿主租约、持久输入队列、持久
    - 回合所在的流已经不在（重启、崩溃、中断）时，记录转为 `stale`；用户批准 `stale` 项时，按 ADR 73 恢复该任务，并附带只对同一 `capabilityId + argsDigest` 生效一次的授权。
    - 0.1.0 只接受本机决策：桌面主进程与作为宿主的本机 TUI。远程入口只显示「需要在电脑上批准」。
    - Explorer / Verifier 等没有审批人的临时回合：遇到需要询问的权限时立即拒绝，原因 `ephemeral_no_approver`，不再挂起。
+   - **2026-12-02 直接回合补充。** [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D2 扩展同一 `ApprovalStore` 权威记录和本机决定入口。主聊天与 Matter 审批按 `workspaceId + conversationId + turnId + toolCallId` 归属，`planId/sessionId` 为 `null`。按真实 turn/run 与 `argsDigest` 恢复未派发调用，已派发或未知结果对账。沿决策 1–2 在有效租约下复核并让出切片，其他线程可继续。
 4. **系统通知只来自送达策略。** 机器人模式下，任务的 GoalPlan 状态跃迁不再直接触发系统通知（`task-notification-broker` 跳过 `role: work_session` 的计划）；系统通知只在 `decideSurfacing` 判定为 `interrupt` 时发出。托盘角标等于所有机器人「需要你」之和。
-5. **后台任务不投影内嵌浏览器。** Project Bot 模式下，`project_agent` 本身不挂载网页执行工具（[ADR 80](80-project-agent-delegation-model.md)）；`work_session` 回合的工具投影剥离 L1 内嵌浏览器操控 `browser_*`（它依赖可见的 Workbench `<webview>`），需要网页读取或浏览器自动化时使用 **L2 Playwright 外部浏览器（`browser_external_*`，[ADR 71](71-l2-playwright-external-browser.md)）+ `web_fetch`（[ADR 38](38-web-search-fetch-provider.md)）** 并通过链接/截图产物交回结果。桌面预览截图与视觉复核在主进程执行，保留。L1 `BrowserSession`（`browser_*`）仅用于用户显式打开的右侧资源窗口网页标签、独立浏览器窗口（[ADR 109](109-resource-reference-preview-and-artifact-collaboration.md) / [ADR 125](125-resource-window-directory-tabs.md)）以及前台经典对话。
+5. **后台任务不投影内嵌浏览器。** 主 Bot 可调用当前获准并实际投影的 Web 与适配能力（[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1）。`work_session` 回合的工具投影剥离 L1 内嵌浏览器操控 `browser_*`（它依赖可见的 Workbench `<webview>`），需要网页读取或浏览器自动化时使用 **L2 Playwright 外部浏览器（`browser_external_*`，[ADR 71](71-l2-playwright-external-browser.md)）+ `web_fetch`（[ADR 38](38-web-search-fetch-provider.md)）** 并通过链接/截图产物交回结果。桌面预览截图与视觉复核在主进程执行，保留。L1 `BrowserSession`（`browser_*`）仅用于用户显式打开的右侧资源窗口网页标签、独立浏览器窗口（[ADR 109](109-resource-reference-preview-and-artifact-collaboration.md) / [ADR 125](125-resource-window-directory-tabs.md)）以及前台经典对话。
 6. **`workspaceId` 是唯一的项目身份，本机与远程共用。**
    - 真源是 `projects/registry.json`（`DATA_STORE_ENTRIES.projects`，scope：portable）：`[{ workspaceId, path, createdAt, previousPaths[] }]`。`settings.workspaces[].id` 只是缓存。
    - 读取时缺 id：先按 path 在注册表里找，找不到才生成。这样旧版本写回设置丢掉 id 之后，再升级也能拿回原来的 id。
@@ -171,6 +172,8 @@ A 级。新增跨进程运行边界（宿主租约、持久输入队列、持久
 - `project-agent:activity` 推送有界快照，最多每 50ms 一次，开始/终态立即刷新。`read-conversation` 返回可选活动快照供窗口重开/机器人切换接续；推送与分页以 revision 合并，终态与持久 turn 交接后去掉预览，避免重复。逐片事件不触发目录、任务、记忆或历史文件重读，不向旧 chat 流式监听器暴露完整代理工具参数。宿主丢失/关闭立即清理，不持久化进行中草稿。
 - `project-agent:stop-response` 是主窗口专属命令，精确匹配 workspaceId + turnId 和本机有效租约，只 abort 当前用户回复。重复或过期停止不得影响下一回合、其他机器人、子任务、批准或能力权限。停止保存实际 agent_turn（含已经发生的工具结果）及明确的 agent_stopped 系统卡；部分文字标作未完成，不附任务成功/验收标记。停止不是提供方错误，不触发熔断；输入执行游标完成，重启不自动重放。用户可显式重新生成，沿已有 retry 入口，只允许最新停止/失败回合，新的回合用新的 turnId。
 - Renderer 只表达这些事实：发送/收件回执在正文下方；生成中的段落与 SVG 工具提示在消息流内；正文到达就替代初始等待；输入框保留草稿且支持 IME/换行；生成时可停止。靠近底部才跟随，回看时保持位置并提供 SVG 回到最新入口，主动发送可回到底部。引用无左侧强调线、消息无光晕。工具进行中不得称已完成，正式过程/Evidence 控件在正式回复后出现。
+
+[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D2–D5 将直接工具、即时审批、停稳与重启对账接入同一 turn。正在等待审批的回复即时提供可操作卡片；Stop 关闭该回合新准入并收尾自有句柄，已独立派发的 Worker 保持自己的取消域。锁定本机有权决定者，继续以持久输入、真实工具结算和停止回执确认事实。
 
 验证覆盖首片早于完成、增量 JSON/转义/分片 unicode、校验失败/抑制、空文本/重试、停止竞态/租约/新输入/重启游标、切换和重连乱序、完成交接无重复、回看位置、真实窗口等待/流式/工具/停止/失败/长 Markdown。不能只用完整回复截图宣布流式已验证。
 
