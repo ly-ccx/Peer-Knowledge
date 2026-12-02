@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## ADR 144 受管写任务的 Git 绑定与阻塞（2026-12-02，待实现与验收）
+
+P06/P10、C216–C218。Desktop 任务详情与 Matter Run、Native TUI 读取同一 Core 投影，呈现已核实目标与基线、请求和实际隔离、dirty 提示及准备失败原因。在仍可由 Bot 处理时显示 Bot 责任，只有真实待决定才走原 `needs-you` 或授权入口。重试须等原任务的新回执。 [ADR 144](../../knowledge/decisions/144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md)
+
 ## 已签收输入与消费受阻（2026-12-02，待实现与验收）
 
 P06/P58、C137/C155/C202。Desktop 和 TUI 主对话从 Core 恢复已签收未落盘输入，按工作区、线程与 inputId 交接到规范气泡。恢复、租约或技术受阻时展示原因与当前可用动作。验证重开、切换、迟到刷新和双写失败。[项目输入恢复](../../knowledge/architecture/project-input-recovery.md)

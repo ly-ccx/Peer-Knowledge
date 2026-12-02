@@ -2,7 +2,7 @@
 
 创建时间：2026-06-25
 
-最后更新：2026-12-01
+最后更新：2026-12-02
 
 Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构决策、设计规范、开发经验和运维流程。
 
@@ -94,6 +94,7 @@ CLI 基础壳命令见 `knowledge/decisions/108-cli-basic-shell-commands.md`（A
 遗留停止记录的受控核实与跟进退役见 `knowledge/decisions/124-legacy-stop-obligation-controlled-resolution.md`（2026-11-07 20:03 Asia/Shanghai 已接受并授权实施；2026-11-08 修订：退役后的索引只留在内部审计，Desktop / TUI / 工作面板不展示「待核实」。Peer-Agent PR 297 未合并、未发版；其中每项仅用户确认及禁止设置入口的边界由 ADR 126 / 127 部分取代）。
 执行资源 claim 闭包与 unknown 保留见 `knowledge/decisions/126-execution-resource-claim-closure-and-unknown-retention.md`（2026-11-15 Accepted，与 ADR 127 配套生效；尚待实现与发布验收）。
 未知执行结果的对账与策略化收口见 `knowledge/decisions/127-unknown-outcome-reconciliation-and-delegated-resolution.md`（Accepted，仅保留 `ask` / `bot_verified` 两档，部分取代 ADR 116 / 124 相关条款；尚待实现与发布验收）。
+受管写任务的默认 Git Worktree 隔离、多仓目标绑定与准备失败回执见 [ADR 144](knowledge/decisions/144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md)（Accepted，尚待分期实现与发布验收）。
 ADR 文档图谱见 `knowledge/decisions/00-adr-map.md`。
 
 ## 目录结构

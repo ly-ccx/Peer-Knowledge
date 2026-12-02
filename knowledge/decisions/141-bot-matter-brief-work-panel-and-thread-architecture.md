@@ -2,7 +2,7 @@
 
 创建时间：2026-11-30
 
-最后更新：2026-12-01（登记 Phase 2A/2B 开发线合入与专项验证，追加 Item #99 的 Native TUI 交互）
+最后更新：2026-12-02（D3 与 Phase 3 对齐 ADR 144。2026-12-01 登记 Phase 2A/2B 合入与专项验证、Item #99 Native TUI 交互）
 
 状态：Accepted（2026-11-30 项目主人拍板。架构与体验约束生效，Phase 2A/2B 已合入开发线，发布验收另记）
 
@@ -52,7 +52,7 @@ Rust Core 独占 `project-runtime/matters.sqlite`（SQLite WAL），`peer-store`
 
 没有可靠独立 worktree 时，单事项写 Run 严格串行，写 Run 停稳后才串行审阅、补测。纯调研可并行，前提是完全不碰写 Run 的变动文件及相关共享活工作树状态。禁止共享活工作树上写入与基于这些变动的审阅或测试并发。
 
-Phase 2 有宿主可验证的 worktree 隔离时，可开 **1 写 + 1 只读审阅/补测**。只读针对冻结提交，需检出或运行测试时使用独立 worktree，禁止访问写 Run 的活工作树。已有 `deliveryBinding.executionIsolation === 'worktree'` 可作为门禁输入，宿主还须确认实际绑定。Phase 3 多写限于不重叠的隔离 worktree。所有阶段统一受 Bot/宿主全局并发配额、同写目标互斥和原执行准入约束。
+Phase 2 有宿主可验证的 worktree 隔离时，可开 **1 写 + 1 只读审阅/补测**。只读针对冻结提交，需检出或运行测试时使用独立 worktree，禁止访问写 Run 的活工作树。已有 `deliveryBinding.executionIsolation === 'worktree'` 可作为兼容门禁输入，宿主还须确认实际绑定。新绑定与准备阻塞沿 [ADR 144 D1–D2](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md)。Phase 3 的不重叠 worktree 多写属于后续方向，开放单 Matter 多写须经独立 ADR 接受。所有阶段统一受 Bot/宿主全局并发配额、同写目标互斥和原执行准入约束。
 
 ### D4 · 有据交付与 Needs You 快捷决策
 
@@ -90,7 +90,7 @@ Automation / Objective Watch 自动建单默认关闭。Phase 3 按单条规则�
 |---|---|
 | Phase 1 · 紧凑壳 | 以 PR #390 为起点，保留现有历史、停止、审批与原详情。只做轻量可信折叠，缺链单列，无 Matter 编号、完整详情壳或临时重挂锚点。用真实已有回执核对折叠、原入口可达和原状态表达。 |
 | Phase 2 · Matter 主链 | Rust 事务 Store、四工具、快捷决策卡、独立线程、Desktop/Native CLI 联通与 TUI 只读。验证多客户端编号/CAS、同键回放、断流重启与未知副作用对账、权限与擦除反测、A/B 交错回复及前缀逐字节一致、等待唤醒与交付门、真实 worktree 才允许的 1 写 + 1 只读。 |
-| Phase 3 · 隔离扩展 | 不重叠 worktree 多写、来源冻结且口径可比的轮次对照、逐规则去重自动建单。验证共享活目录拒绝并发、全局配额/同目标互斥、不可比时注明原因与原证据可查，以及重放、冷却、暂停与默认合并。 |
+| Phase 3 · 对照与触发 | 来源冻结且口径可比的轮次对照、逐规则去重自动建单。验证共享活目录拒绝并发、全局配额/同目标互斥、不可比时注明原因与原证据可查，以及重放、冷却、暂停与默认合并。单 Matter 多写作为后续独立决策。 |
 
 分别给源码实现、定向验证和最终组合发布候选登记回执。使用隔离数据根、真实 Core 协议和宿主入口验证权限、恢复与工作树行为。验收包括 Desktop 键盘、IME、焦点与读位，以及终端对等；正式发布沿全量门禁。
 
