@@ -167,7 +167,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`35-mode-scoped-tool-projection.md`](./35-mode-scoped-tool-projection.md) | — | 2026-11-15 | 跨 ADR 对齐：演进为 `(mode × role × host × botAdmission)` 四维投影矩阵，补全 `project_agent` / `explorer` 6 工具 / `verifier` 白名单与 [System Context 架构](../architecture/19-system-prompt-context-architecture.md) 链接 |
 | [`37-provider-channel-and-wire-protocol-separation.md`](./37-provider-channel-and-wire-protocol-separation.md) | 2026-06-18 | 2026-11-15 | 更新实施状态，对齐 `effort` 全词表与 [ADR 48-provider](48-provider-model-options.md) / ADR 83 模型选项及档位校验 |
 | [`38-web-search-fetch-provider.md`](./38-web-search-fetch-provider.md) | 2026-06-20 | 2026-11-15 | 标明 Phase 1 `web_fetch` 已跨宿主无 Electron `BrowserWindow` 落地、记录 manifest `riskLevel` 现状差异，Phase 2 `web_search` 维持 Proposed |
-| [`39-updater-download-ux.md`](./39-updater-download-ux.md) | 2026-06-25 | 2026-11-15 | 规范标注 Accepted 并对齐发布渠道与签名公证约束 |
+| [`39-updater-download-ux.md`](./39-updater-download-ux.md) | 2026-06-25 | 2026-12-02 | Item #110 扩展桌面更新遥测契约与后台下载展示（方案 B） |
 | [`40-embedded-browser-and-agent-control.md`](./40-embedded-browser-and-agent-control.md) | 2026-06-25 | 2026-11-15 | 规范标注 Accepted 并标明 L1 在经典会话／独立浏览窗口与后台 `work_session` 间的适用边界 |
 | [`41-rename-goal-mode-to-plan-mode.md`](./41-rename-goal-mode-to-plan-mode.md) | 2026-06-30 | 2026-11-15 | 明确 §5 方案选型表已由下方「六之补二：B2-b 修订」与统一执行契约最终定案，历史记录保留 |
 | [`42-context-display-vs-trigger-accounting.md`](./42-context-display-vs-trigger-accounting.md) | 2026-06-30 | 2026-11-15 | 标明整体契约已被 [ADR 52](52-unified-next-request-context-accounting.md) 与 [ADR 56](56-provider-observed-context-accounting.md) 取代 |
@@ -317,7 +317,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 36 | [36. MCP 工具卡标题透传（MCP Tool Card Title Passthrough）](./36-mcp-tool-card-title-passthrough.md) | — | — | Accepted |
 | 37 | [37. Provider Channel 与 Wire 协议分离](./37-provider-channel-and-wire-protocol-separation.md) | 2026-06-18 | 2026-11-15 | Accepted（`effort` 统一为 `off \| low \| medium \| high \| xhigh \| max`，与 ADR 48-provider / 83 联动裁剪） |
 | 38 | [38. Web Search / Fetch Provider（联网搜索与读链接能力）](./38-web-search-fetch-provider.md) | 2026-06-20 | 2026-11-15 | Phase 1 Accepted / Shipped，Phase 2 Proposed（`web_fetch` 已跨宿主落地，`web_search` 为提案） |
-| 39 | [39. 应用更新下载交互改造（非模态后台下载）](./39-updater-download-ux.md) | 2026-06-25 | 2026-11-15 | Accepted（macOS 签名公证前提见 ADR 0001 §5 / ADR 48-cli；渠道升级见 ADR 61） |
+| 39 | [39. 应用更新下载交互改造（非模态后台下载）](./39-updater-download-ux.md) | 2026-06-25 | 2026-12-02 | Accepted（Item #110 更新后台下载遥测；签名公证见 ADR 0001 §5 / ADR 48-cli；渠道升级见 ADR 61） |
 | 40 | [40. 内嵌浏览器 + Agent 操控（webview 载体 + webContents 直控桥）](./40-embedded-browser-and-agent-control.md) | 2026-06-25 | 2026-11-15 | Accepted（经典/独立窗保留 L1；0.1.0 `work_session` 已按 ADR 71 / 85 剥离 L1） |
 | 41 | [ADR 41：将现有「Goal 模式」正名为「Plan 模式」](./41-rename-goal-mode-to-plan-mode.md) | 2026-06-30 | 2026-11-15 | 部分修订（Superseded in part）。保留 `plan` wire，Runner 独占与 §5 选型表由 B2-b 取代。 |
 | 42 | [ADR 42：上下文计数口径分离（显示口径 vs 压缩触发口径）](./42-context-display-vs-trigger-accounting.md) | 2026-06-30 | 2026-11-15 | Superseded（整体契约已被 ADR 52 与现行 ADR 56 取代） |
