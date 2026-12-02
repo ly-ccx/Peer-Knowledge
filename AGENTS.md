@@ -98,6 +98,7 @@ CLI 基础壳命令见 `knowledge/decisions/108-cli-basic-shell-commands.md`（A
 未知执行结果的对账与策略化收口见 `knowledge/decisions/127-unknown-outcome-reconciliation-and-delegated-resolution.md`（Accepted，仅保留 `ask` / `bot_verified` 两档，部分取代 ADR 116 / 124 相关条款；尚待实现与发布验收）。
 受管写任务的默认 Git Worktree 隔离、多仓目标绑定与准备失败回执见 [ADR 144](knowledge/decisions/144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md)（Accepted，尚待分期实现与发布验收）。
 主 Bot 全量工具权限、自主分流、直接回合审批与资源 Claim 见 [ADR 145](knowledge/decisions/145-main-bot-full-tool-parity-and-autonomous-delegation.md)（Accepted，Peer-Agent 分三期实施与验收）。
+内置全局 Peer Bot、只读跨项目总览与对话内批准代建见 [ADR 146](knowledge/decisions/146-builtin-global-peer-bot-and-cross-project-concierge.md)（Accepted，计划随 v0.1.0-rc.51 分三期实施）。
 ADR 文档图谱见 `knowledge/decisions/00-adr-map.md`。
 
 ## 目录结构

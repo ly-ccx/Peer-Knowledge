@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## ADR 146 全局 Bot 的首屏、审批与导航（2026-12-03，待实现与验收）
+
+U05/U06/U10–U12，T01/T02/T05/T07/T08/T10。连接卡在真实模型回执后淡出，侧栏按 UUID 保持焦点与读位，审批与结果芯片不抢焦点，窄窗、减少动效、重连及过期状态全部覆盖。 [ADR 146](../../knowledge/decisions/146-builtin-global-peer-bot-and-cross-project-concierge.md) · [Desktop 与 Native TUI 设计](./peer-global-bot-design.md)
+
 ## ADR 144 工作树诊断与恢复回执（2026-12-02，待实现与验收）
 
 P06/P10、T05/T06/T07。诊断沿任务详情或 Run 的现有披露位置静态更新，按任务身份和版本忽略迟到结果。恢复回执保持用户当前焦点与读位，减少动效下保留完整诊断和可用动作。 [ADR 144](../../knowledge/decisions/144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md)
