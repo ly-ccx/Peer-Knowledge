@@ -41,30 +41,40 @@
 ## 2. 决策一：路线 A「自然毛色绘本猫」形象体系与兼容契约
 
 ### 2.1 美学准则（强制）
-1. **真实自然毛色 + 哑光绘本水粉调色板（Matte Gouache）**：
-   - 全面禁止将猫脸/猫毛整体涂成荧光绿、霓虹粉、亮紫、天青等非自然色。
-   - 全部 8 款内置角色统一采用温暖、低饱和的真实猫毛色与纸感配色（炭黑、奶白、三花暖橘、雾蓝灰、拿铁米棕、焦糖棕、奶牛黑白、燕麦灰褐），在浅色霜纸与深色静谧两种主题下均保持清晰轮廓与柔和对比。
-2. **左下角 19° 探头构图**：
-   - 猫从头像左下角探入，主体旋转 `19°`，耳与脸使用墨褐色 `#241F1E` 粗描边。圆眼带亮白高光，配短胡须、鼻尖和腮红。右下角独立绘制探出的小肉垫，保持裁切后可见。
-3. **八种自然毛色与花纹，沿用八个协议槽位**：
-   - 保留 `@peer-agent/protocol` 的 `BOT_AVATAR_SHAPES`、`BOT_AVATAR_COLORS` 和 `generateAvatar` 的确定性映射。下表按外观选择器顺序排列，品种 ID 来自 `CAT_COATS`。
 
-   | 协议 `shape` | 品种 ID | 选择器文案（中 / 英） | 背景（浅色 / 深色） |
-   |---|---|---|---|
-   | `square` | `calico` | 三花猫 / Calico | `#DCEBFF` / `#2A384D` |
-   | `pill` | `ginger` | 暖橘猫 / Ginger | `#FFE8D6` / `#473327` |
-   | `diamond` | `tuxedo` | 奶牛猫 / Tuxedo | `#DFF4EA` / `#243C33` |
-   | `arch` | `siamese` | 拿铁暹罗 / Siamese | `#EFE4FF` / `#362B4A` |
-   | `hex` | `blue` | 英短蓝猫 / British Blue | `#FFF2CC` / `#423922` |
-   | `circle` | `black` | 黑猫 / Black cat | `#FFE2EC` / `#442835` |
-   | `triangle` | `ragdoll` | 奶油布偶 / Ragdoll | `#E3F2FD` / `#273A4A` |
-   | `star` | `silver` | 银渐层 / Silver shaded | `#E8F5E9` / `#253B2F` |
+2026-12-02，项目主人在 Item #130（`e1652`）接受 A 级修订，按 `cat-avatar-workshop-v2.html` 的联动方案实施。Peer-Agent [PR #418](https://github.com/ly-ccx/Peer-Agent/pull/418) 是探头猫的已合入基线。本次取代品种固定底色、配饰只读兼容与随机仅换毛色的规则，代码实施与验收另记。
 
-4. **聊天点缀色与旧档案兼容**：
-   - `avatar.color` 继续经旧色映射驱动 `--bot-message-accent`。生成头像的底色由品种自己的 `bgLight` / `bgDark` 随主题切换，深色采用低亮度哑光基座以保持轮廓可辨。
-   - 既有档案中的 `head`、`neck`、`backdrop` 作为兼容读取字段保留在持久化格式中。绘制统一使用方案 A。缺失 `variant` 的档案沿历史轮转解析，更新聊天点缀色时同时保存解析后的品种槽位。
+1. **自然毛色与左下 19° 探头构图。** 保留八套低饱和自然毛色花纹、墨褐色 `#241F1E` 描边、右下角独立小爪与既有五种运行时眼神。品种继续占用既有 `shape` 槽位，按外观选择器顺序排列。
 
-方案 A 已随 Peer-Agent [PR #418](https://github.com/ly-ccx/Peer-Agent/pull/418) 合入 `c530d16861e6c5b5765fdc772a7f83fc66b5a054`。尺寸、表情与核验范围见[工程实施文档](../specifications/adr-135-implementation-design.md#2-m1-详细规格路线-a--8-只自然毛色绘本猫botavatartsx)。
+   | 协议 `shape` | 品种 ID | 选择器文案（中 / 英） |
+   |---|---|---|
+   | `square` | `calico` | 三花猫 / Calico |
+   | `pill` | `ginger` | 暖橘猫 / Ginger |
+   | `diamond` | `tuxedo` | 奶牛猫 / Tuxedo |
+   | `arch` | `siamese` | 拿铁暹罗 / Siamese |
+   | `hex` | `blue` | 英短蓝猫 / British Blue |
+   | `circle` | `black` | 黑猫 / Black cat |
+   | `triangle` | `ragdoll` | 奶油布偶 / Ragdoll |
+   | `star` | `silver` | 银渐层 / Silver shaded |
+
+2. **一个主题色联动三处。** 生成头像以档案 `avatar.color` 为单一真源。对应色板的显示色驱动 Bot 主对话气泡点缀和配饰主强调色，头像柔彩底从同一色板项按应用浅色 / 深色主题取值。大预览、八宫格与主对话随同一次选色更新。现有协议色值与原型显示色一一对应，旧青色 `#0891b2` 解析为松石青 `#55bac7`。`BOT_AVATAR_SHAPES`、`BOT_AVATAR_COLORS` 和 `generateAvatar` 的确定性映射沿用既有契约。
+
+   | 主题色 | `avatar.color` 协议值 | 色板显示色 | Frost 浅色底 | Frost 深色底 |
+   |---|---|---|---|---|
+   | 钴蓝 | `#6474e5` | `#5b7cfa` | `#DFE8FF` | `#243150` |
+   | 珊瑚红 | `#f36d63` | `#f06a5c` | `#FFE3DF` | `#482826` |
+   | 琥珀橘 | `#f4ad45` | `#f2a93b` | `#FFF0D6` | `#45341E` |
+   | 薄荷绿 | `#61b68c` | `#5ab885` | `#DCF4E7` | `#1F3B2E` |
+   | 薰衣草 | `#a884e5` | `#a47cf0` | `#ECE2FF` | `#34274B` |
+   | 樱花粉 | `#e774ad` | `#ea72a5` | `#FFE0EE` | `#462535` |
+   | 松石青 | `#55bac7` | `#55bac7` | `#DCF3F6` | `#1F373B` |
+   | 暖石炭 | `#a8a59f` | `#9e9b93` | `#ECEBE7` | `#30302E` |
+
+3. **贴合 19° 的可组合配饰。** 头饰和颈饰与猫头共用倾斜坐标及墨褐描边。头饰 `head` 为 `none / beret / glasses / beanie / vermeer / straw / headphones / crown`（无、贝雷帽、圆眼镜、毛线帽、珍珠耳饰、草帽、耳机、小皇冠）。颈饰 `neck` 为 `none / bowtie / scarf / sweater / moon / sailor / cape`（无、蝴蝶结、小围巾、针织领、月亮铃铛、水手领、小披风）。八毛色 × 八柔彩底 × 八头饰 × 七颈饰合计 **3,584 种组合**。
+4. **一次保存一个外观操作。** 「随机换猫（组合）」从当前以外的七种毛色随机抽取 `shape`，独立从完整头饰与颈饰列表各抽一项，一次保存 `{ shape, head, neck }`，保留当前所选色。「清空配饰」一次保存 `{ head: "none", neck: "none" }`。设置中的主题色、毛色、头饰和颈饰均可直接点选。
+5. **最小档案扩展。** 复用 `projects/<workspaceId>/profile.json` 的 `avatar.shape / color / head / neck`，跨端白名单为 `neck` 增加 `"none"`。显式清空保存为 `"none"`，旧档缺失、`null` 或空字符串按无配饰显示，合法旧配饰按新画法绘制。既有 `backdrop` 随档案保留，生成头像统一绘制主题底色。缺失 `variant` 的档案沿历史轮转解析，首次保存保留已解析毛色，除非用户明确换猫。自定义照片继续走 `kind: "image"` 的原有受限读取与展示路径。
+
+SVG 落点、兼容往返与验收见[工程实施文档](../specifications/adr-135-implementation-design.md#2-m1-详细规格路线-a--8-只自然毛色绘本猫botavatartsx)。
 
 ### 2.2 「自家小猫 CLI」执行器微标与“防猫套猫”原则
 1. 引入一等执行器微标抽象 `ExecutorIcon`，当前阶段默认且唯一运行态值为 `'peer'`，渲染 **14px 极简「Peer 小猫 CLI」单色剪影微标**（浅色温炭墨、深色暖月白）。
