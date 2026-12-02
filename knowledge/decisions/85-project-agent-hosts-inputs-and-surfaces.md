@@ -3,7 +3,7 @@
 > **2026-11-29 ADR 140 契约对齐。** 决策 6–8 的注册表、档案及远程范围继续适用。Bot 记忆目录改用 ADR 140 v2 的 Markdown 真源、派生索引和设备治理分类，统一合并全局设置与项目档案的有效策略。决策 11 在记忆档案范围以 RC.46 无损接纳、单根单写者和隔离兼容导出为准。经典会话 JSONL 与远程范围沿现有契约。[ADR 140 §3.1](./140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源) · [§5.1](./140-bot-layered-readable-memory-and-long-term-governance.md#51-rc46-零损接纳与回退保护)
 
 创建时间：2026-09-26
-最后更新：2026-12-01（Item #92 退役快速会话浮窗与全局快捷键。2026-11-29 同步 ADR 140 Bot 长期记忆契约。2026-11-15 明确后台 `work_session` 的 L2 Playwright + `web_fetch` 网页隔离与 L1 用户资源标签归属，以及 ADR 87 展示交接契约）
+最后更新：2026-12-02（Item #108 修订决策 1、2、13 与诊断导出，明确耐久交付、受阻和跨端投影。2026-12-01 退役快速会话。既有 ADR 140 记忆、网页隔离与 ADR 87 展示交接见对应条款）
 
 ## 状态
 
@@ -50,10 +50,12 @@ A 级。新增跨进程运行边界（宿主租约、持久输入队列、持久
    - 只有持有租约的一方运行该项目的 `ProjectAgentRunner`、`SessionSupervisor`、`ExecutionScheduler`、`WatchRunner`，以及属于该项目任务（`role: work_session`）的 Goal Runner 推进。普通会话（非任务）的 Goal 不受影响。
    - 两端的 Goal Runner 都通过 `canRunPlan` 检查：任务计划只在持有租约时推进。
    - 不抢占：持有方正常退出时释放；心跳过期视为失效，另一方可以接手，并按「重启恢复」顺序（分层文档 §7.6）恢复。用户可以在非持有端执行显式「接管」，持有方在下一次心跳时让出。
+   - 同一有效 `host.lease` 下，启动恢复屏障通过后才能消费。其他宿主活跃持有时，当前客户端仍可从 Core 读取权威队列及持有方状态，通过既有显式接管动作请求移交。
 2. **所有入口的用户输入走持久输入队列。** 桌面界面、TUI、远程入口提交给机器人的消息，一律写成 `ProjectInput { inputId, workspaceId, surface, text, anchorRefs, quoteRefs, attachmentRefs, createdAt }`，追加到 `project-runtime/<workspaceId>/input-queue.jsonl`。
-   - 只有宿主消费：按顺序把输入写入机器人对话（用户消息），唤醒代理回合，推进游标。`inputId` 幂等，重复提交不产生两条消息。
-   - 非宿主端通过会话存储的变更通知读取结果，不直接写机器人对话。
+   - 只有宿主消费。按队列顺序把合法用户输入以原 `inputId` 幂等写入目标规范会话，持久化成功后推进交付游标，再做模型装载、worker/verifier 装配与同步 Matter 调停。已落盘未推进时重试核对原消息，已推进未执行时从持久输入身份与原结算事实恢复。交付游标只确认落盘，执行完成仍以独立的结算事实为准。模型及下游不可用时保留耐久回显与待执行事实，依决策 13 报告阻塞。
+   - 待办探针显式返回 `empty`、`pending`、`blocked/error`，分别表示权威检查确认无待办、存在可消费或待执行输入、读取或校验受阻。队列或游标的 I/O、解析、校验错误不可折叠成 `false` 或空队列。交付按队列顺序确认，后续的执行等待按 [ADR 138 D5](./138-project-bot-unified-scheduling-followup-and-natural-reply.md#决策五d5主-bot-轻量化派发增量上下文指纹与失败暂挂failure-hold) 隔离到目标线程。
    - 桌面界面也走这条路（IPC → main → 输入队列），不另开「界面直接写对话」的通道。
+   - 升级验收须覆盖旧预算导致积压的完整工作区。实现版首次启动获得租约并通过恢复屏障后，自动以原 `inputId` 逐条落盘、推进游标并调度全部积压。恢复既有回合仍基于工具结算、回执及检查点，未知副作用按 [ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md) / [ADR 127](./127-unknown-outcome-reconciliation-and-delegated-resolution.md) 核验。无需手工删历史或游标，已结算及结果未知的旧工具不得盲目重放。
 3. **待批准项持久化。** 任务里需要用户批准的请求写成 `PendingApproval { approvalId, workspaceId, sessionId, planId, toolCallId, streamId, capabilityId, summary, riskLevel, argsDigest, createdAt, state }`，存 `project-runtime/<workspaceId>/approvals.jsonl`。
    - 执行仍由内存中的 permission-gate 负责；持久记录是事实与展示来源。
    - 回合所在的流已经不在（重启、崩溃、中断）时，记录转为 `stale`；用户批准 `stale` 项时，按 ADR 73 恢复该任务，并附带只对同一 `capabilityId + argsDigest` 生效一次的授权。
@@ -79,7 +81,10 @@ A 级。新增跨进程运行边界（宿主租约、持久输入队列、持久
     - 设置中保留「经典界面」开关，贯穿 0.1.x，最早在 0.2.0 移除。
 11. **降级兼容。** 0.1.0 只新增字段与文件，不改写旧会话 jsonl；设置迁移前备份；0.0.18 读取 0.1.0 写过的数据不能崩溃（有测试证明）。降级后再升级，项目身份、记忆与目标不丢（依赖决策 6）。
 12. **自定义头像图片只通过受限的展示接口进入渲染层。** 档案仍只持有相对图片引用 `avatar.<ext>`，不保存绝对路径或数据 URL。桌面主进程按已登记的 `workspaceId` 查档案，并从该项目目录读取其头像；只接受已保存的 PNG、JPEG、WebP，大小不超过 1 MiB。渲染层通过专用只读 IPC 取得有界的 `data:` URL，用于显示图片，不传入文件路径，也不能借这个接口读取任意本机文件。更换头像仍走现有的本机文件选择与档案更新通道；头像身份不改变代理能力、权限或 Evidence。
-13. **头像运行表情只读真实状态。** 当前桌面宿主持有的项目代理 runner 将 `idle / thinking / waiting_provider / error` 作为临时只读状态附在机器人列表项上，状态变化沿现有 `project-agent:changed` 通知刷新，不另建能力执行或权限通道。没有本进程 runner 时状态为未知，不由渲染层猜测为正在思考。`needsYou` 继续来自卡片、批准和任务投影；回复到达、悬停、点击的短暂表情是渲染层事件，不能冒充运行状态或 Evidence。状态不写入档案，也不改变代理决策。
+13. **展示只读宿主事实。** 头像继续从实际 runner 读取 `idle / thinking / waiting_provider / error`，没有可用 runner 时为未知。`needsYou` 来自卡片、批准和任务投影，表情动画不产生运行事实或 Evidence。Renderer 不直接读盘，Rust Core 经既有本机 Bot 会话读取与宿主状态接口提供以下投影：
+    - 按当前工作区和目标线程返回有界的已签收未落盘列表，只包含 `input-queue.jsonl` 当前交付游标之后、尚未进入规范历史的有效条目，提供 `inputId`、`createdAt`、可公开展示的文本或摘要及线程目标。按 `workspaceId + thread + inputId` 与本地乐观消息及规范历史合并，规范消息出现后按同一身份接替。分页或截断须有明确边界，列表读取失败保留已知状态并标明不可用。
+    - 消费、规范提交或错误卡回写失败时，将受阻事实写入独立于会话正文提交的宿主管控诊断状态。对外字段限于 `stage`、固定 `errorCode`、`pendingCount`（无法确认时为未知）、`leaseOwnerSurface`／是否由其他宿主持有、`updatedAt` 和建议恢复动作标识。禁止携带正文、provider 原文、密钥或磁盘绝对路径。状态提交及解除后主动走现有变更通知（Desktop 为 `project-agent:changed`），含非持有端可读的租约变化。首读、重连和在途刷新按来源版本复核并补读变化，避免快照与广播交错漏推或迟到值覆盖新状态。
+    - Desktop 与 TUI 主对话在已排队或已交付待执行输入受其他租约、启动恢复、队列／存储写入或模型故障阻塞时，显示原因与可用恢复动作，例如「由终端持有执行权」和「在桌面接管」、重试或诊断。即使错误卡无法落盘，阻塞仍独立可见。动作继续经宿主核验，不改变远程准入、权限或 Evidence。
 
 ## 2026-12-01 退役快速会话
 
@@ -125,6 +130,7 @@ A 级。新增跨进程运行边界（宿主租约、持久输入队列、持久
 
 - `project-agent:diagnostics`只授予已登记 main 窗口顶层 frame 与精确本地 origin；Quick Chat、Popover、远程均拒绝。协议请求只选择读取/导出，不能提供文件路径、工作区路径或任意文件名；scope 来自当前已登记机器人。
 - 可移植诊断 Module 投影每个机器人的租约持有方、输入深度与游标、收件箱游标/最近 200 事件、待批准、调度槽位与排队、目标/Watch 状态、最近 20 次代理回合耗时/结果。深投影只允许固定枚举/数字/经校验时间，标识与文本以长度+SHA256 表示；绝对路径、正文、工具参数/结果、凭据、原错误文本永不进入导出。工作区自身路径投影为`.`，范围内的引用仅保留相对路径；范围外路径不导出。
+- 诊断导出只读取决策 13 的脱敏阻塞字段，未消费列表的文本与摘要仅供已获准的会话展示。会话状态订阅和显式诊断导出各沿原有入口准入。
 - 数据来自既有 store/host 的只读快照，不调用 consume、commit、recover、reconcile、reserve 或模型。没有宿主/旧记录缺少时间字段时返回明确 unknown/null，不能估算或冒充已测量。损坏来源以固定错误码标注，不能返回携带路径/正文的异常 message。
 - 从本版开始，既有`agent_turn`消息的 meta 追加可选`diagnosticTiming`：startedAt/finishedAt/durationMs/outcome。在同一代理作业内实测，包含该作业中的模型重试，结果限 done/error/preempted；不改写已有历史，不把回合完成当用户签收/Evidence。已处置且没有可写消息的作业不会生成虚假的持久完成事实。
 - 桌面 Adapter 由 main 原生保存对话框选择目标，先脱敏投影后原子写单个 JSON；取消不写，失败保留原目标，不返回原始错误。renderer 仅显示脱敏投影/结果，不使用 fs 或权限真值。输出不是新的自动存储目录；现有数据登记不变。

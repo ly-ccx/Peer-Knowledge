@@ -1,7 +1,7 @@
 # ADR 104：交互优先读取与协调日志增量存储
 
 创建时间：2026-10-22
-最后更新：2026-11-15（补充重号消歧说明，并与 §9 统一 read-models 存储路径表述；2026-10-28 历史分叉、安全恢复与旧 writer 屏障补充）
+最后更新：2026-12-02（Item #108 修订 §4.1、§7 与 §8，大历史规范提交、上下文及恢复读取预算隔离；2026-11-15 重号消歧与 §9 路径对齐）
 
 > [!NOTE] 重号消歧
 > 历史并发编写导致编号 `104` 同时对应 [104-progressive-interaction-and-coordination-storage.md](104-progressive-interaction-and-coordination-storage.md)（本篇，交互优先读取与协调日志增量存储，Accepted）与 [104-bot-capability-visibility.md](104-bot-capability-visibility.md)（Bot 能力绑定与专属上下文，**仍为 Proposed**）。外部引用 `ADR 104` 时必须附带完整文件名以免混指。
@@ -20,6 +20,8 @@
 错误链已复现：CoordinationJournalReader 首次把整个文件转成字符串 → ERR_STRING_TOO_LONG → ProjectFacts.cards 失败 → BotDirectory.readConversation 失败 → renderer 隐藏消息列表。原父对话文件约 3.4 MiB，357 行 JSON 全部可解析。
 
 当前代码并未默认向主 Bot 模型发送所有子任务正文。Desktop executeTurn 已在父历史中筛选 user_input、agent_reply 和兼容旧消息；但筛选前仍读取完整父历史。现有恢复视图也是读完整 checkpoint 后才投影。Roster 的截取发生在完整任务投影之后。这些“先全量读取，再过滤”的入口必须前移到查询边界。
+
+2026-12-02 Item #108 补充 RC.48（`51f654da6`）现场：索引 91,287 B 与 335 行主会话正文 8,298,389 B 合计 8,389,676 B，超过共享读预算 8 MiB（8,388,608 B）1,068 B。交互页仍可读且启动恢复显示 `ready`，但输入、终态和错误卡的规范提交均返回 `BACKGROUND_HISTORY_LIMIT`。修订后的交付与受阻可见性见 [ADR 85 决策 1、2、13](./85-project-agent-hosts-inputs-and-surfaces.md#决策)。
 
 ## 2. 不变量与本次修订范围
 
@@ -52,7 +54,7 @@
 
 ### 4.1 Conversation Store 的 Interaction Reader
 
-在现有 packages/conversation-store 内增加存储级公开交互查询，保留旧完整历史 API 给取证和选定执行恢复。
+在 ConversationStore 内提供存储级公开交互查询。完整快照可作为显式、有独立预算的诊断或兼容读入口。执行与恢复读取遵守本节的有界契约。
 
 概念 Interface：
 
@@ -69,6 +71,14 @@ readProcessPage({ conversationId, turnId, before?, limit, byteBudget }): Process
 首屏建议 50 条，同时受 256 KiB 响应预算约束；单条超预算用正文分片和附件/产物引用继续读取，原文不删除。兼容旧 kind 缺失的用户/助手消息，不将 agent_turn 的内部文本提升成公开回复。处置标记从结构化处置回执索引取得，首屏不加载 agent_turn.rounds 推导。
 
 索引缺失时，在 worker 分块重建当前父会话；可先扫描尾部构造有界公开窗口，再在后台补全旧页，不能先等待协调恢复。遇到公开消息巨行或多行跨块时正确组装，不从半个 UTF-8 字符或 JSON 片段发布内容。持续冲突返回 rebuilding/version_changed，稳定损坏返回明确错误，不制造成功空页。
+
+#### 4.1.1 规范读写预算（2026-12-02）
+
+- `conversations/index.jsonl`、目标会话 `<cid>.jsonl` 与 `<cid>.stream.json` 分别校验、独立计预算。目录索引按记录有界处理，其他会话的索引增长不得耗尽当前会话的写入预算。取消规范正文路径对整文件 8 MiB、65,536 个 JSON 节点、4,096 行的硬阻断。历史原样保留，单纯放大共享上限不能作为修复。
+- `append_message_idempotent`、`conversation_terminal`、压缩摘要及错误卡沿既有租约、`index.jsonl.lock → <cid>.jsonl.lock` 和原子写语义。在锁下流式逐行验证正文，峰值内存相对历史总量为 O(1)。每行最多 8 MiB，JSON 深度最多 64，必须是合法 JSON 对象并有 1–200 B 的字符串 `id`。非空文件以 LF 结尾。单行异常显式报错并保留原文。
+- 同一扫描精确统计 `row_count`，核对对应索引行的 `messageCount` 及当前 `contentRevision`/预期版本，检查候选 `id` 与载荷。相同 ID 与相同载荷返回原提交事实，相同 ID 异载荷返回 `BACKGROUND_VERSION_CHANGED`。追加候选行并 `fsync` 后，以原子替换更新索引，直接返回已提交元数据或回执。已有终态替换、sidecar 校验和版本守卫继续适用，无需在提交末尾回读完整快照。
+- 正文已持久而索引尚未完成时，沿 [ADR 131 的压缩提交契约](./131-native-cli-contract-storage-and-recovery.md)保留可对账的部分提交状态。只有完整正文已验证、派生 `messageCount` 落后、且确认无正文丢失和流式标记冲突时，才可持有效租约与锁执行确定性的 `reconcile_index`，修正派生索引后重试一次并复核原 ID。正文行不得因计数修复被删除或改写。其余版本冲突、索引超前或事实无法证明的情况显式受阻。
+- 模型请求及压缩按最近有效窗口或规范压缩边界流式构造上下文。启动恢复与已结算输入核对使用单行有界的权威读取，按需查找原身份与回执。运行回合、回复、压缩与桌面/TUI 的公开分页均须支持越过原整文件阈值的会话，保留 [ADR 57](./57-canonical-conversation-history-projector.md) 的压缩选择、工具配对及来源规则。
 
 ### 4.2 Coordination Store 的增量事件与查询
 
@@ -190,6 +200,8 @@ manifest 声明 minimumReaderVersion/minimumWriterVersion；所有支持此契�
 - 同一 section 最多一个在途和一个待刷新标记，局部重试、跨 Bot 迟到丢弃、卸载取消沿 ADR98。事件成功提交后才推进游标，不能因坏卡片吞掉最终结果或人工问题。
 - 详情失败有自己的错误和原始引用；用户可以继续阅读交互，再选择查看该任务/过程/证据。
 
+交互页可读或启动恢复为 `ready` 时，消费和提交仍可能独立受阻。已签收未落盘输入与阻塞状态沿 [ADR 85 决策 13](./85-project-agent-hosts-inputs-and-surfaces.md#决策)从 Rust Core 投影，在会话写失败时仍可刷新。
+
 任务状态不可用时，取消/批准/继续等动作由命令端当前事实决定是否可执行；展示旧按钮不能放行，错误卡片也不能替代 PermissionGrant 或人工决定。
 
 ## 8. 验收门槛
@@ -202,7 +214,7 @@ manifest 声明 minimumReaderVersion/minimumWriterVersion；所有支持此契�
 
 ### 8.2 读取与规模
 
-- 对话首屏与主 Bot 的日常上下文准备路径，instrumented 子会话正文、历史 journal 回放、checkpoint 与 Evidence 正文读取次数均为 0；允许读取父会话交互索引及当前必要的权威小字段。宿主在命令提交边界核对当前 head、追赶尚未应用的尾部和落盘回执单独计量，不冒充模型加载历史，也不允许因此恢复全历史扫描。
+- 对话首屏与主 Bot 的日常上下文准备路径，instrumented 子会话正文、历史 journal 回放、checkpoint 与 Evidence 正文读取次数均为 0；允许父会话的有界交互和上下文读取。宿主命令边界的 head、未应用尾部、规范提交校验与落盘回执单独计量。会话逐行校验只限目标会话，不触发无关历史的全量加载。
 - 加载一个任务只读取该任务的摘要/报告；打开一个 attempt 只读该过程页；点击 Evidence 只读对应正文。加入十倍无关历史不扩大这些查询的返回量与深层读取集合。
 - 809 MiB 脱敏等价夹具与至少 1 GiB 生成日志冷重建成功；增量读取无整文件字符串和全量 structuredClone。重建附加内存目标：worker <256 MiB、main <64 MiB；硬件/基线 RSS 单列。极端单行独立测试并报告支持边界。
 - 有有效索引时最近交互首屏 p95 <500ms；日常热 Interaction 查询 p95 <50ms。一 GiB 冷重建耗时、实际读字节、最大事件循环停顿单列实测，不把后台工作尚未结束算作执行已恢复。
@@ -212,6 +224,7 @@ manifest 声明 minimumReaderVersion/minimumWriterVersion；所有支持此契�
 ### 8.3 故障与产品
 
 - 注入协调读取失败、缺索引/损坏/落后、磁盘满、写后应答丢失、进程强杀、部分尾、内部损坏、跨进程 append/rename/同长度改写及旧 writer 竞争。
+- 用隔离夹具复现 RC.48 的精确字节边界，并分别越过 8 MiB、65,536 节点与 4,096 行。验证其他会话的索引增长、追加/终态/错误卡/压缩、冷恢复及上下文仍可用，记录单行护栏、同 ID 异载荷、正文落盘后索引失败的有限修复及不可修复冲突。升级验收覆盖 [ADR 85 决策 2](./85-project-agent-hosts-inputs-and-surfaces.md#决策) 的积压输入。
 - 消息可读、草稿不丢、局部错误可重试；未知状态不显示为正常执行；真正人工等待和最终回复不会被过滤。
 - 按实施卡跑定向、受影响包完整、typecheck、architecture、IPC 与跨 Desktop/TUI 集成；UI 变更按 product-regression 完整 Capture → 逐图 AI 审查 → Verify。明确审查是否独立，以及真实模型、安装版、无障碍覆盖边界。
 

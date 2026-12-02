@@ -1,7 +1,7 @@
 # ADR 99：权威回复回执、模型切换恢复与历史详情
 
 创建时间：2026-10-19
-最后更新：2026-11-15（修正 Architecture 文档引用；明确主 Bot 模型重基与 `work_session` 冻结分工的边界）
+最后更新：2026-12-02（Item #108 补充 §2.4 的跨线程安全让出与继续。2026-11-15 明确主 Bot 模型重基与 `work_session` 冻结的边界）
 状态：Accepted（用户要求查明连续失败根因、修复、自主验收并发布 RC）
 级别：A（执行事实与展示边界），B（主 Bot 续接）；继承 [System Context 架构](../architecture/19-system-prompt-context-architecture.md) 与 [ADR 94](94-reply-attempts-silent-wait-and-recovery.md)、[97](97-reasoning-replay-and-continuation-custody.md)、[98](98-large-history-execution-responsiveness.md)。
 
@@ -32,6 +32,8 @@ Provider 的原生跨模型拒绝保持。协调层比较当前已解析 selecti
 第二轮大历史真实任务完成修改、18项测试、两层实际复核、正式回复与 accepted；随后后台 wake 已在发请求，新用户消息虽入队，却要等该后台请求返回才有机会执行，取消验收两分钟未派发。新输入须能抢占无活跃工具派发的后台认知请求：调用既有 AbortSignal，旧工作按 yielded 保存保护检查点，事件继续归原 work；新输入不能继承旧批次，已完成工具不重放。有活跃工具或未知副作用时不擅自中断派发，仍由既有完整结果/取消/超时及 ledger 收尾。此变化不取消子任务，也不把正常调度抢占当成用户可见错误。
 
 真实取消后的长回复验收发现同一问题还存在于自动续接的旧 user job：它保留原 kind=user，不能仅凭 kind=wake 判断后台身份。自动 continuation 的无活跃工具认知请求同样允许新输入抢占，原用户工作的事实与检查点保持独立。首次执行的前台用户回合仍在工具结果安全点让出；不将所有用户请求无条件取消。foreground-input 的中断原因在异常和普通终态两条路径均归类为调度让出，不计入失败熔断。
+
+其他线程的 `FailureHold` 不占独立前台输入的执行准入。输入先按 [ADR 85 决策 2](./85-project-agent-hosts-inputs-and-surfaces.md#决策) 持久交付，独立线程待当前受保护动作到达原安全点后按 [ADR 138 D5](./138-project-bot-unified-scheduling-followup-and-natural-reply.md#决策五d5主-bot-轻量化派发增量上下文指纹与失败暂挂failure-hold) 调度。原线程保留检查点、待结算调用和未知效果，恢复时继续按原执行身份对账。让出不授予跨线程继承，也不触发旧工具重放。
 
 ### 2.5 Provider Stream Lifecycle
 

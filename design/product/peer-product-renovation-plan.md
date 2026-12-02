@@ -1,5 +1,9 @@
 # Peer 当前产品改造计划
 
+## 大历史输入连续性（2026-12-02，Item #108）
+
+E02/E11/E12 的 P0 补项，待实现与候选验收。验证超限旧工作区首次取得租约后排空积压、Desktop/TUI 冷开及重连接替、独立线程继续执行、阻塞与解除主动刷新，以及诊断脱敏。用隔离副本核对原正文、回执、游标和旧工具效果。[ADR 104-progressive](../../knowledge/decisions/104-progressive-interaction-and-coordination-storage.md#411-规范读写预算2026-12-02) · [ADR 85](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#决策)
+
 ## 快速会话退役（2026-12-01，决议已接受）
 
 Item #92 从 F5-D、E02/E03/E11 的候选范围移出 Quick Chat 窗口与弹选。退役验收覆盖升级后忽略旧设置、菜单与快捷键设置移除旧动作，以及启动、保存和恢复默认时均不注册 Quick Chat 热键。[ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)

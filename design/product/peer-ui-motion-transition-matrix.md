@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## 已签收输入的展示接替（2026-12-02，待实现与验收）
+
+U06/U12、T01/T06。Core 投影与规范气泡按原 inputId 原位交接，保留草稿、当前焦点和阅读锚点。复用现有状态反馈及恢复动作，静态和减少动效下均可见。[项目输入恢复](../../knowledge/architecture/project-input-recovery.md)
+
 ## 快速会话退役（2026-12-01，决议已接受）
 
 F5-21 标为退役。U06 与 T03 的现行覆盖按剩余输入与菜单入口登记。[ADR 85 修订](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)

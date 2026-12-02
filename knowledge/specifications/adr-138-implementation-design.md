@@ -1,7 +1,7 @@
 # ADR 138 工程实施文档：主 Bot 统一唤醒直投、同 Worker 全生命周期续作与自然回复静默契约
 
 > 创建时间：2026-11-26  
-> 最后更新：2026-11-26  
+> 最后更新：2026-12-02（Item #108 同步 §4.3 与 §5 的线程隔离）
 > 状态：可执行实施规范（供执行 Agent 逐项照单实现与自验）  
 > 对应决策：[ADR 138：主 Bot 统一唤醒直投、同 Worker 全生命周期续作与自然回复静默契约](../decisions/138-project-bot-unified-scheduling-followup-and-natural-reply.md)  
 > 关联代码仓：`/Users/yinliang/.codex/worktrees/native-rust-cli/Peer-Agent`（分支 `codex/native-rust-cli`，基于 `v0.1.0-rc.44` / `rc.45`）
@@ -544,7 +544,7 @@ pub struct MessageSessionOutcome {
    #[serde(rename_all = "camelCase")]
    pub struct FailureHold {
        pub reason: String,        // "usage_limit" | "circuit_open" | "auth_rejected"
-       pub hold_until_ms: i64,    // Epoch ms；auth_rejected 时为 i64::MAX（直到用户切换模型或手动重试）
+       pub hold_until_ms: i64,    // Epoch ms；auth_rejected 时为 i64::MAX，等待对应线程的恢复触发
        pub consecutive_holds: u32,
        pub last_error: String,
    }
@@ -554,11 +554,9 @@ pub struct MessageSessionOutcome {
    - `TurnEndKind::CircuitOpen`：`reason = "circuit_open"`，`hold_until_ms` 对齐熔断器冷却时间；
    - `ModelError::AUTH_REJECTED`（HTTP 401/403）：`reason = "auth_rejected"`，`hold_until_ms = i64::MAX`（不浪费无效重试，直至用户换模型/重登或发新消息触发 trial）。
 3. **行为规则**：
-   - `maybe_run_wake_turn` 开头检查 `self.is_wake_held(workspace_id, now_ms)`：
-     - 若处于有效 Hold 内，直接 `return Ok(None)`，**不消费 `ProjectInbox` 游标**；
-     - 若 `now_ms >= hold_until_ms`，允许放行一次试探性 `wake` turn；
-   - `run_user_input_phase`（用户显式发消息）以及 `project.bot.updateProfile`（用户切换模型）或 `retry_turn` 时，自动调用 `self.clear_failure_hold(workspace_id)` 允许立即试探；
-   - 任意回合成功结束后立即清除 `FailureHold`，并在 `project_host.rs` 触发一次 `wake_workspace(workspace_id)` 排空期间积压的 `ProjectInbox` 事件。
+   - 在工作区内，按目标线程查找 Hold。有效暂挂只跳过该目标的执行，保留其唤醒与结算身份，并继续检查其他线程的可执行项。`ProjectInbox` 不得跨过未确认项提交游标。定时暂挂到期时只放行对应目标的一次试探。
+   - 新输入先持久落盘并推进交付游标，再按目标线程解除暂挂以允许试探。模型切换只影响该变更覆盖的线程，显式重试只影响重试目标。试探成功时清理该线程的 Hold 并继续其积压。
+   - 受阻状态沿 [ADR 85 决策 13](../decisions/85-project-agent-hosts-inputs-and-surfaces.md#决策) 脱敏投影。内部错误字段不透传给界面或诊断导出。
 
 ---
 
@@ -584,7 +582,8 @@ pub struct MessageSessionOutcome {
    - `message_session_amend_steers_running_session`：验证运行中 session 写入 `user_correction` + `pendingSteerSeq` 并被下一轮模型请求吸收。
 5. **`crates/peer-project-agent/src/watchdog.rs` & `host.rs`**：
    - `watchdog_emits_only_non_terminal_signals_never_duplicates_session_ended`：验证任务完成/失败/取消时 `WatchPublisher::publish` 返回 0 条终态事件，全链路仅 `supervisor` 发射 1 条 `session_ended`（含 `sameCauseCount`）；
-   - `failure_hold_pauses_wake_drain_on_429_and_releases_on_user_input_or_expiry`：验证 429 触发 `FailureHold` 期间 `maybe_run_wake_turn` 不消费 `inbox`，到期或用户发消息后自动恢复并排空事件。
+   - `failure_hold_pauses_wake_drain_on_429_and_releases_on_user_input_or_expiry`：验证 429 暂挂只暂停目标线程的唤醒，到期或目标收到新输入后从保留位置恢复。
+   - 覆盖队首为长时间鉴权暂挂的 Matter、后续为主对话或独立线程的输入。独立线程正常交付和执行，受阻项仍可恢复，对应模型变更可解除暂挂。重启及安全让出不丢回执、不重放未知工具。
 6. **`crates/peer-project-agent/src/context_delta.rs`**：
    - `context_tracker_emits_delta_on_unchanged_sections_and_resets_on_compaction`：验证第二轮同会话未变区块缩减为单行占位、变更区块重新全量下发、发生 compaction 后强制全量重发。
 
