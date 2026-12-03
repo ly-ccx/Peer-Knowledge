@@ -1,19 +1,19 @@
 # Peer Agent Computer Use 分层能力架构
 
 创建时间：2026-07-28
-最后更新：2026-09-02
+最后更新：2026-12-03（登记 Browser Use 2.0）
 状态：Proposed / 架构基线
 关联代码仓：`peer_agent`（本地 `/Users/liangyin/Documents/DEV/github/peer_agent`）
 
 ## 1. 决策摘要
 
-Peer Agent 的 Computer Use 按执行环境分成三档，并按风险由低到高逐档建设：
+Computer Use 的三档按执行环境区分。浏览器动作的实际风险由 ADR 149 D4 按效果判定。
 
 1. **L1：内嵌 Browser（已有）**——操控 Desktop Workbench 中用户正在观看的 Electron `<webview>`；
-2. **L2：受控外部浏览器（Playwright / CDP）**——连接由 Peer 创建或用户明确授权接管的 Chrome / Chromium 上下文；
+2. **L2：受控外部浏览器（受限 CDP）**——连接由 Peer 创建或用户明确授权接管的 Chrome / Chromium 上下文；
 3. **L3：macOS OS UI**——通过 macOS Accessibility、屏幕录制权限和键鼠注入操控受控的前台应用。
 
-三档不是三套 Agent。它们共享同一个认知循环、动作协议、权限事实和 Evidence 模型，仅由不同的 Environment Adapter 执行动作与生成观察。
+早期分层示意如下。三档不是三套 Agent。它们共享同一个认知循环、动作协议、权限事实和 Evidence 模型，仅由不同的 Environment Adapter 执行动作与生成观察。
 
 ```text
 Cloud Agent Runtime（看、想、选择动作）
@@ -32,7 +32,7 @@ Cloud Agent Runtime（看、想、选择动作）
 
 > 模型负责“看与决定”，本地宿主负责“授权、执行、观察与留证”。
 
-本文是能力阶梯的总架构。L1 的既有实现继续以 ADR 40、ADR 46 为准；L2、L3 落地前应分别补充实施 ADR，但不得偏离本文的统一协议与治理主链。
+本文是能力阶梯的总架构。rc.51 的 L1/L2 执行合同、工具、发布阶段与验收统一见 [ADR 149](../decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) D1–D8。下文早期结构图与实施顺序保留作历史设计。L3 系统桌面承接观察代次、@ref、视觉和人工交还，须另行立项。
 
 ## 2. 背景与问题
 
@@ -94,13 +94,13 @@ Desktop Workbench 内由 Peer 创建并显示的 Electron `<webview>`。它是�
 
 #### 优势与边界
 
-L1 可见、隔离、容易审计，风险最低，**网页任务默认入口**是 L1 `browser_*`（见 [ADR 72](../decisions/72-l1-default-web-entry.md)）。L2 不是默认执行面。L1 只覆盖 Workbench 内页面与 `persist:peer-browser` 分区，不能代表用户外部浏览器的 Profile、扩展、现有标签和登录上下文，也不能操控原生 UI。
+前台默认使用同一可见的 embedded_workbench，后台使用独立 managed_isolated。旧共享分区仅显式兼容；当前调用固定目标、Bot 和 Profile。
 
 ### 5.2 L2：受控外部浏览器（Playwright / CDP）
 
 #### 定义
 
-连接到 Peer 明确管理或用户明确授权的外部 Chrome / Chromium 浏览器上下文，通过 Playwright 优先、CDP 作为底层通道执行浏览器自动化。
+外部浏览器使用 Rust WebSocketCdpTransport，根据所有权分 managed_isolated 与 explicit_attach。
 
 “受控”意味着目标来源必须属于以下之一：
 
@@ -110,11 +110,9 @@ L1 可见、隔离、容易审计，风险最低，**网页任务默认入口**�
 
 禁止扫描并静默接管本机任意浏览器调试端口，也禁止默认附着用户日常 Profile。
 
-#### Playwright 与 CDP 的职责
+#### 执行分工
 
-- **Playwright 是首选语义层**：提供 locator、auto-wait、frame/page/context、download、dialog 和稳定截图；
-- **CDP 是连接与补充层**：用于 attach、Target 发现、底层网络/页面事件以及 Playwright 暂不覆盖的 Chromium 能力；
-- Provider 不向模型暴露原始 Playwright API 或任意 CDP command，以免绕过动作白名单、权限和 Evidence。
+[ADR 149](../decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) D1/D3 的受限 Rust CDP 引擎负责语义定位、等待和视觉。Playwright 保留为独立测试工具。
 
 #### 目标模型
 
@@ -302,8 +300,8 @@ Orchestrator 是本地主链中的执行协调器，不是第二个 Agent。它�
 
 | Adapter | 权威目标 | 语义观察 | 动作执行 |
 |---|---|---|---|
-| EmbeddedBrowserAdapter | conversation + browserTab + webContents | DOM + capturePage | webContents / renderer bridge |
-| ExternalBrowserAdapter | environment + context + page + frame | Playwright locator / DOM + screenshot | Playwright，必要时受限 CDP |
+| EmbeddedBrowserAdapter | conversation + browserTab + webContents | 精简 AXTree + 受控图像 | HostBridgeCdpTransport |
+| ExternalBrowserAdapter | environment + context + page + frame | 同一快照/代次与截图协议 | WebSocketCdpTransport |
 | MacOSUIAdapter | bundleId + pid + windowId | AX tree + ScreenCaptureKit | AX action + CGEvent |
 
 Adapter 不自行判断用户是否授权，不向模型直接暴露底层任意调用，也不持有跨会话全局“当前目标”。
@@ -417,6 +415,8 @@ CLI/TUI 继续是一等宿主，但没有可视桌面环境时不得投影 L1/L3
 工具协议可共享，环境能力必须诚实。共享 Runtime 不意味着所有宿主暴露相同的物理能力。
 
 ## 13. 实施顺序
+
+以下为原分层探索历史，L1/L2 执行排期以 ADR 149 D7 为准。
 
 ### Phase 0：固化 L1 基线
 

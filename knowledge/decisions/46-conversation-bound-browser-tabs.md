@@ -1,7 +1,9 @@
 # 46. 会话绑定的 Workbench 与多标签浏览器
 
+> **2026-12-03 · Browser Use 2.0**　决策一至四、迁移与兼容的目标身份。从 renderer 的 webContentsId 扩为可核验的 Bot、会话、Profile、tab、目标及文档代次。旧分区仅按标记兼容，冷重启恢复已核实的 URL 元数据。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
+
 创建时间：2026-07-15
-最后更新：2026-11-15（对齐 L1 `BrowserSession` 在经典会话／资源窗口与 `work_session` L2 Playwright 间的边界）
+最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（对齐 L1 `BrowserSession` 在经典会话／资源窗口与 `work_session` L2 Playwright 间的边界）
 
 ## 状态
 

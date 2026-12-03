@@ -1,7 +1,9 @@
 # 38. Web Search / Fetch Provider（联网搜索与读链接能力）
 
+> **2026-12-03 · Browser Use 2.0**　Status、D1–D6 动态页面关联。HTTP search/fetch 沿只读、无登录态入口。动态页另按 Browser 投影与许可准入，禁止自动转 CDP。原 Phase 状态按历史日期解读，实际 Rust 投影按候选核对。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
+
 创建时间：2026-06-20
-最后更新：2026-11-15（标明 Phase 1 `web_fetch` 已跨宿主无 Electron `BrowserWindow` 落地、记录 manifest `riskLevel` 现状差异，Phase 2 `web_search` 维持 Proposed）
+最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（标明 Phase 1 `web_fetch` 已跨宿主无 Electron `BrowserWindow` 落地、记录 manifest `riskLevel` 现状差异，Phase 2 `web_search` 维持 Proposed）
 
 ## Status
 

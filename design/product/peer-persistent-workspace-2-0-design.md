@@ -2,7 +2,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-03
+最后更新：2026-12-03（登记 Browser Use 2.0）
 
 状态：Item #150 `e2073` 批准立项。本页给出 RC.51 双宿主实施标尺。实现与实机验收待登记。
 
@@ -30,6 +30,8 @@
 字号／行高为状态 11/16、次文 12/18、动作 13/20、正文 14/23.52（共享 `--ui-line-body`）、卡标题 16/22、顶层标题 20/28、首屏问候 26/34。分别消费 `--ui-font-caption/meta/control/body/heading-sm/heading-md/heading-lg`。焦点环 2px、外偏 3px，必要图形 3:1、文字 4.5:1、G 级 7:1，强制颜色用系统高亮。4 / 8 / 10 / 12 / 16 / 18 / 20px 沿共享曲率，14px 用 `--ui-radius-sheet`。图标走 [PeerIcon](https://github.com/ly-ccx/Peer-Agent/blob/8ab7595fd5ff241ddb391ef52c85b74ed8285a3c/apps/desktop/renderer/src/ui/icons/PeerIcon.tsx) 或共享 SVG。正式 UI 禁用 Emoji、字符代图标、蓝底铺面、白高光、冻结颜色别名及组件裸 hex。侧栏 G 级锚点、A 级多行 Bot。主阅读用实色，主操作用 G 级填充。
 
 ## 2 · Desktop 主壳与三层工作台
+
+Browser 沿用本节容器和原小猫头像。Tier 2 展示目标与可见回执，Tier 3 的放大和控制交接各自独立；停稳后才允许手动操作，交还后重取快照。元素批注进入原 Bot 草稿。专项验收见 [ADR 149](../../knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) D6/D8。
 
 ### 2.1 坐标与断点
 

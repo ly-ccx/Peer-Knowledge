@@ -1,7 +1,7 @@
 # ADR 文档图谱
 
 创建时间：2026-11-06
-最后更新：2026-12-03（登记 Item #150 的 ADR 148）
+最后更新：2026-12-03（登记 Item #154 的 ADR 149）
 
 > 这是 `knowledge/decisions/` 的索引，不是一条新的架构决定。
 > 2026-11-15 全量跨 ADR 对齐以 `7600b00` / `923fb71` 为历史基线；原生 CLI 与现行双宿主决策已纳入下列目录。
@@ -36,6 +36,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 - 2026-12-03 登记 ADR 146：图谱之外有 **134 个决策文件、129 个独立编号**，目录覆盖 **134/134**。按目录「读取」栏首项计，**Accepted 113 篇、Proposed 6 篇、其他状态 15 篇**。
 - 2026-12-03 登记 ADR 147：图谱之外有 **135 个决策文件、130 个独立编号**，目录覆盖 **135/135**。按目录「读取」栏首项计，**Accepted 114 篇、Proposed 6 篇、其他状态 15 篇**。
 - 2026-12-03 登记 ADR 148：图谱之外有 **136 个决策文件、131 个独立编号**，目录覆盖 **136/136**。按目录「读取」栏首项计，**Accepted 115 篇、Proposed 6 篇、其他状态 15 篇**。
+- 2026-12-03 登记 ADR 149：图谱之外有 **137 个决策文件、132 个独立编号**，目录覆盖 **137/137**。按目录「读取」栏首项计，**Accepted 116 篇、Proposed 6 篇、其他状态 15 篇**。
 
 同一个编号有两篇时，引用必须带文件名或如下约定简名：
 
@@ -44,7 +45,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 48 | `ADR 48-cli` / [48-cli-first-class-release.md](./48-cli-first-class-release.md) | Accepted（保留 npm 独立安装与同版本，原生构建见 ADR 129 / 133，显式更新见 ADR 108-cli） |
 | 48 | `ADR 48-provider` / [48-provider-model-options.md](./48-provider-model-options.md) | Accepted（渠道模型选项与裁剪基线，已退役渠道以 ADR 136 为准） |
 | 59 | `ADR 59-appshots` / [59-appshots-capability-boundary.md](./59-appshots-capability-boundary.md) | Accepted（P0a Appshots 能力边界） |
-| 59 | `ADR 59-browser` / [59-browser-panel-reveal-capability.md](./59-browser-panel-reveal-capability.md) | Accepted（Browser reveal；`work_session` 受 ADR 66 / 72 / 85 / 109 收窄） |
+| 59 | `ADR 59-browser` / [59-browser-panel-reveal-capability.md](./59-browser-panel-reveal-capability.md) | Accepted（Browser reveal；2.0 的显式查看和可见确认见 ADR 149） |
 | 104 | `ADR 104-visibility` / [104-bot-capability-visibility.md](./104-bot-capability-visibility.md) | **Proposed（未接受）**；已清理外部未合入 `ADR 107` 引用 |
 | 104 | `ADR 104-progressive` / [104-progressive-interaction-and-coordination-storage.md](./104-progressive-interaction-and-coordination-storage.md) | Accepted（交互优先读模型与协调日志增量存储；统一 §9 路径口径） |
 | 108 | `ADR 108-bot` / [108-bot-reply-document-preview.md](./108-bot-reply-document-preview.md) | Accepted（展示容器部分已由 ADR 109 / ADR 114 取代） |
@@ -55,7 +56,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 ### 在途远端分支占号与重编规则（2026-12-03 复核）
 
 - ADR 128–136、138、139 已合入 `main`。本次将 [ADR 137](./137-web-research-verifier-floor-and-preparation-recovery.md) 合入后，ADR 128–139 全部在 `main` 落盘。ADR 128 仍为 Proposed，范围限于 Desktop Shell ↔ Rust Core 进程边界及有界查询契约。
-- `137` 正式归属联网只读任务独立核验下限与核验准备失败回执。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 占用 `140`，Markdown-First v2 为 Accepted。实现由后续候选验收。[ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md) 占用 `141`，任务书、工作现场与逻辑线程为 Accepted。[ADR 142](./142-channel-local-monthly-spend-budget-and-isolated-sync.md) 占用 `142`，渠道本地月度支出预算、生产计费与隔离校准为 Accepted。[ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md) 占用 `143`，子 Agent 主动汇报、结构化问询与主 Bot 自主升级为 Accepted。[ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 占用 `144`，平台托管 Git worktree 隔离与多仓绑定为 Accepted。[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) 占用 `145`，主 Bot 全量工具权限与自主分流为 Accepted。[ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) 占用 `146`，内置全局 Peer Bot 与跨项目总控为 Accepted。[ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 占用 `147`，统一任务手册为 Accepted。[ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 占用 `148`，持久化 AI 同事工作台为 Accepted。新立 ADR 从 **`149+`** 的下一未占用编号顺延。原拟议「Peer ACP 社区标准对齐与会话级 MCP / Skill 扩展契约」仍待起草，若后续定案也使用 `149+`，[ADR 76](./76-peer-acp-agent.md) 继续提供现行 ACP 基线。[ADR 104-visibility](./104-bot-capability-visibility.md) 提及的 Bot 专属自定义指令若单独定案，沿用同一编号规则。
+- `137` 正式归属联网只读任务独立核验下限与核验准备失败回执。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 占用 `140`，Markdown-First v2 为 Accepted。实现由后续候选验收。[ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md) 占用 `141`，任务书、工作现场与逻辑线程为 Accepted。[ADR 142](./142-channel-local-monthly-spend-budget-and-isolated-sync.md) 占用 `142`，渠道本地月度支出预算、生产计费与隔离校准为 Accepted。[ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md) 占用 `143`，子 Agent 主动汇报、结构化问询与主 Bot 自主升级为 Accepted。[ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 占用 `144`，平台托管 Git worktree 隔离与多仓绑定为 Accepted。[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) 占用 `145`，主 Bot 全量工具权限与自主分流为 Accepted。[ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) 占用 `146`，内置全局 Peer Bot 与跨项目总控为 Accepted。[ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 占用 `147`，统一任务手册为 Accepted。[ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 占用 `148`，持久化 AI 同事工作台为 Accepted。[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 占用 `149`，Browser Use 2.0 为 Accepted。Computer Use 混合架构为后续 ADR 150 预研方向，正式立项前不预占编号。新立 ADR 从 **`150+`** 的下一未占用编号顺延。原拟议「Peer ACP 社区标准对齐与会话级 MCP / Skill 扩展契约」仍待起草，若后续定案也使用 `150+`，[ADR 76](./76-peer-acp-agent.md) 继续提供现行 ACP 基线。[ADR 104-visibility](./104-bot-capability-visibility.md) 提及的 Bot 专属自定义指令若单独定案，沿用同一编号规则。
 - `origin/docs/persistent-shell-session` 的 `66-persistent-shell-session.md`、`67-read-file-line-range.md`，以及 `origin/docs/adr-123-tool-result-spill` 的 `123-oversized-tool-result-local-spill.md` 均与现行 ADR 重号，合入前须用下一未占用编号重编。
 - 持久化 / 格式兼容门槛代次 `6`–`11` 已被主线历史与 ADR 124 占用（未接受的 ADR 119 拟占 `10` 已作废且不得复用）；包括 [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 的迁移及 [ADR 113](./113-checkpoint-content-addressed-storage-and-retention.md)、[ADR 123](./123-main-bot-unnoticed-memory.md)、[ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md) 在内的后续特性门槛统一使用 `> 11`（即 `12+`）的下一个未占用整数。
 
@@ -138,6 +139,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`145-main-bot-full-tool-parity-and-autonomous-delegation.md`](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) | 2026-12-02、2026-12-03 | 局部修订 ADR 80 前置 1–2 / 决策 2、10、ADR 85 决策 1–3、5 及 RC 停止条款、ADR 101 §1 / §2.5、ADR 106 §1 / §3、ADR 135 §3–5、ADR 138 D5.1 / §5。衔接 ADR 144 D3–D4 的共享资源与隔离。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 接续 D3、D5 的工作区默认分流和列表。0 Run 交付复用本 ADR 的获准直接工具 Evidence。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) D4/D7 细化权威决定入口、持久规则分级与撤销。 |
 | [`146-builtin-global-peer-bot-and-cross-project-concierge.md`](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | 2026-12-03 | 为 ADR 84 / 85 的列表、首启与宿主补充全局 Bot 分支。复用 ADR 101 / 145 的权限、审批与 Evidence，ADR 135 的头像工坊，以及 ADR 140 的用户记忆隔离。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 明确项目 Matter 与全局只读总览的归属，在 rc.51 Phase 2 核对全局 Bot 与工作区计数。[ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) D1/D4 接续首页与通用审批卡，保留单例、显隐、跨项目只读和代建单次批准。 |
 | [`147-unified-matter-dossier-default-intake-and-verified-closure.md`](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | 2026-12-03 | [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) D2/D5/D6 接续宿主容器、群聊来源及 Pages 单源目录，保留任务手册对象、主持权、线程和有据验收。 |
+| [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | 2026-12-03 | 局部替代 40、59-browser、66、70、71、72 的承载、执行与默认路由。修订 38、46、85、145 的浏览接缝及 148 D4/D7 的 Origin 规则资格。逐条对照见 ADR 149 D7。 |
 
 ## 不能整篇当作现行契约
 
@@ -155,7 +157,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 
 ## 修订记录
 
-列出历次已登记修订、页头更新日期晚于创建日的 ADR，以及 2026-11-16 及以后新增或同日定案的条目（共 120 条）。摘要按页头及对应修订节核对。
+列出历次已登记修订、页头更新日期晚于创建日的 ADR，以及 2026-11-16 及以后新增或同日定案的条目（共 126 条）。摘要按页头及对应修订节核对。
 
 | 文件 | 创建 | 最后更新 | 修订摘要 |
 | --- | --- | --- | --- |
@@ -178,14 +180,14 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`34-conversation-delete-goal-plan-cascade.md`](./34-conversation-delete-goal-plan-cascade.md) | 2026-06-18 | 2026-11-15 | 收窄硬删除适用范围至经典空闲对话，补充 0.1.0 资源锁/未知义务边界 |
 | [`35-mode-scoped-tool-projection.md`](./35-mode-scoped-tool-projection.md) | — | 2026-11-15 | 跨 ADR 对齐：演进为 `(mode × role × host × botAdmission)` 四维投影矩阵，补全 `project_agent` / `explorer` 6 工具 / `verifier` 白名单与 [System Context 架构](../architecture/19-system-prompt-context-architecture.md) 链接 |
 | [`37-provider-channel-and-wire-protocol-separation.md`](./37-provider-channel-and-wire-protocol-separation.md) | 2026-06-18 | 2026-11-15 | 更新实施状态，对齐 `effort` 全词表与 [ADR 48-provider](48-provider-model-options.md) / ADR 83 模型选项及档位校验 |
-| [`38-web-search-fetch-provider.md`](./38-web-search-fetch-provider.md) | 2026-06-20 | 2026-11-15 | 标明 Phase 1 `web_fetch` 已跨宿主无 Electron `BrowserWindow` 落地、记录 manifest `riskLevel` 现状差异，Phase 2 `web_search` 维持 Proposed |
+| [`38-web-search-fetch-provider.md`](./38-web-search-fetch-provider.md) | 2026-06-20 | 2026-12-03 | 标明 Phase 1 `web_fetch` 已跨宿主无 Electron `BrowserWindow` 落地、记录 manifest `riskLevel` 现状差异，Phase 2 `web_search` 维持 Proposed [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接Status、D1–D6 动态页面关联。 |
 | [`39-updater-download-ux.md`](./39-updater-download-ux.md) | 2026-06-25 | 2026-12-02 | Item #110 扩展桌面更新遥测契约与后台下载展示（方案 B） |
-| [`40-embedded-browser-and-agent-control.md`](./40-embedded-browser-and-agent-control.md) | 2026-06-25 | 2026-11-15 | 规范标注 Accepted 并标明 L1 在经典会话／独立浏览窗口与后台 `work_session` 间的适用边界 |
+| [`40-embedded-browser-and-agent-control.md`](./40-embedded-browser-and-agent-control.md) | 2026-06-25 | 2026-12-03 | 规范标注 Accepted 并标明 L1 在经典会话／独立浏览窗口与后台 `work_session` 间的适用边界 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接决策一、二的承载与默认执行层。 |
 | [`41-rename-goal-mode-to-plan-mode.md`](./41-rename-goal-mode-to-plan-mode.md) | 2026-06-30 | 2026-11-15 | 明确 §5 方案选型表已由下方「六之补二：B2-b 修订」与统一执行契约最终定案，历史记录保留 |
 | [`42-context-display-vs-trigger-accounting.md`](./42-context-display-vs-trigger-accounting.md) | 2026-06-30 | 2026-11-15 | 标明整体契约已被 [ADR 52](52-unified-next-request-context-accounting.md) 与 [ADR 56](56-provider-observed-context-accounting.md) 取代 |
 | [`43-conversation-runtime-state-bucketing.md`](./43-conversation-runtime-state-bucketing.md) | 2026-07-01 | 2026-11-15 | 规范标注 Accepted，并标明后续向 [ADR 87](87-user-turn-live-process-presentation.md) 与 [ADR 121](121-desktop-session-windowing-contract.md) 的演进 |
 | [`45-mcp-oauth-config-ux-simplification.md`](./45-mcp-oauth-config-ux-simplification.md) | 2026-07-01 | 2026-11-15 | 对齐跨宿主 OAuth 安全边界与 ADR 0001 / ADR 32 |
-| [`46-conversation-bound-browser-tabs.md`](./46-conversation-bound-browser-tabs.md) | 2026-07-15 | 2026-11-15 | 对齐 L1 `BrowserSession` 在经典会话／资源窗口与 `work_session` L2 Playwright 间的边界 |
+| [`46-conversation-bound-browser-tabs.md`](./46-conversation-bound-browser-tabs.md) | 2026-07-15 | 2026-12-03 | 对齐 L1 `BrowserSession` 在经典会话／资源窗口与 `work_session` L2 Playwright 间的边界 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接决策一至四、迁移与兼容的目标身份。 |
 | [`47-workbench-multi-resource-tabs.md`](./47-workbench-multi-resource-tabs.md) | 2026-07-15 | 2026-11-15 | 对齐 [ADR 118](118-openui-interactive-results-and-runtime-boundaries.md) `interactive` 标签兼容、[ADR 125](125-resource-window-directory-tabs.md) 资源窗口与 [ADR 109](109-resource-reference-preview-and-artifact-collaboration.md) 第一阶段已接受 / 后续包待实施边界；2026-11-09 补充 ADR 125 替代范围 |
 | [`48-cli-first-class-release.md`](./48-cli-first-class-release.md) | 2026-07-20 | 2026-11-16 | 对齐 ADR 129 原生 CLI 与 ADR 133 双宿主，保留同仓、同版本、零 Desktop 依赖及 ADR 108-cli 显式更新语义。 |
 | [`48-provider-model-options.md`](./48-provider-model-options.md) | 2026-07-17 | 2026-11-29 | 登记 ADR 136 的渠道退役范围与 2026-11-16 原生标量等价性。 |
@@ -199,20 +201,20 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`57-canonical-conversation-history-projector.md`](./57-canonical-conversation-history-projector.md) | 2026-07-25 | 2026-12-01 | 跨 ADR 对齐：登记 [ADR 97](97-reasoning-replay-and-continuation-custody.md) / [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) 两条窄例外与 mid-turn `_compaction` 冷重载不变量。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 补充记忆撤销血统在 canonical 请求投影中的过滤与恢复，保留原会话事实、分界与工具配对。[ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)退役 Quick Chat 的兼容 Adapter。 |
 | [`58-local-skill-scope-and-workspace-mounting.md`](./58-local-skill-scope-and-workspace-mounting.md) | 2026-07-27 | 2026-11-27 | 统一 Bot 模式下的技能安装目标，定义多选批量安装和逐目标回执。 |
 | [`59-appshots-capability-boundary.md`](./59-appshots-capability-boundary.md) | 2026-07-30 | 2026-11-15 | 补充重号消歧说明；P0a 边界保留 |
-| [`59-browser-panel-reveal-capability.md`](./59-browser-panel-reveal-capability.md) | 2026-08-03 | 2026-11-15 | 补充重号消歧说明，并标注受 ADR 66 / 72 / 85 / 109 收窄的适用范围 |
+| [`59-browser-panel-reveal-capability.md`](./59-browser-panel-reveal-capability.md) | 2026-08-03 | 2026-12-03 | 补充重号消歧说明，并标注受 ADR 66 / 72 / 85 / 109 收窄的适用范围 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接条款一至六的自动展开及独占 IPC。 |
 | [`60-quick-chat-independent-popover-window.md`](./60-quick-chat-independent-popover-window.md) | 2026-07-30 | 2026-12-01 | 规范标注 Accepted 并对齐 `effort` 全词表与渠道分组口径。[ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)退役 Quick Chat，本文转为 Superseded。 |
 | [`61-beta-to-stable-channel-graduation.md`](./61-beta-to-stable-channel-graduation.md) | 2026-08-03 | 2026-11-15 | 跨 ADR 对齐：将 `auto` 自动毕业规则由仅 `-beta` 扩展至 `-alpha` / `-beta` / `-rc` 全预发布通道，对齐 [ADR 54](54-open-runtime-public-packages-and-release-policy.md) 与 [ADR 108-cli](108-cli-basic-shell-commands.md) |
 | [`62-automation-runtime-boundary.md`](./62-automation-runtime-boundary.md) | 2026-08-04 | 2026-11-15 | 补充 Automation worktree 与共享 Git 写入的资源 claim 准入约束 |
 | [`63-user-artifact-evidence-boundary.md`](./63-user-artifact-evidence-boundary.md) | 2026-08-16 | 2026-11-15 | 补充 ADR 90 对部分 GIF/WebP 预览须走 Chromium bitmap 解码器的边界约束 |
 | [`64-workbench-source-highlight-without-monaco.md`](./64-workbench-source-highlight-without-monaco.md) | 2026-08-17 | 2026-11-15 | 跨 ADR 对齐：标注聊天开块延迟高亮与 ADR 109 R9/R10 用户显式编辑对部分前提的演进 |
 | [`65-cli-headless-exec.md`](./65-cli-headless-exec.md) | 2026-08-18 | 2026-11-16 | 对齐 ADR 129 / 133 的 Rust Core 与旧 SDK 退场，保留命令、投影、权限、退出码和 Evidence 语义。 |
-| [`66-browser-headless-fallback-execution.md`](./66-browser-headless-fallback-execution.md) | 2026-08-21 | 2026-11-15 | 明确 L1 headless 降级适用于经典对话内嵌 `<webview>`；0.1.0 Project Bot 后台任务走 ADR 71 L2 + ADR 38 `web_fetch`；2026-11-14 曾修正架构文档引用 |
+| [`66-browser-headless-fallback-execution.md`](./66-browser-headless-fallback-execution.md) | 2026-08-21 | 2026-12-03 | 明确 L1 headless 降级适用于经典对话内嵌 `<webview>`；0.1.0 Project Bot 后台任务走 ADR 71 L2 + ADR 38 `web_fetch`；2026-11-14 曾修正架构文档引用 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接决策一至四的隐藏窗与自动替换。 |
 | [`67-task-shell-workbench-radar.md`](./67-task-shell-workbench-radar.md) | 2026-08-22 | 2026-11-15 | 明确原型 A 默认 0.1 壳层已被 ADR 80 / ADR 84 取代 |
 | [`68-goal-delivery-mode-contract.md`](./68-goal-delivery-mode-contract.md) | 2026-08-26 | 2026-11-15 | 标明 Project Bot 模式下默认直写与无确认合回已由 ADR 80 决策 7–8 取代，并受 ADR 116 / 127 资源占用锁约束 |
 | [`69-handoff-triage-classifier.md`](./69-handoff-triage-classifier.md) | 2026-08-26 | 2026-11-15 | 标明 Project Bot 模式下静默 `AUTO_MERGE` 由 ADR 80 决策 7–8 取代，且合回写入受 ADR 116 / 127 资源锁约束 |
-| [`70-l1-browser-action-surface.md`](./70-l1-browser-action-surface.md) | 2026-09-01 | 2026-11-15 | 明确引用消歧为 [ADR 59-browser](59-browser-panel-reveal-capability.md) |
-| [`71-l2-playwright-external-browser.md`](./71-l2-playwright-external-browser.md) | 2026-09-01 | 2026-11-15 | 消解§决策一内部工具面矛盾，并明确 0.1.0 Project Bot `work_session` 使用 L2 + `web_fetch` 的隔离地位 |
-| [`72-l1-default-web-entry.md`](./72-l1-default-web-entry.md) | 2026-09-02 | 2026-11-15 | 收窄适用范围：L1 默认网页入口仅限经典前台会话；0.1.0 Project Bot 模式遵循 ADR 85 决策 5 |
+| [`70-l1-browser-action-surface.md`](./70-l1-browser-action-surface.md) | 2026-09-01 | 2026-12-03 | 明确引用消歧为 [ADR 59-browser](59-browser-panel-reveal-capability.md) [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接决策一至六中四动作的宿主及实现。 |
+| [`71-l2-playwright-external-browser.md`](./71-l2-playwright-external-browser.md) | 2026-09-01 | 2026-12-03 | 消解§决策一内部工具面矛盾，并明确 0.1.0 Project Bot `work_session` 使用 L2 + `web_fetch` 的隔离地位 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接决策一至六中的工具面、语义层与宿主投影。 |
+| [`72-l1-default-web-entry.md`](./72-l1-default-web-entry.md) | 2026-09-02 | 2026-12-03 | 收窄适用范围：L1 默认网页入口仅限经典前台会话；0.1.0 Project Bot 模式遵循 ADR 85 决策 5 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接决策一至四与 runtime.web-entry 默认路由。 |
 | [`73-goal-interruption-suspension-vs-failure.md`](./73-goal-interruption-suspension-vs-failure.md) | 2026-09-03 | 2026-11-15 | 澄清 Project Bot 模式下受委派 WorkSession 技术中断由主 Bot 接管续接；保留 `interrupted` 持久化规则与取消终态优先权 |
 | [`74-deployment-surfaces-and-local-storage.md`](./74-deployment-surfaces-and-local-storage.md) | 2026-09-06 | 2026-11-29 | 对齐 ADR 133：各部署面底层共享 Runtime 收敛至 Rust Core；保留 2026-11-15 Accepted 口径与 `<dataRoot>` 分层/Helper v1 边界。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 登记项目和全局的 Markdown 真源、派生索引与设备治理库的存储分类，延续数据根及 Vault 边界。 |
 | [`75-remote-read-preflight.md`](./75-remote-read-preflight.md) | 2026-09-26 | 2026-11-15 | 跨 ADR 对齐：补注 [ADR 85](85-project-agent-hosts-inputs-and-surfaces.md) 决策 8 的 4 个 opt-in project 操作与远程无授权底线 |
@@ -224,7 +226,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`82-project-objectives-and-watches.md`](./82-project-objectives-and-watches.md) | 2026-09-24 | 2026-11-15 | 对齐 `watches` 仅限本机执行、`act` 写盘走资源 claim 锁，以及用户目标作为持续委派锚点的地位 |
 | [`83-model-routing-by-role.md`](./83-model-routing-by-role.md) | 2026-09-24 | 2026-11-15 | 明确三层模型切换边界：同模型单次重试 / 档位边界切换 / 主 Bot 重基 vs 子任务冻结；对齐 effort 全词表、渠道能力裁剪及专用通道归属 |
 | [`84-bot-list-shell.md`](./84-bot-list-shell.md) | 2026-09-26 | 2026-11-29 | 补充 [ADR 109](109-resource-reference-preview-and-artifact-collaboration.md) 与 [ADR 125](125-resource-window-directory-tabs.md) 新增第 4 栏可展开资源工作区与独立资源窗口 `NativeResourceWindow`；原 2026-09-30 角色更新保留。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 细化决策 5 的 Bot 详情「记忆」标签与来源定位，原任务壳与导航由现行 ADR 管理。 |
-| [`85-project-agent-hosts-inputs-and-surfaces.md`](./85-project-agent-hosts-inputs-and-surfaces.md) | 2026-09-26 | 2026-12-02 | 明确后台 `work_session` 的 L2 Playwright + `web_fetch` 网页隔离与 L1 用户资源标签归属，以及 ADR 87 展示交接契约。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 补充统一有效记忆策略及档案分类，决策 11 的记忆档案迁移与回退采用单写者、隔离兼容导出，经典历史和远程授权依原边界。2026-12-01 [ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)登记 Item #92，移除快速会话浮窗、Popover 和全局快捷键。Item #108 补充耐久交付与跨端受阻投影。 |
+| [`85-project-agent-hosts-inputs-and-surfaces.md`](./85-project-agent-hosts-inputs-and-surfaces.md) | 2026-09-26 | 2026-12-03 | 明确后台 `work_session` 的 L2 Playwright + `web_fetch` 网页隔离与 L1 用户资源标签归属，以及 ADR 87 展示交接契约。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 补充统一有效记忆策略及档案分类，决策 11 的记忆档案迁移与回退采用单写者、隔离兼容导出，经典历史和远程授权依原边界。2026-12-01 [ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)登记 Item #92，移除快速会话浮窗、Popover 和全局快捷键。Item #108 补充耐久交付与跨端受阻投影。 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接决策 5 的 Browser 专项投影。 |
 | [`86-batched-persisted-conversation-reads.md`](./86-batched-persisted-conversation-reads.md) | 2026-10-02 | 2026-11-15 | 补充与 [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) 及 [ADR 121](121-desktop-session-windowing-contract.md) 的演进边界 |
 | [`87-user-turn-live-process-presentation.md`](./87-user-turn-live-process-presentation.md) | 2026-10-05 | 2026-11-15 | 修复 D1 对 ADR 111 的错误编号引用，原 `2026-11-09` 追加过程叙述与正式交付分离修订；同日经用户（负责人）接受，D1 表"接受本草案后修订的范围"列所列条款替代生效；实施未完成，V01–V17 待验证 |
 | [`88-project-agent-execution-continuity.md`](./88-project-agent-execution-continuity.md) | 2026-10-07 | 2026-11-25 | 登记 ADR 137 修订 §7.1 的联网只读委托会话；保留 §7.2、§11.2、§21.2 的跨 ADR 指针及 §22 中断核验。 |
@@ -280,10 +282,11 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`142-channel-local-monthly-spend-budget-and-isolated-sync.md`](./142-channel-local-monthly-spend-budget-and-isolated-sync.md) | 2026-11-30 | 2026-11-30 | 项目主人接受 D1–D6。沿 ADR 25 / 133 补齐 Rust 生产计费与有界月度查询，复用普通 Gemini API Key，在 ADR 136 退役边界外用隔离页面或手动校准。下一 RC 验收另记。 |
 | [`143-worker-parent-autonomous-escalation-and-coordination.md`](./143-worker-parent-autonomous-escalation-and-coordination.md) | 2026-11-30 | 2026-12-03 | Accepted。项目主人正式接受 D1–D7，确立双通道协同、同一请求原子升级、用户决定回灌、独立熔断与三端同源记录。当前 RC.47 发版完成后按 Phase 1–3 实施，验收另记。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 衔接范围见原文增补。 |
 | [`144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md`](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) | 2026-12-02 | 2026-12-03 | Accepted。Item #120 `e1586` 接受 D1–D5，分两期实施，发布验收另记。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 衔接范围见原文增补。 |
-| [`145-main-bot-full-tool-parity-and-autonomous-delegation.md`](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) | 2026-12-02 | 2026-12-03 | Accepted。Item #127 `e1621` 接受 D1–D6，Peer-Agent 分三期实施，运行证据与发布另记。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 衔接范围见原文增补。 |
-| [`146-builtin-global-peer-bot-and-cross-project-concierge.md`](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #138 `e1906` 正式接受内置全局 Bot 四项产品决定。配套 [Frost v2 与 Native TUI 2.0 设计](../../design/product/peer-global-bot-design.md)。实施和验收按 D8 登记。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 衔接范围见原文增补。 |
-| [`147-unified-matter-dossier-default-intake-and-verified-closure.md`](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #148 `e2040` 批准任务手册默认立单、有据关闭、统一因果活动、所有入口同源、交付物胶囊及 Native 同源输入。配套 [Frost v2 与 Native TUI 2.0 设计](../../design/product/peer-matter-dossier-2-0-design.md)。 |
-| [`148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md`](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #150 `e2073` 批准 D1–D8；[Desktop / Native TUI 2.0 设计](../../design/product/peer-persistent-workspace-2-0-design.md)。ADR 147 的项目 Core 前驱，Desktop 与 Native 分别合批，G01–G14 与原 12 门共同约束 rc.51。 |
+| [`145-main-bot-full-tool-parity-and-autonomous-delegation.md`](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) | 2026-12-02 | 2026-12-03 | Accepted。Item #127 `e1621` 接受 D1–D6，Peer-Agent 分三期实施，运行证据与发布另记。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 衔接范围见原文增补。 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接D1/D3/D5 的 Browser 例外。 |
+| [`146-builtin-global-peer-bot-and-cross-project-concierge.md`](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #138 `e1906` 正式接受内置全局 Bot 四项产品决定。配套 [Frost v2 与 Native TUI 2.0 设计](../../design/product/peer-global-bot-design.md)。实施和验收按 D8 登记。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 衔接范围见原文增补。 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接浏览器准入与证据。 |
+| [`147-unified-matter-dossier-default-intake-and-verified-closure.md`](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #148 `e2040` 批准任务手册默认立单、有据关闭、统一因果活动、所有入口同源、交付物胶囊及 Native 同源输入。配套 [Frost v2 与 Native TUI 2.0 设计](../../design/product/peer-matter-dossier-2-0-design.md)。 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接浏览器准入与证据。 |
+| [`148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md`](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #150 `e2073` 批准 D1–D8；[Desktop / Native TUI 2.0 设计](../../design/product/peer-persistent-workspace-2-0-design.md)。ADR 147 的项目 Core 前驱，Desktop 与 Native 分别合批，G01–G14 与原 12 门共同约束 rc.51。 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接D4/D7 持久规则资格。 |
+| [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | 2026-12-03 | 2026-12-03 | Item #154 e2143 接受 D1–D8，rc.51 分期实施，M01–M11 与 P01–P08 的候选回执另记。 |
 
 ## 过时引用
 
@@ -333,15 +336,15 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 35 | [Mode-Scoped Tool Projection](./35-mode-scoped-tool-projection.md) | — | 2026-11-15 | 本机已实现（2026-06-18；后续演进为 `mode × role × host × botAdmission` 四维矩阵） |
 | 36 | [36. MCP 工具卡标题透传（MCP Tool Card Title Passthrough）](./36-mcp-tool-card-title-passthrough.md) | — | — | Accepted |
 | 37 | [37. Provider Channel 与 Wire 协议分离](./37-provider-channel-and-wire-protocol-separation.md) | 2026-06-18 | 2026-11-15 | Accepted（`effort` 统一为 `off \| low \| medium \| high \| xhigh \| max`，与 ADR 48-provider / 83 联动裁剪） |
-| 38 | [38. Web Search / Fetch Provider（联网搜索与读链接能力）](./38-web-search-fetch-provider.md) | 2026-06-20 | 2026-11-15 | Phase 1 Accepted / Shipped，Phase 2 Proposed（`web_fetch` 已跨宿主落地，`web_search` 为提案） |
+| 38 | [38. Web Search / Fetch Provider（联网搜索与读链接能力）](./38-web-search-fetch-provider.md) | 2026-06-20 | 2026-12-03 | Phase 1 Accepted / Shipped，Phase 2 Proposed（`web_fetch` 已跨宿主落地，`web_search` 为提案） [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接动态网页独立准入，沿用静态 HTTP。 |
 | 39 | [39. 应用更新下载交互改造（非模态后台下载）](./39-updater-download-ux.md) | 2026-06-25 | 2026-12-02 | Accepted（Item #110 更新后台下载遥测；签名公证见 ADR 0001 §5 / ADR 48-cli；渠道升级见 ADR 61） |
-| 40 | [40. 内嵌浏览器 + Agent 操控（webview 载体 + webContents 直控桥）](./40-embedded-browser-and-agent-control.md) | 2026-06-25 | 2026-11-15 | Accepted（经典/独立窗保留 L1；0.1.0 `work_session` 已按 ADR 71 / 85 剥离 L1） |
+| 40 | [40. 内嵌浏览器 + Agent 操控（webview 载体 + webContents 直控桥）](./40-embedded-browser-and-agent-control.md) | 2026-06-25 | 2026-12-03 | Accepted（执行层与可见目标承载见 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)，旧实现及回执见原篇） |
 | 41 | [ADR 41：将现有「Goal 模式」正名为「Plan 模式」](./41-rename-goal-mode-to-plan-mode.md) | 2026-06-30 | 2026-11-15 | 部分修订（Superseded in part）。保留 `plan` wire，Runner 独占与 §5 选型表由 B2-b 取代。 |
 | 42 | [ADR 42：上下文计数口径分离（显示口径 vs 压缩触发口径）](./42-context-display-vs-trigger-accounting.md) | 2026-06-30 | 2026-11-15 | Superseded（整体契约已被 ADR 52 与现行 ADR 56 取代） |
 | 43 | [会话运行时状态按 conversationId 分桶（消灭跨会话串内容）](./43-conversation-runtime-state-bucketing.md) | 2026-07-01 | 2026-11-15 | Accepted（分桶与跨流路由原则已向 ADR 87 与 ADR 121 演进） |
 | 44 | [44. 全局动效体系：自建语义基元 + 激进收敛（不引第三方库）](./44-motion-system-consolidation.md) | 2026-07-01 | 2026-07-01 | 本机已实现（2026-07-01；Token、语义基元及 JS 动效编排） |
 | 45 | [45. MCP OAuth 配置交互简化：探测即自动配置 + 回调地址只读 + 授权端点自动发现](./45-mcp-oauth-config-ux-simplification.md) | 2026-07-01 | 2026-11-15 | Accepted（对齐跨宿主 OAuth 安全边界与 ADR 0001 / ADR 32） |
-| 46 | [46. 会话绑定的 Workbench 与多标签浏览器](./46-conversation-bound-browser-tabs.md) | 2026-07-15 | 2026-11-15 | Accepted（`work_session` 改走 L2；用户资源窗口/独立窗与 ADR 109 / 125 对齐） |
+| 46 | [46. 会话绑定的 Workbench 与多标签浏览器](./46-conversation-bound-browser-tabs.md) | 2026-07-15 | 2026-12-03 | Accepted（会话、目标和文档代次见 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)，旧实现及回执见原篇） |
 | 47 | [47. Workbench 多资源标签模型](./47-workbench-multi-resource-tabs.md) | 2026-07-15 | 2026-11-15 | Accepted（决策一第 4 条在资源窗口范围被 ADR 125 取代；兼容 ADR 118 `interactive` 与 ADR 109） |
 | 48 | [CLI First-Class Release（CLI 与 Desktop 同仓一等发布）](./48-cli-first-class-release.md) | 2026-07-20 | 2026-11-16 | Accepted（阶段一与 npm 安装面已落地；Cargo 实现与双宿主见 ADR 129 / 133，显式更新见 ADR 108-cli） |
 | 48 | [48. 渠道无关的模型选项与渠道投影](./48-provider-model-options.md) | 2026-07-17 | 2026-11-29 | Accepted（渠道模型选项、原生标量等价；Qoder 本机 CLI 与 Gemini OAuth / Code Assist 由 ADR 136 退役） |
@@ -356,20 +359,20 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 57 | [ADR 57：Desktop 与 TUI 统一 Canonical Conversation History Projector](./57-canonical-conversation-history-projector.md) | 2026-07-25 | 2026-12-01 | Accepted（登记 ADR 97 / 104-progressive 两条窄例外及 `_compaction` 冷重载不变量）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 记忆撤销后的请求投影。[ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)退役 Quick Chat 的兼容 Adapter。 |
 | 58 | [本地 Skill 范围与工作空间挂载](./58-local-skill-scope-and-workspace-mounting.md) | 2026-07-27 | 2026-11-27 | Accepted（本地发现、挂载、同名覆盖与 Bot 技能安装；2026-11-27 统一目标与逐目标批量回执） |
 | 59 | [Appshots 能力边界与 Evidence 链](./59-appshots-capability-boundary.md) | 2026-07-30 | 2026-11-15 | Accepted（P0a 边界保留） |
-| 59 | [59. Browser 面板主动打开与可见工作现场闭环](./59-browser-panel-reveal-capability.md) | 2026-08-03 | 2026-11-15 | Accepted（`work_session` reveal 边界受 ADR 66 / 72 / 85 / 109 收窄） |
+| 59 | [59. Browser 面板主动打开与可见工作现场闭环](./59-browser-panel-reveal-capability.md) | 2026-08-03 | 2026-12-03 | Accepted（显式 reveal 和可见回执见 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)，旧实现及回执见原篇） |
 | 60 | [Quick Chat 独立 Popover 窗](./60-quick-chat-independent-popover-window.md) | 2026-07-30 | 2026-12-01 | Superseded（[ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)退役 Quick Chat 独立 Popover；保留历史设计） |
 | 61 | [61. beta→stable 通道自动毕业决策](./61-beta-to-stable-channel-graduation.md) | 2026-08-03 | 2026-11-15 | Accepted（`auto` 毕业扩展至 `-alpha` / `-beta` / `-rc` 全预发布通道，对齐 ADR 54 / 108-cli） |
 | 62 | [62. Automation Runtime 与持久化边界](./62-automation-runtime-boundary.md) | 2026-08-04 | 2026-11-15 | Accepted（补充 Automation worktree 与共享 Git 写入的资源 claim 准入约束） |
 | 63 | [63. 用户产物与 Evidence 边界](./63-user-artifact-evidence-boundary.md) | 2026-08-16 | 2026-11-15 | Accepted（补充 ADR 90 对部分 GIF/WebP 预览须走 Chromium bitmap 解码器约束） |
 | 64 | [64. Workbench 源码预览先复用 highlight.js，不上 Monaco](./64-workbench-source-highlight-without-monaco.md) | 2026-08-17 | 2026-11-15 | Accepted（按帧全树高亮由 ADR 121 延迟高亮取代；只读前提对 ADR 109 R9/R10 放宽） |
 | 65 | [65. CLI 无头发起（`peer exec`）](./65-cli-headless-exec.md) | 2026-08-18 | 2026-11-16 | Accepted（对齐 ADR 129 / 133：底层收敛至 Rust Core，命令/权限/Evidence 契约不变） |
-| 66 | [66. 浏览器工具的后台降级执行（Headless Fallback）](./66-browser-headless-fallback-execution.md) | 2026-08-21 | 2026-11-15 | Accepted（适用于经典内嵌 `<webview>`；Project Bot 后台走 L2 + `web_fetch`） |
+| 66 | [66. 浏览器工具的后台降级执行（Headless Fallback）](./66-browser-headless-fallback-execution.md) | 2026-08-21 | 2026-12-03 | Accepted（退役隐藏目标互替见 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)，旧实现及回执见原篇） |
 | 67 | [67. 任务壳 + 工作台雷达（原型 A）](./67-task-shell-workbench-radar.md) | 2026-08-22 | 2026-11-15 | Superseded in default 0.1 shell（默认 0.1 壳层已切至 ADR 80 / ADR 84；仅作历史对照） |
 | 68 | [68. 交付模式契约：direct 与隔离合回统一语义](./68-goal-delivery-mode-contract.md) | 2026-08-26 | 2026-11-15 | Accepted（经典 Goal 基线；Project Bot 下默认直写与无确认合回已由 ADR 80 取代） |
 | 69 | [69. 合回分流（Triage）分类器：结构化 verdict 替代布尔判定](./69-handoff-triage-classifier.md) | 2026-08-26 | 2026-11-15 | Accepted（分类诊断保留；Project Bot 下静默 `AUTO_MERGE` 已由 ADR 80 取代） |
-| 70 | [70. L1 内嵌浏览器动作面扩展（hover / scroll / key / drag）](./70-l1-browser-action-surface.md) | 2026-09-01 | 2026-11-15 | Accepted（引用消歧至 ADR 59-browser） |
-| 71 | [71. L2 受控外部浏览器（Playwright / CDP）安全模型](./71-l2-playwright-external-browser.md) | 2026-09-01 | 2026-11-15 | Accepted（L2 第一刀已落地；为 0.1.0 `work_session` 唯一受委派浏览器执行层） |
-| 72 | [72. 网页任务默认入口：L1 内置浏览器（`browser_*`）](./72-l1-default-web-entry.md) | 2026-09-02 | 2026-11-15 | Accepted（仅限经典前台会话；0.1.0 Project Bot 遵循 ADR 85 决策 5） |
+| 70 | [70. L1 内嵌浏览器动作面扩展（hover / scroll / key / drag）](./70-l1-browser-action-surface.md) | 2026-09-01 | 2026-12-03 | Accepted（动作、权限与投影见 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)，旧实现及回执见原篇） |
+| 71 | [71. L2 受控外部浏览器（Playwright / CDP）安全模型](./71-l2-playwright-external-browser.md) | 2026-09-01 | 2026-12-03 | Accepted（三类目标与受限 CDP见 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)，旧实现及回执见原篇） |
+| 72 | [72. 网页任务默认入口：L1 内置浏览器（`browser_*`）](./72-l1-default-web-entry.md) | 2026-09-02 | 2026-12-03 | Accepted（按入口及所有权默认选目标见 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)，旧实现及回执见原篇） |
 | 73 | [73. Goal 中断挂起与失败解耦的状态契约](./73-goal-interruption-suspension-vs-failure.md) | 2026-09-03 | 2026-11-15 | Accepted（受委派 WorkSession 技术中断由主 Bot 接管续接；保留 `interrupted` 与取消终态） |
 | 74 | [74. 部署面与本机存储策略](./74-deployment-surfaces-and-local-storage.md) | 2026-09-06 | 2026-11-29 | Accepted（对齐 ADR 133：唯一内核终局为 Rust Core；`<dataRoot>` 分层与 Helper v1 不变）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 本机记忆存储分类 |
 | 75 | [75. 远程读取预检：通过不等于获得执行权](./75-remote-read-preflight.md) | 2026-09-26 | 2026-11-15 | 已实现（按 0.0.18 代码补记；关联 ADR 85 决策 8） |
@@ -387,7 +390,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 82 | [82. 项目目标与定时 / 事件驱动推进](./82-project-objectives-and-watches.md) | 2026-09-24 | 2026-11-15 | Accepted（`watches` 仅限本机；`act` 写盘受资源 claim 锁约束；为用户目标持续委派锚点） |
 | 83 | [83. 模型分工：档位 + 角色，用户说了算，开任务时冻结](./83-model-routing-by-role.md) | 2026-09-24 | 2026-11-15 | Accepted（三层切换：30 重试 / 83 边界切换 / 99 主 Bot 重基；`work_session` 冻结；`effort` 对齐） |
 | 84 | [84. 机器人列表壳：工作台不再是页面，应用本身就是机器人列表](./84-bot-list-shell.md) | 2026-09-26 | 2026-12-03 | Accepted（Bot 列表壳与资源窗口；侧栏任务树、主对话任务流、工作台和汇总条见 ADR 134 / 135）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) Bot 详情记忆分区 |
-| 85 | [85. 项目代理的宿主、输入与多入口（0.1.0 落地边界）](./85-project-agent-hosts-inputs-and-surfaces.md) | 2026-09-26 | 2026-12-03 | Accepted（后台网页走 L2 + `web_fetch`；展示交接部分被 ADR 87 2026-11-09 修订取代)。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 记忆档案迁移、降级和统一策略。[ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)退役 Quick Chat 浮窗与全局快捷键，保留旧设置读取兼容。Item #108 决策 1、2、13 及诊断导出补充耐久交付、三态待办探测与跨端队列和受阻投影。[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) 补充直接回合的本机审批、持久恢复、停止及可准入 Web 工具。 |
+| 85 | [85. 项目代理的宿主、输入与多入口（0.1.0 落地边界）](./85-project-agent-hosts-inputs-and-surfaces.md) | 2026-09-26 | 2026-12-03 | Accepted（展示交接部分被 ADR 87 2026-11-09 修订取代)。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 记忆档案迁移、降级和统一策略。[ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)退役 Quick Chat 浮窗与全局快捷键，保留旧设置读取兼容。Item #108 决策 1、2、13 及诊断导出补充耐久交付、三态待办探测与跨端队列和受阻投影。[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) 补充直接回合的本机审批、持久恢复、停止及可准入 Web 工具。 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接决策 5 Browser 目标与角色。 |
 | 86 | [ADR 86：已持久化对话的批量读取](./86-batched-persisted-conversation-reads.md) | 2026-10-02 | 2026-11-15 | Accepted（热会话读写优先走 ADR 104-progressive / 121；批量/目录读取继续复用） |
 | 87 | [87. 用户回合可展开的实时过程](./87-user-turn-live-process-presentation.md) | 2026-10-05 | 2026-11-15 | Accepted（D1–D11 已接受并部分取代 ADR 85；修正 D1 对 ADR 111 引用；V01–V17 待验证） |
 | 88 | [88 项目代理连续执行与结果交付方案](./88-project-agent-execution-continuity.md) | 2026-10-07 | 2026-11-25 | Accepted（ADR 137 修订 §7.1 的联网只读核验下限；ADR 138 修订终态发射与失败暂挂；§7.2、§11.2、§21.2、§22 见正文） |
@@ -437,7 +440,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 126 | [ADR 126：执行资源 claim 的受控闭包、unknown 保留与隔离逃生](./126-execution-resource-claim-closure-and-unknown-retention.md) | 2026-11-09 | 2026-11-15 | Accepted（2026-11-15 与 ADR 127 一并转正，部分取代 ADR 116 / 124；尚未实现与发布验收） |
 | 127 | [ADR 127：未知执行结果的对账协议、策略化自主收口与资源范围收敛](./127-unknown-outcome-reconciliation-and-delegated-resolution.md) | 2026-11-09 | 2026-11-15 | Accepted（仅保留 `ask` / `bot_verified` 两档，`auto` 取消；部分取代 ADR 116 / 124；未实现） |
 
-### 128–148 Rust Core、宿主体验与项目运行治理
+### 128–149 Rust Core、宿主体验与项目运行治理
 
 | 编号 | 文件 | 创建 | 最后更新 | 读取 |
 |---|---|---|---|---|
@@ -459,16 +462,17 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 142 | [ADR 142：渠道本地月度支出预算、生产计费与隔离浏览器校准](./142-channel-local-monthly-spend-budget-and-isolated-sync.md) | 2026-11-30 | 2026-11-30 | Accepted（渠道组本地预算、三条 Rust 生产计费、跨端同源、Gemini 429 归因与 Desktop 隔离校准。实现和发布验收另记） |
 | 143 | [ADR 143：子 Agent 主动汇报、结构化问询与主 Bot 自主升级](./143-worker-parent-autonomous-escalation-and-coordination.md) | 2026-11-30 | 2026-12-03 | Accepted（项目主人正式接受 D1–D7。承接 ADR 91 / 110 / 111 / 138 / 141，确立非阻塞通知、结构化阻塞问询、同一身份升级与回灌、独立防循环及同源协同记录。当前 RC.47 发版完成后按 Phase 1–3 实施，验收另记） |
 | 144 | [ADR 144：平台托管的默认 Git Worktree 隔离与多仓目标绑定](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) | 2026-12-02 | 2026-12-03 | Accepted（Item #120 `e1586`。Git 写任务默认独立 worktree，结构化目标与基线，非静默阻塞，实际写作用域与同仓资源 Claim，安全合回及清理。分期实现与发布验收另记）。[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) 补充主 Bot 与各 Worker 的对称资源 Claim 和双向避让。 |
-| 145 | [ADR 145：主 Bot 全量工具权限与自主分流](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) | 2026-12-02 | 2026-12-03 | Accepted（Item #127 `e1621`。主聊天与 Matter 直接执行、共享授权与 Evidence、资源 Claim、自主分流和回复内过程。分期实现与发布验收另记） |
-| 146 | [ADR 146：内置全局 Peer Bot 与跨项目总控架构](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #138 `e1906`。UUID 与受管沙箱、共享显隐/置顶、只读跨项目总览、强制审批代建与用户记忆隔离。配套 [Desktop / Native TUI 设计](../../design/product/peer-global-bot-design.md)，rc.51 分期实施与验收） |
-| 147 | [ADR 147：统一任务手册（Matter 2.0）](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #148 `e2040`。Core 逐项有据验收、统一活动与寻址、跨端输入与有据交付，rc.51 三期实施。配套 [Desktop / Native TUI 设计](../../design/product/peer-matter-dossier-2-0-design.md)） |
-| 148 | [ADR 148：持久化 AI 同事工作台](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #150 `e2073`。消隐壳与三层工作台、在线态、三决策、群聊、Pages、Routines、Vault 随 rc.51 合批。[Desktop / Native TUI 2.0 设计](../../design/product/peer-persistent-workspace-2-0-design.md)，实现与验收另记） |
+| 145 | [ADR 145：主 Bot 全量工具权限与自主分流](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) | 2026-12-02 | 2026-12-03 | Accepted（Item #127 `e1621`。主聊天与 Matter 直接执行、共享授权与 Evidence、资源 Claim、自主分流和回复内过程。分期实现与发布验收另记） [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接D1/D3/D5 的 Browser 投影。 |
+| 146 | [ADR 146：内置全局 Peer Bot 与跨项目总控架构](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #138 `e1906`。UUID 与受管沙箱、共享显隐/置顶、只读跨项目总览、强制审批代建与用户记忆隔离。配套 [Desktop / Native TUI 设计](../../design/product/peer-global-bot-design.md)，rc.51 分期实施与验收） [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接Global Bot 浏览器授权。 |
+| 147 | [ADR 147：统一任务手册（Matter 2.0）](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #148 `e2040`。Core 逐项有据验收、统一活动与寻址、跨端输入与有据交付，rc.51 三期实施。配套 [Desktop / Native TUI 设计](../../design/product/peer-matter-dossier-2-0-design.md)） [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接冻结截图与逐项核验。 |
+| 148 | [ADR 148：持久化 AI 同事工作台](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #150 `e2073`。消隐壳与三层工作台、在线态、三决策、群聊、Pages、Routines、Vault 随 rc.51 合批。[Desktop / Native TUI 2.0 设计](../../design/product/peer-persistent-workspace-2-0-design.md)，实现与验收另记） [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接D4/D7 的 BrowserOriginScope。 |
+| 149 | [ADR 149：Browser Use 2.0 统一 Rust CDP 与多模态验收](./149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级，Item #154 e2143，rc.51。九项能力、三目标、四线图像、Vault Origin 与 D8 候选门。） |
 
 ## 维护
 
 2026-11-06 起，修改和新增功能先过本页，再写代码。细则见 [change-intake.md](../../playbook/change-intake.md)。
 
-新增一篇 ADR 时，使用还没有被占用的编号（当前从 `148+` 顺延），并在同一天给本页目录加一行。修订一篇 ADR 时，改那篇的「最后更新」，写明新增、删减、修复或优化了什么，以及哪一条款被替代，同时改本页对应行。禁止复用已有编号或回填历史缺号。不要因为本页写了「页头已接受 / Accepted」，就把它说成发布验收已经通过。
+新增一篇 ADR 时，使用还没有被占用的编号（当前从 `150+` 顺延），并在同一天给本页目录加一行。修订一篇 ADR 时，改那篇的「最后更新」，写明新增、删减、修复或优化了什么，以及哪一条款被替代，同时改本页对应行。禁止复用已有编号或回填历史缺号。不要因为本页写了「页头已接受 / Accepted」，就把它说成发布验收已经通过。
 
 2026-11-06 本轮落实既有 ADR 95 / 96 / 120 的输入排序、有序持久化及统一恢复事实；各原文新增日期补充，未新增编号，既有权限、Evidence、存储所有权边界保持。实施与逐项验收见 [persisted-turn-recovery.md](../../playbook/v0.1.0/persisted-turn-recovery.md)。
 

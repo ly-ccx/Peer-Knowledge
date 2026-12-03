@@ -1,7 +1,7 @@
 # TUI 与 Desktop 共享运行时与宿主治理
 
 创建时间：2026-07-23
-最后更新：2026-11-29（对齐 ADR 129 / 131 原生 CLI 契约、ADR 133 双宿主终局与 ADR 136 渠道退役；归档 2026-07 Provider wire 缺口映射）
+最后更新：2026-12-03（登记 Browser Use 2.0）
 状态：架构总览 / 长期治理基线  
 关联代码仓：`peer_agent`
 
@@ -127,7 +127,7 @@ Provider 配置与 ADR 136 同步：Qoder 本机 CLI、Gemini OAuth / Code Assis
 | Goal store / runner | ★★★★☆ | goal-plan-store + goal-runner | 宿主 adapter / 面板 / worker 接线 |
 | 权限 / Hook 语义 | ★★★★☆ | grant / evidence 语义 | UI 确认交互 |
 | UI / 会话渲染 | ★☆☆☆☆ | — | OpenTUI vs Electron React |
-| 可视浏览器控制 | — | — | Desktop-only `browser_*` |
+| 可视浏览器控制 | — | — | 旧可见 guest 的 Desktop-only 工具，2.0 见 §5.2 |
 
 ---
 
@@ -164,7 +164,7 @@ Provider 配置与 ADR 136 同步：Qoder 本机 CLI、Gemini OAuth / Code Assis
 
 ### 5.2 工具投影与本地能力
 
-以 `desktop-cli-local-capability-parity.md` 为准。
+通用规则见[能力对齐](desktop-cli-local-capability-parity.md)。Browser Use 2.0 按 [ADR 149](../decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 在 Rust Core 共享九项能力，按角色、目标、宿主及授权投影。Native 默认 managed，可见预览、Design Mode 与 GUI 接管由 Desktop 提供。
 
 **必须共享（非可视语义）：**
 
@@ -175,7 +175,7 @@ Provider 配置与 ADR 136 同步：Qoder 本机 CLI、Gemini OAuth / Code Assis
 - `request_user_input`
 - Skill / MCP（注册表共享，生命周期可适配）
 
-**Desktop 专属：**
+**旧 Desktop 可见 guest 工具（迁移前）：**
 
 - `browser_navigate` / `browser_click` / `browser_type` / `browser_screenshot` / `browser_read_dom`  
   语义依赖可视 Workbench webview，CLI 不得用无头浏览器冒充

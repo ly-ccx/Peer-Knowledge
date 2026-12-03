@@ -1,7 +1,9 @@
 # 70. L1 内嵌浏览器动作面扩展（hover / scroll / key / drag）
 
+> **2026-12-03 · Browser Use 2.0**　决策一至六中四动作的宿主及实现。scroll/hover 各自独立，key/drag 进入高风险 interact 的具名变体。保留分动作 schema、键白名单、跨 frame 安全失败与脱敏审计。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
+
 创建时间：2026-09-01
-最后更新：2026-11-15（明确引用消歧为 [ADR 59-browser](59-browser-panel-reveal-capability.md)）
+最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（明确引用消歧为 [ADR 59-browser](59-browser-panel-reveal-capability.md)）
 
 ## 状态
 

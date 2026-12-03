@@ -1,7 +1,9 @@
 # 59. Browser 面板主动打开与可见工作现场闭环
 
+> **2026-12-03 · Browser Use 2.0**　条款一至六的自动展开及独占 IPC。显式查看进入同一目标的 Tier 2；幂等 reveal、并发合流、同会话可见 ack 和后台不夺焦点继续适用。无 GUI 返回不可见，打开面板不授联网许可。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
+
 创建时间：2026-08-03
-最后更新：2026-11-15（补充重号消歧说明，并标注受 ADR 66 / 72 / 85 / 109 收窄的适用范围）
+最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（补充重号消歧说明，并标注受 ADR 66 / 72 / 85 / 109 收窄的适用范围）
 
 > [!NOTE] 重号消歧
 > 历史并发编写导致编号 `59` 同时对应 [59-browser-panel-reveal-capability.md](59-browser-panel-reveal-capability.md)（本篇，Browser 面板主动打开与可见工作现场闭环）与 [59-appshots-capability-boundary.md](59-appshots-capability-boundary.md)（Appshots 能力边界）。外部引用 `ADR 59` 时必须附带完整文件名以免混指。

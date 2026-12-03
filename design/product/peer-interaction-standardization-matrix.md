@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## ADR 149 Browser Use 2.0（2026-12-03，rc.51 待实施验收）
+
+P52 / E09。Tier 2 分列实际目标、可见性、截图与实时页；Tier 3 核验停稳、人工控制、交还、强制重观测及撤权。拾取只入原 Bot 草稿。Paper/Obsidian 真实 guest、DOM 和 PTY 回执随候选登记。 [ADR 149](../../knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)
+
 ## ADR 148 持久化同事工作台（2026-12-03，待实施与验收）
 
 确认空闲零占位；四锚点、团队与群、探视卡、三层工作台、原位三决策及 Pages/Routines/Vault 共用 Core 状态。核对群来源与 Vault 回链、旧记录、失权、持久回执、无损新对话。覆盖 P02–P04/P06/P07/P10/P12/P16/P17/P24/P56–P59，完成双主题与 Native PTY 后登记候选。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) · [Desktop / Native TUI 2.0 设计](./peer-persistent-workspace-2-0-design.md)

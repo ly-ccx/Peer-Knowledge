@@ -1,8 +1,10 @@
 # ADR 145：主 Bot 全量工具权限与自主分流
 
+> **2026-12-03 · Browser Use 2.0**　D1/D3/D5 的 Browser 例外。主 Bot 可在直做回合投影获准的 Browser 能力，委托需重新准入。审批、Claim、unknown 与结果留在原调用或相应 Matter/Run。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
+
 创建时间：2026-12-02
 
-最后更新：2026-12-03（增补与 ADR 147 的衔接）
+最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-12-03（增补与 ADR 147 的衔接）
 
 状态：Accepted（项目主人在 Item #127 `e1621` 接受主 Bot 工具权限平等、自主分流及工程和体验护栏。Peer-Agent 分期实现、合流和发布验收另记）
 
