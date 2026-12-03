@@ -1,7 +1,7 @@
 # ADR 文档图谱
 
 创建时间：2026-11-06
-最后更新：2026-12-03（登记 Item #156 / #157 的 ADR 150，同步 Item #159 的 ADR 131 目录锁修订）
+最后更新：2026-12-03（登记 Item #156 / #157 的 ADR 150，同步 Item #159 的 ADR 131 目录锁与 Item #160 的 ADR 149 受管出站代理修订）
 
 > 这是 `knowledge/decisions/` 的索引，不是一条新的架构决定。
 > 2026-11-15 全量跨 ADR 对齐以 `7600b00` / `923fb71` 为历史基线；原生 CLI 与现行双宿主决策已纳入下列目录。
@@ -287,7 +287,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`146-builtin-global-peer-bot-and-cross-project-concierge.md`](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #138 `e1906` 正式接受内置全局 Bot 四项产品决定。配套 [Frost v2 与 Native TUI 2.0 设计](../../design/product/peer-global-bot-design.md)。实施和验收按 D8 登记。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 衔接范围见原文增补。 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接浏览器准入与证据。 |
 | [`147-unified-matter-dossier-default-intake-and-verified-closure.md`](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #148 `e2040` 批准任务手册默认立单、有据关闭、统一因果活动、所有入口同源、交付物胶囊及 Native 同源输入。配套 [Frost v2 与 Native TUI 2.0 设计](../../design/product/peer-matter-dossier-2-0-design.md)。 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接浏览器准入与证据。 |
 | [`148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md`](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #150 `e2073` 批准 D1–D8；[Desktop / Native TUI 2.0 设计](../../design/product/peer-persistent-workspace-2-0-design.md)。ADR 147 的项目 Core 前驱，Desktop 与 Native 分别合批，G01–G14 与原 12 门共同约束 rc.51。 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接D4/D7 持久规则资格。 |
-| [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | 2026-12-03 | 2026-12-03 | Item #154 e2143 接受 D1–D8，rc.51 分期实施，M01–M11 与 P01–P08 的候选回执另记。 |
+| [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | 2026-12-03 | 2026-12-03 | Item #154 e2143 接受 D1–D8，rc.51 分期实施，M01–M11 与 P01–P08 的候选回执另记。Item #160 补充 `managed_isolated` 认证回环出站代理与防 DNS Rebinding 边界。 |
 
 ## 过时引用
 
@@ -467,7 +467,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 146 | [ADR 146：内置全局 Peer Bot 与跨项目总控架构](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #138 `e1906`。UUID 与受管沙箱、共享显隐/置顶、只读跨项目总览、强制审批代建与用户记忆隔离。配套 [Desktop / Native TUI 设计](../../design/product/peer-global-bot-design.md)，rc.51 分期实施与验收） [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接Global Bot 浏览器授权。 |
 | 147 | [ADR 147：统一任务手册（Matter 2.0）](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #148 `e2040`。Core 逐项有据验收、统一活动与寻址、跨端输入与有据交付，rc.51 三期实施。配套 [Desktop / Native TUI 设计](../../design/product/peer-matter-dossier-2-0-design.md)） [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接冻结截图与逐项核验。 |
 | 148 | [ADR 148：持久化 AI 同事工作台](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #150 `e2073`。消隐壳与三层工作台、在线态、三决策、群聊、Pages、Routines、Vault 随 rc.51 合批。[Desktop / Native TUI 2.0 设计](../../design/product/peer-persistent-workspace-2-0-design.md)，实现与验收另记） [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接D4/D7 的 BrowserOriginScope。 [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) D1/D5 衔接群聊与 Routine。 |
-| 149 | [ADR 149：Browser Use 2.0 统一 Rust CDP 与多模态验收](./149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级，Item #154 e2143，rc.51。九项能力、三目标、四线图像、Vault Origin 与 D8 候选门。） [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) D2/D5 衔接 Browser 原生能力边界。 |
+| 149 | [ADR 149：Browser Use 2.0 统一 Rust CDP 与多模态验收](./149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级，Item #154 e2143，rc.51。九项能力、三目标、四线图像、Vault Origin 与 D8 候选门。Item #160 补充 `managed_isolated` 认证回环出站代理与防 DNS Rebinding 边界。） [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) D2/D5 衔接 Browser 原生能力边界。 |
 | 150 | [ADR 150：可插拔多 Runtime 与四层统一用量监控](./150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级，Item #156 `e2150`、#157 `e2152`。rc.52 优先实施 R1。演进 ADR 135 §4，补齐 ADR 76 Client，衔接 ADR 142 / 25 的预算与账本，代码候选另验。） |
 
 ## 维护
