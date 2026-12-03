@@ -1,5 +1,9 @@
 # Peer 当前产品改造计划
 
+## ADR 150 多 Runtime 与统一用量（2026-12-03，rc.52 R1 待实施验收）
+
+R1 由 E08 承接设置与 Bot 绑定，E04 承接真实审批，E15 接统一用量；R2 经 E11 对齐 Native 命令、异构群与限流接棒。E13 按各期候选登记 R01–R07 及恢复实证。 [ADR 150](../../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
+
 ## ADR 149 Browser Use 2.0（2026-12-03，rc.51 待实施验收）
 
 E09 在 Phase 2 接入 Tier 2/3、元素批注与同目标停稳；E13 在最终列车候选对照 12 靶场、22 项历史回归、11 项零容忍门和 8 项 Phase 0 定标的 SLO。 [ADR 149](../../knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)
@@ -79,7 +83,7 @@ P14，`237b4ae5` 完成普通回复与生成控件动作归属的 Electron 专�
 `4e3d1cb7` 已接 `/result N` 的固定摘要和有界初始条件表格。使用既有任务报告、焦点和工作区归属，实际终端渲染覆盖翻页、退出和错误作用域。CLI exec、Remote 与完整产品验收继续按 [IUI 台账](../../playbook/v0.1.0/interactive-results.md) 推进。
 
 创建时间：2026-10-23
-最后更新：2026-12-03（登记 Browser Use 2.0）
+最后更新：2026-12-03（登记 ADR 150 多 Runtime 与统一用量）
 
 > 状态：当前改造的分解与排序基线；已补齐全产品页面/组件交互状态及 UI/动效/过渡覆盖矩阵。E02–E04 P0、E05–E06、E07–E08、E09–E10、E11–E12 及 E15–E17 本批消费者已在隔离分支落地并完成内容/diff 审阅；候选验证待发布。其他工作包继续待实现/待核；历史分批交付不等于合入开发线；本轮按用户授权合并全部开放 PR，状态见下节。不安装或发布。
 > 定位：[路线图](peer-product-roadmap.md)决定押什么，[改造总纲](peer-transformation-charter.md)锁壳层与阶段，本文把当期体验收敛拆成有依赖和退出条件的工作包。产品方向仍以[北极星](peer-product-alignment.md)为准。
@@ -266,7 +270,7 @@ Peer 已进入 **0.1.0 项目代理闭环的收敛期**。机器人壳、任务�
 | Frost 共享实现 | tokens、motion、focus scope、SettingsGroup、滚动策略已存在 | 补契约覆盖与调用方收敛，避免再引组件库或复制上游令牌 |
 | 记忆、目标、主动性 | 0.1.0 已有实现；来源、撤回、触发与静默契约存在 | 按真实日用闭环核对，优先表达可理解的来源和控制 |
 | TUI、CLI、远程 | 共享 Runtime 与相关发布/修复记录存在 | 语义一致、宿主适配；0.1.0 远程只看/发消息，批准仍回电脑 |
-| Browser/Computer Use、ACP | 既有 Provider/宿主入口与专题计划 | Browser 已按 ADR 149 入 rc.51；Computer Use 混合架构在其后预研，ACP 单独核对 |
+| Browser/Computer Use、ACP | 既有 Provider/宿主入口与专题计划 | Browser 已按 ADR 149 入 rc.51；rc.52 优先多 Runtime R1，通用 ACP 随 R2，Computer Use 与 OS 沙箱随后预研 |
 
 ## 5. 按整条用户旅程收敛
 

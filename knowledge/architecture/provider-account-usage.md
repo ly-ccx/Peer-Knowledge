@@ -1,8 +1,12 @@
 # 渠道账户余额与用量
 
 创建时间：2026-09-05
-最后更新：2026-09-05
+最后更新：2026-12-03（登记 ADR 150 多 Runtime 与统一用量）
 状态：实现与自动回归完成；受控 UI 样式方向已确认（A 级协议扩展，真实账户联调未验证）
+
+## 统一读模型（2026-12-03）
+
+D4 将既有账号查询和预算观察汇入 Core 的 `usage.snapshot` / `UnifiedUsageSnapshot`。Core 持久化 `accountScope` 与 `accountUsageRevision`，跨端只投影同代快照。L1 实时账本、L2 日志估算、L3 官方订阅窗口、L4 厂商实账与月预算保留独立口径。下文记录原实现，迁移与实机验收按 rc.52 候选登记。 [ADR 150](../decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
 
 ## 边界
 

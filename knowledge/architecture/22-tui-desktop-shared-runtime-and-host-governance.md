@@ -1,7 +1,7 @@
 # TUI 与 Desktop 共享运行时与宿主治理
 
 创建时间：2026-07-23
-最后更新：2026-12-03（登记 Browser Use 2.0）
+最后更新：2026-12-03（登记 ADR 150 多 Runtime 与统一用量）
 状态：架构总览 / 长期治理基线  
 关联代码仓：`peer_agent`
 
@@ -165,6 +165,8 @@ Provider 配置与 ADR 136 同步：Qoder 本机 CLI、Gemini OAuth / Code Assis
 ### 5.2 工具投影与本地能力
 
 通用规则见[能力对齐](desktop-cli-local-capability-parity.md)。Browser Use 2.0 按 [ADR 149](../decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 在 Rust Core 共享九项能力，按角色、目标、宿主及授权投影。Native 默认 managed，可见预览、Design Mode 与 GUI 接管由 Desktop 提供。
+
+rc.51（ADR 146–149）发版后，rc.52 优先实施多 Runtime Phase R1 与统一用量监控。随后预研 Computer Use 混合架构、OS 级执行沙箱与确定性 Hooks，正式 ADR 从 151+ 顺延。Desktop、Native CLI/TUI 共用 Core 引擎目录、冻结身份和 `usage.snapshot`，隔离账单浏览器由 Desktop 采集已确认的锚点。 [ADR 150](../decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
 
 **必须共享（非可视语义）：**
 

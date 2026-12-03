@@ -1,9 +1,11 @@
 # ADR 76：Peer 作为 ACP Agent
 
 日期：2026-09-08
-最后更新：2026-11-15（状态规范标注为 `Accepted`，与 [ADR 48-provider](48-provider-model-options.md) / [ADR 83](83-model-routing-by-role.md) 选项契约保持一致）
+最后更新：2026-12-03（衔接 ADR 150）。上次登记：2026-11-15（状态规范标注为 `Accepted`，与 [ADR 48-provider](48-provider-model-options.md) / [ADR 83](83-model-routing-by-role.md) 选项契约保持一致）
 状态：Accepted（实施边界已确定；实际打包与实测验收按各自发版记录独立追踪）
 级别：A（新增外部协议与授权交互适配）
+
+> **2026-12-03 · 多 Runtime**　角色承接。D2 在 Phase R2 定义 Peer 作为 ACP Client 驱动外部 agent；本文的 `peer acp` Server 入口、能力声明及权限语义继续有效。 [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
 
 ## 目标与非目标
 

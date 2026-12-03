@@ -3,7 +3,7 @@
 > **2026-11-29 ADR 140 契约对齐。** §3 的 Bot 抽屉内接入记忆四区和 ReplyContext 定位。§4 的可插拔执行器保持各自授权和事实边界，ADR 140 的 `DelegatedWorkContext` 快照只覆盖原生 Worker。外部 CLI 记忆交接须单独定案。[ADR 140 §3.4](./140-bot-layered-readable-memory-and-long-term-governance.md#34-原生-worker-快照消费与撤销穿透) · [§3.6](./140-bot-layered-readable-memory-and-long-term-governance.md#36-desktop-治理定位与真实可观测性)
 
 创建时间：2026-11-25  
-最后更新：2026-12-03（关联 ADR 146）。原记录 2026-12-02（关联 ADR 145 主 Bot 直接工具过程与原生执行，§4.2 关联 ADR 144。2026-12-01 §2.1 同步已合入的方案 A 探头猫）
+最后更新：2026-12-03（衔接 ADR 150）。上次登记：2026-12-03（关联 ADR 146）。原记录 2026-12-02（关联 ADR 145 主 Bot 直接工具过程与原生执行，§4.2 关联 ADR 144。2026-12-01 §2.1 同步已合入的方案 A 探头猫）
 状态：Accepted（阶段 1 桌面端视觉、侧栏与内联任务流体验授权立即实施；阶段 2–4 多 CLI 执行器适配按本 ADR 架构边界分期落地，代码实施与发布验收另记）  
 级别：A（产品核心视觉身份、Bot ↔ Worker 跨区域流转契约、Rust Core Control Plane 与外部 Coding Agent CLI 执行器隔离与核验边界）  
 关联：
@@ -21,6 +21,8 @@
 ---
 
 **内置全局 Bot。** [ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) D1 / D6 复用方案 A 的 19° 探头猫和外观工坊，冻结 Peer 的默认组合。跨项目代建审批与真实结果在主对话内交还。
+
+> **2026-12-03 · 多 Runtime**　§4 及 Phase 2–4 的后续实施依 D1–D6：在已准入的 Bot 直聊和 Worker episode 双驱动点接入 HarnessRuntime，Codex 首选 App-Server，补齐 ACP Client 与四层统一用量监控。§2–3 的猫头像、角标及内联呈现继续适用。 [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
 
 ## 1. 背景与待解问题
 

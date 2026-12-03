@@ -1,7 +1,9 @@
 # Runtime Usage Ledger
 
 - 创建时间：2026-06-25
-- 最后更新：2026-11-15（跨 ADR 对齐：明确 `requests.jsonl` 与 [ADR 115](115-input-prediction-and-draft-boundary.md) `input_prediction` 账本物理隔离）
+- 最后更新：2026-12-03（衔接 ADR 150）。上次登记：2026-11-15（跨 ADR 对齐：明确 `requests.jsonl` 与 [ADR 115](115-input-prediction-and-draft-boundary.md) `input_prediction` 账本物理隔离）
+
+> **2026-12-03 · 多 Runtime**　计量承接。D4 将 runtime turn 账本作为 UnifiedUsageSnapshot 的 L1 来源，经可重建索引与 L2 日志去重；L3 订阅窗口、L4 实账与预算分别展示。原始 JSONL、scope 与恢复契约继续有效。 [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
 
 ## Status
 

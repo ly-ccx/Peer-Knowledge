@@ -1,7 +1,7 @@
 # ADR 135 工程实施文档：自然绘本猫形象、直观 Bot ↔ Worker 流转与可插拔 CLI 执行器
 
 > 创建时间：2026-11-25  
-> 最后更新：2026-12-02（Item #130 修订 M1 配色、配饰及兼容验收）\
+> 最后更新：2026-12-03（§7 衔接 ADR 150）。上次登记：2026-12-02（Item #130 修订 M1 配色、配饰及兼容验收）\
 > 状态：可执行实施规范（供 Codex 直接按模块落地与验收）  
 > 对应决策：[ADR 135：自然绘本猫形象体系、主对话内联任务流与可插拔 CLI 执行器](../decisions/135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md)  
 > 关联代码仓：`/Users/yinliang/.codex/worktrees/native-rust-cli/Peer-Agent`（本地分支 `codex/native-rust-cli`）  
@@ -434,7 +434,7 @@ export function ReplyTaskReferences({ messages, workIndex, i18n, onOpen }: {
 
 ## 7. Phase 2–4 完整技术蓝图：可插拔多 CLI 执行器架构
 
-本节供 Phase 2 及后续迭代直接按契约实施（Phase 1 不需修改 Rust crate）。
+本节留存 2026-11-25 的 Phase 2–4 蓝图。自 2026-12-03 起，直聊与 Worker 双驱动、外部协议、用量与验收按 [ADR 150](../decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) D1–D8 实施。Phase 1 的头像与流转基线继续适用。
 
 ### 7.1 Protocol 层扩展（`packages/protocol/src/executor.ts`）
 ```ts

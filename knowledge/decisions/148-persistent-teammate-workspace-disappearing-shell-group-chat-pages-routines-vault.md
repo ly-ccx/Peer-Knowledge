@@ -4,7 +4,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-03（衔接 ADR 149）
+最后更新：2026-12-03（衔接 ADR 150）。上次登记：2026-12-03（衔接 ADR 149）
 
 状态：Accepted（项目主人在 Item #150 `e2073` 批准完整架构立项与 rc.51 合批范围。实现、候选验收与发布另行登记）
 
@@ -13,6 +13,8 @@
 基线：Peer-Knowledge `origin/main` `e7c21c4a73cc3b8204db565bef9c5d3c7058a237`，Peer-Agent `origin/PeerAgent/rc-51-train` `8ab7595fd5ff241ddb391ef52c85b74ed8285a3c`。下文「源码基线」登记现状。D1–D8 的新增类型、字段、工具与接口为实施契约。
 
 配套见 [Frost v2 Desktop 与 Native TUI 2.0 设计](../../design/product/peer-persistent-workspace-2-0-design.md)及[产品对齐](../../design/product/peer-product-alignment.md)。产品研究参考 xAI 关于同事名册、在做状态、按需观察和主动工作的设计复盘与发布演示。Peer 采用自有 Frost 视觉、原生权限及工作区隔离。[官方设计复盘](https://grok.com/news/designing-grok-bot) · [官方发布及演示](https://grok.com/news/introducing-grok-bot)
+
+> **2026-12-03 · 多 Runtime**　D5/D7 衔接。群成员可各用已准入的驱动；speaker、Routine 调度、Vault 规则及 Matter 验收仍由 Core 管理。 [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
 
 ## 决策兼容面
 

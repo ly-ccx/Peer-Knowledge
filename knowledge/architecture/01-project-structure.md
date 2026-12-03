@@ -1,7 +1,7 @@
 # Peer Agent 工程结构设计
 
 创建时间：2026-06-10
-最后更新：2026-12-03（登记 Browser Use 2.0）
+最后更新：2026-12-03（登记 ADR 150 多 Runtime 与统一用量）
 
 > [!NOTE]
 > [ADR 129](../decisions/129-native-rust-cli-and-ratatui.md) 确立 Rust / Ratatui CLI，[ADR 133](../decisions/133-unified-rust-core-and-dual-host-architecture.md) 确立 CLI 与 Desktop 共用唯一 Rust Core。Desktop 经受管 `peer core` 连接同一内核，嵌入式 JS/TS Runtime SDK 已退出产品执行链。公开包退场依 ADR 133 §2.4。跨语言资源、共享磁盘与 conformance 依 [ADR 131](../decisions/131-native-cli-contract-storage-and-recovery.md)，权限、Evidence、上下文准入与数据真源沿用原契约。
@@ -207,6 +207,8 @@ UI 组件可以复用品牌和基础体验。
 [ADR 148](../decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 规划同事工作台。调度驻留 `peer-core-rpc` 的 daemon 模块，`peer-project-agent` 负责实体协调，`peer-store` 持久群、文档和规则，Desktop 与 Native 复用同一协议和审批链。
 
 [ADR 149](../decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 规划 `crates/peer-browser` 持有目标、受限 CDP、观测、动作与进程回收；`peer-runtime` 接入 BrowserProvider 与四线编码。Desktop Main 经认证通道适配可见 guest，Native 可独立使用受管目标。
+
+rc.51（ADR 146–149）发版后，rc.52 优先实施多 Runtime Phase R1 与统一用量监控。随后预研 Computer Use 混合架构、OS 级执行沙箱与确定性 Hooks，正式 ADR 从 151+ 顺延。两个已准入回合驱动点共享 Rust HarnessRuntime，Core 维护 JSONL 派生索引与统一用量快照。 [ADR 150](../decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
 
 `peer-runtime`、`peer-store` 和 `peer-project-agent` 持有共享执行、存储与协调语义。`peer-core-rpc` 承接受管进程的有界 RPC；支持本机 UDS / Named Pipe daemon 和 `--stdio` 托管传输。两种传输装配同一 Rust 内核，并沿同一数据根和租约约定。凭据经独立的 `peer-credential-helper` 访问系统安全存储，MCP Vault 见 [ADR 132](../decisions/132-mcp-vault-and-native-oauth.md)。
 
