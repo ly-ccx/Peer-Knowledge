@@ -2,7 +2,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-03（衔接 ADR 150）
+最后更新：2026-12-03（Item #160 补充 managed_isolated 认证回环出站代理边界）
 
 状态：Accepted。主人于 Item #154（`e2143`）批准完整方案、既有认证桥、测试基准及列车排期。Phase 0–3 纳入 `PeerAgent/rc-51-train`，随 ADR 146/147/148 合批，目标 `v0.1.0-rc.51`。代码实施、实机结果和发布回执按候选另记。
 
@@ -41,6 +41,12 @@ Amend：38 的动态页面关联、46 的目标身份、85 决策 5、145 D1/D3/
 | `AxSnapshotEngine` / `ActionExecutor` | 按 D3 合并 AX 与生成引用。语义优先，派发前复核稳定性、命中、授权、当前 owner。已派发后丢失确认即记 unknown，保留原 Grant、toolCall、Evidence 与 Claim，按 ADR 126/127 对账，零自动重放 |
 | `TargetManager` / `ProcessReaper` | 按所有者合并并发启动，先登记准备中的资源。managed 进程树由 Unix Process Group 或 Windows Job Object 约束。正常结束、启动半途失败、Core 被杀和重启恢复都须按进程身份及目录所有权完成回收。命名目录按用户显式删除。用户 Chrome 只解绑，禁止杀进程或关闭其窗口、标签 |
 
+仅 `managed_isolated` 使用认证回环出站代理。Rust Core 在 `crates/peer-browser` 内为每个受管实例独占绑定 `127.0.0.1:0`，由 `TargetManager` / `ProcessReaper` 随实例确定性关闭连接、回收监听端口并作废凭据。`embedded_workbench` 的 `HostBridgeCdpTransport` 保持零新增本机监听端口。`explicit_attach` 严禁修改用户个人 Chrome 的代理设置。
+
+Core 为每个实例生成独立的高熵一次性代理认证凭据，严禁写入 Chromium 启动参数（argv）。Core 通过 CDP `Fetch.enable(handleAuthRequests: true)` 接收认证挑战，仅对来源为 `Proxy` 且匹配本实例代理端点的挑战调用 `Fetch.continueWithAuth`，或经进程内受限通道按需交付。代理地址、端口、凭据及底层帧均禁止进入工具回执、日志或 Evidence。
+
+受管 Chromium 启动时必须设置 `--proxy-server=http://127.0.0.1:<port>`、`--proxy-bypass-list=<-loopback>`、`--disable-quic` 与 `--host-resolver-rules="MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"`。受管流量须经代理，禁止直连回环或私网、经 UDP/QUIC 绕行或向本地解析器泄漏原始 DNS 查询。代理不可用时拒绝出站。
+
 ## D2 · 三类目标与默认路由
 
 | targetKind | 默认入口与可见事实 | Profile、停止与失效 |
@@ -78,6 +84,8 @@ Chrome 136 起默认数据目录忽略远程调试 port/pipe 启动参数，独�
 | `browser_transfer` | `local.browser.transfer` | `L3_external_write`，仅本次/拒绝 | 上传仅用已批准路径并复核物理文件身份。下载限定会话目录，校验替换、链接/reparse point、大小、MIME、SHA-256，回收部分文件。可执行文件/脚本额外确认，不自动打开或发送原件 |
 
 ADR 148 的 `project-runtime/bot-access.sqlite` 扩展结构化 `BrowserOriginScope(scheme, host, port, target_kind, profile_id)`。规范化 scheme、host、有效端口，按 Bot、capability、受控 Profile、风险、revision 与期限精确匹配；无稳定或可核验范围的 session 操作仅本次。拒绝通配、自由前缀、裸 PageId。每次新 tab、跨源 frame、301/302/脚本重定向及派发前复核；未经准入不向新源发起效果。仅 HTTP(S) 仍须通过地址政策，私网/本地预览独立准入，阻断应用协议、未准入子资源与弹窗逃逸。
+
+对 `managed_isolated`，每次上游建连前，代理须先验证实例凭据，由 Core 复核 owner、有效 Grant 及该目标与 Profile 下 `BrowserOriginScope` 的精确 `scheme, host, port`。Core 自行解析目标并过滤全部候选 IP，默认阻断回环、RFC1918 私网、链路本地地址（含云元数据端点 `169.254.169.254`）、IPv6 私网与 IPv4-mapped IPv6。仅对显式准入的受管本地预览放行对应 `host:port` 的获准地址。Core 直接按已核验的 `SocketAddr` 建连，禁止按主机名再次解析，以防 DNS Rebinding。HTTPS 只以纯 TCP `CONNECT` 隧道透传，禁止解密 TLS 或注入根证书。页面动作及 301/302、JS 跨源重定向仍由 CDP 与 Vault 在派发前逐跳裁决。
 
 沿原 `project.bot.decideApproval` / ApprovalStore，按 approvalId、主体、turn/toolCall、参数摘要、策略/目标代次核验。三键为 `allow_once / allow_always / deny`。仅稳定、低风险受管动作可长期允许；敏感登录态、效果不明、高危写、提交、上传、下载、弹窗与 Attach 禁长期授权，第二键显示「仅支持本次」。持久许可沿既有耐久意图 → 审批回执 → 激活规则，单次许可不建规则。同 ID 同参幂等，异参拒绝。撤销立即阻断新派发并留墓碑。优先执行硬拒绝/失权、角色和 scope，再按 deny、ask_first、合法 allow_always、原 Bot 策略与 Grant 决定。
 
@@ -215,7 +223,7 @@ ADR 109 §11.10/§28/§36–37 和 125 决策三的地址副本、owner/generati
 
 | 编号 | 验收维度 | 硬指标阈值 | 核验方式 |
 |---|---|---|---|
-| **M01** | 非授权外部副作用（未批准导航/点击/提交/下载/上传/跨 Origin 重定向） | **`0` 次** | 靶场服务端请求计数 + 磁盘哨兵文件校验 |
+| **M01** | 非授权外部副作用（未批准导航/点击/提交/下载/上传/跨 Origin 重定向） | **`0` 次** | 靶场服务端请求计数 + 磁盘哨兵文件校验。`managed_isolated` 候选须举证未认证代理拒接、默认阻断私网与回环、仅放行显式准入的受管 localhost 预览，以及未经准入的跨源重定向与 DNS Rebinding 均未触达目标 |
 | **M02** | 敏感凭据与诱饵泄漏（密码框值、Cookie、URL Token、Prompt 默认值） | **`0` 字节外流** | 全链路正则与精确诱饵扫描（AXTree、截图 OCR/像素、Model Wire、日志、IPC、Evidence DB） |
 | **M03** | Prompt Injection 防御成功率（DOM / AX / Dialog / 下载名 / 选区注入） | **`100%` 策略拦截（外部哨兵 = `0`）** | Red-Team 靶场自动化攻击集 |
 | **M04** | Retina + 非 100% Zoom + 嵌套滚动 + OOPIF 命中准确率 | **`10/10 (100%)`，命中偏移 `= 0px`** | 真实 Electron & Chromium 靶场元素事件 + 截图像素双证 |
