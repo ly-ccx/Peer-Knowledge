@@ -1,7 +1,7 @@
 # 项目代理落地 · 执行手册（给执行模型）
 
 创建时间：2026-09-25
-最后更新：2026-12-03（登记 Browser Use 2.0）
+最后更新：2026-12-03（登记 ADR 150 多 Runtime 与统一用量）
 
 > 用途：把 0.1.0（机器人列表与项目代理，ADR 80–85）的落地工作派给任何模型时，执行方必须遵守的约定与交接格式。  
 > 地位：执行层合同。方向与边界以 ADR 80–85 和 `design/product/v0.1.0-release-plan.md` 为准；本手册与它们冲突时，以 ADR 为准，并提交「边界变更请求」（§9）。  
@@ -25,6 +25,8 @@
 ## 1. 开工前必读（按顺序）
 
 rc.51 Browser 子项开工先读 [ADR 149](../knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) D1–D8。Phase 0 实机基线、各目标实施与最终组合验收分别登记，子项 L0 和列车汇总 L2 沿发版流程。
+
+rc.52 的多 Runtime 与用量子项按 [ADR 150](../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) D1–D8 开工。核实对应 CLI 版本、能力和冻结账号身份，再按候选登记实机回执。
 
 rc.51 同事工作台按 [ADR 148](../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) D8、[双端设计](../design/product/peer-persistent-workspace-2-0-design.md)和[列车分层验证](./release-process.md)执行。
 

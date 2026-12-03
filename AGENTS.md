@@ -2,7 +2,7 @@
 
 创建时间：2026-06-25
 
-最后更新：2026-12-03（登记 Browser Use 2.0）
+最后更新：2026-12-03（登记 ADR 150 多 Runtime 与统一用量）
 
 Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构决策、设计规范、开发经验和运维流程。
 
@@ -102,6 +102,7 @@ CLI 基础壳命令见 `knowledge/decisions/108-cli-basic-shell-commands.md`（A
 统一任务手册的默认立单、因果活动、逐条有据关闭和跨端输入见 [ADR 147](knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md)（Accepted，计划随 v0.1.0-rc.51 三期交付）。视觉、路由和终端布局见 [Desktop / Native TUI 2.0 设计](design/product/peer-matter-dossier-2-0-design.md)。
 持久化 AI 同事工作台、消隐壳、群聊与 Pages / Routines / Vault 见 [ADR 148](knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)（Accepted，Item #150，rc.51 全功能合批），双端实施标尺见 [Frost v2 Desktop 与 Native TUI 2.0](design/product/peer-persistent-workspace-2-0-design.md)。
 Browser Use 2.0 的 Rust CDP、三类目标、四线截图、Vault Origin 与量化验收见 [ADR 149](knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)（Accepted，Item #154 e2143，Phase 0–3 纳入 rc.51）。
+可插拔多 Runtime 与四层统一用量监控见 [ADR 150](knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)（Accepted，Item #156 / #157）。rc.51 发版后优先在 rc.52 落地 Phase R1，随后预研 Computer Use 混合架构、OS 执行沙箱与确定性 Hooks。
 
 ADR 文档图谱见 `knowledge/decisions/00-adr-map.md`。
 

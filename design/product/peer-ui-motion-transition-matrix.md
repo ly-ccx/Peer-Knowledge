@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## ADR 150 多 Runtime 与统一用量（2026-12-03，rc.52 R1 待实施验收）
+
+T02/T03/T04/T07。沿原抽屉、菜单和审批焦点域选择引擎与强度，关闭归焦；额度刷新保持读位，切引擎接棒等旧进程停稳和新 attempt 回执后更新。验收键盘、减动效与双主题。 [ADR 150](../../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
+
 ## ADR 149 Browser Use 2.0（2026-12-03，rc.51 待实施验收）
 
 T05/T09 / E09。Tier 2/3 共用原对象、分栏与归焦接缝，退出回原锚，窄屏无横溢；减动效下可见性与停稳仍取宿主回执。双主题检验快速反向、关闭及手动介入后的焦点。 [ADR 149](../../knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)
@@ -335,7 +339,7 @@ ModelSelectionPanel / EffortRange，按用户提供参考补展示：原生 rang
 当前资源工作区验证更新（2026-10-27）：用户明确要求的 R1–R10 组合已运行，697 项模块、10 组深浅色实际 Electron 联调、98 个具名检查及 89 张截图实现者自审通过。修复长文档定位覆盖导致的无界滚动、编辑按钮 pending 失焦误取消和通知刷新等待；补共享 SVG 折叠图标。默认右侧、显式放大、窄屏、减少动效、局部授权/冲突/失败和原生关闭保留输入均有范围内记录。不是独立审查、完整 OS IME/辅助技术或 G8 发布验收；原生网页 chrome 与 guest 分别截图，不冒称合成完整窗口。详见[本轮结果与限制](../../playbook/resource-workspace-r1-r10-validation.md)。下文各实现子包“未运行”保留其历史候选状态。
 
 创建时间：2026-10-23
-最后更新：2026-11-02
+最后更新：2026-12-03（登记 ADR 150 多 Runtime 与统一用量）
 
 > 状态：规范到存量实现的映射；纳入[当前改造计划](peer-product-renovation-plan.md) E15/UI、E16/动效、E17/过渡，发布证据统一归 E13。
 > 组件与页面逐项登记见[全产品交互矩阵](peer-interaction-standardization-matrix.md)。本文不另立视觉数值、运动常数、组件库或验收账本。

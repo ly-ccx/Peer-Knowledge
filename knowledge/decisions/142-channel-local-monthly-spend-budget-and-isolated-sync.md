@@ -2,7 +2,7 @@
 
 创建时间：2026-11-30
 
-最后更新：2026-11-30（定案）
+最后更新：2026-12-03（衔接 ADR 150）。上次登记：2026-11-30（定案）
 
 状态：Accepted（2026-11-30 项目主人采用混合方案，授权推进至 `PeerAgent/dev/0.1.0` 与下一 RC。实现、合流和发布验收另记）
 
@@ -11,6 +11,8 @@
 基线：Peer-Knowledge `origin/main` `7fbe06f2`（含 ADR 141）；Peer-Agent `PeerAgent/dev/0.1.0` `15f4a144`。[开发线固定源码树](https://github.com/ly-ccx/Peer-Agent/tree/15f4a144c2a2923997f1744f33629c61af2e8e05)
 
 关联：[ADR 25 运行时用量账本](./25-runtime-usage-ledger.md) · [终局 ADR 133 全端统一 Rust Core](./133-unified-rust-core-and-dual-host-architecture.md) · [ADR 136 Gemini OAuth / Code Assist 退役](./136-retire-qoder-cli-provider-and-gemini-oauth.md) · [ADR 图谱](./00-adr-map.md)
+
+> **2026-12-03 · 多 Runtime**　D1–D5 的月预算、隔离校准锚点与有据 429 归因进入 UnifiedUsageSnapshot；L1/L2 的可追溯估值、L3 的订阅窗口与 L4 的厂商实账及预算分别呈现。 [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
 
 ## 1. 背景与边界
 
