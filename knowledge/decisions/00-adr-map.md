@@ -1,7 +1,7 @@
 # ADR 文档图谱
 
 创建时间：2026-11-06
-最后更新：2026-12-03（登记 Item #156 / #157 的 ADR 150，同步 Item #159 的 ADR 131 目录锁与 Item #160 的 ADR 149 受管出站代理修订）
+最后更新：2026-12-04（rc.51 同步 ADR 98、104-progressive、108-cli 与 149）
 
 > 这是 `knowledge/decisions/` 的索引，不是一条新的架构决定。
 > 2026-11-15 全量跨 ADR 对齐以 `7600b00` / `923fb71` 为历史基线；原生 CLI 与现行双宿主决策已纳入下列目录。
@@ -114,6 +114,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`95-progress-driven-execution-policy.md`](./95-progress-driven-execution-policy.md) | 2026-11-26 | [ADR 138](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) §5 限定 WatchPublisher 发非终态 `stalled`、`needs_user`、`progress`，终态由 SessionSupervisor 单源发射。 |
 | [`98`](./98-large-history-execution-responsiveness.md) / [`99`](./99-authoritative-reply-receipts-and-model-recovery.md) | 2026-12-02 | Item #108 修订 ADR 98 §3.2 的规范提交及派发准入预算、ADR 99 §2.4 的跨线程安全让出与继续。 |
 | [`104-progressive-interaction-and-coordination-storage.md`](./104-progressive-interaction-and-coordination-storage.md) | 2026-11-15、2026-12-02 | §5.1 早期路径描述统一至 §9 `read-models` 存储路径口径。Item #108 §4.1、§7、§8 修订大历史规范读写预算及恢复验收。 |
+| [ADR 108-cli](108-cli-basic-shell-commands.md) | 2026-12-04 | §1 退役经典 TypeScript TUI 可选后台更新弹窗，原生 CLI 继续提供显式 `peer update`。 |
 | [`108-bot-reply-document-preview.md`](./108-bot-reply-document-preview.md) | 2026-11-15 | 回复预览卡片与文档查看展示容器部分由 [ADR 109](./109-resource-reference-preview-and-artifact-collaboration.md) / [ADR 114](./114-reply-citation-resolution-and-open.md) 取代 |
 | [`109-resource-reference-preview-and-artifact-collaboration.md`](./109-resource-reference-preview-and-artifact-collaboration.md) | 2026-11-15 | 目录标签与 launcher 头部快捷入口受 [ADR 125](./125-resource-window-directory-tabs.md) 部分取代；§23 裸文件名定位由 [ADR 114](./114-reply-citation-resolution-and-open.md) §2 取代 |
 | [`110-follow-up-responsibility-and-current-list.md`](./110-follow-up-responsibility-and-current-list.md) | 2026-11-07、2026-11-15 | [ADR 124](./124-legacy-stop-obligation-controlled-resolution.md) 收窄当前列表展示，有效 `indexed` 且没有活体和人工门时移出列表。[ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md) / [ADR 127](./127-unknown-outcome-reconciliation-and-delegated-resolution.md) 定义保留 unknown、闭包与设置/诊断恢复出口。 |
@@ -239,15 +240,15 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`95-progress-driven-execution-policy.md`](./95-progress-driven-execution-policy.md) | 2026-10-18 | 2026-11-06 | 消息终态、稳定输入排序与恢复事实补充 |
 | [`96-task-execution-responsiveness.md`](./96-task-execution-responsiveness.md) | 2026-10-18 | 2026-11-15 | 补充 §3.1 与 ADR 104-progressive、§3.3 与 ADR 121 的演进衔接说明；2026-11-06 消息终态、稳定输入排序与恢复事实补充 |
 | [`97-reasoning-replay-and-continuation-custody.md`](./97-reasoning-replay-and-continuation-custody.md) | 2026-10-18 | 2026-11-15 | 跨 ADR 对齐：补全 ADR 19 相对链接，并作为窄例外登记入 ADR 57 |
-| [`98-large-history-execution-responsiveness.md`](./98-large-history-execution-responsiveness.md) | 2026-10-18 | 2026-12-02 | 日期有更新，括号未写原因。Item #108 明确规范提交不依赖完整快照。 |
+| [`98-large-history-execution-responsiveness.md`](./98-large-history-execution-responsiveness.md) | 2026-10-18 | 2026-12-04 | Item #108 明确规范提交不依赖完整快照。§3.2 衔接已验证前缀及无锁执行读。 |
 | [`99-authoritative-reply-receipts-and-model-recovery.md`](./99-authoritative-reply-receipts-and-model-recovery.md) | 2026-10-19 | 2026-12-02 | 修正 Architecture 文档引用；明确主 Bot 模型重基与 `work_session` 冻结分工的边界。Item #108 补充跨线程安全让出。 |
 | [`102-unified-task-lifecycle-projection.md`](./102-unified-task-lifecycle-projection.md) | 2026-10-21 | 2026-11-15 | 明确关联引用为 [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) |
 | [`104-bot-capability-visibility.md`](./104-bot-capability-visibility.md) | 2026-10-22 | 2026-11-15 | 补充重号消歧说明，清理外部未合入的自定义指令草案引用并标明对 ADR 58 的拟取代范围 |
-| [`104-progressive-interaction-and-coordination-storage.md`](./104-progressive-interaction-and-coordination-storage.md) | 2026-10-22 | 2026-11-15、2026-12-02 | 补充重号消歧说明，并与 §9 统一 read-models 存储路径表述；2026-10-28 历史分叉、安全恢复与旧 writer 屏障补充。Item #108 §4.1、§7、§8 修订大历史规范读写预算及恢复验收。 |
+| [`104-progressive-interaction-and-coordination-storage.md`](./104-progressive-interaction-and-coordination-storage.md) | 2026-10-22 | 2026-12-04 | 补充重号消歧说明，并与 §9 统一 read-models 存储路径表述；2026-10-28 历史分叉、安全恢复与旧 writer 屏障补充。Item #108 §4.1、§7、§8 修订大历史规范读写预算及恢复验收。§4.1.1 补充 Classic 已验证前缀的硬上限、全扫兜底及正文领先索引时的无锁执行读。 |
 | [`105-portable-coordination-baseline-integrity.md`](./105-portable-coordination-baseline-integrity.md) | 2026-10-22 | 2026-11-15 | 规范标注 `状态：Accepted` 并消歧 [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) |
 | [`106-readonly-git-and-delegation-capability-admission.md`](./106-readonly-git-and-delegation-capability-admission.md) | 2026-10-23 | 2026-12-02 | 明确依赖指向 ADR 104-progressive，与重号 Proposed 草案 ADR 104-visibility 消歧。[ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 衔接受管写目标绑定，保留只读 Git 及能力预检。 |
 | [`108-bot-reply-document-preview.md`](./108-bot-reply-document-preview.md) | 2026-10-24 | 2026-12-01 | A 级修订规定 Desktop 用户显式点击的根外单文件只读预览，保留通用及后台允许根边界。展示容器部分由 ADR 109 / 114 取代 |
-| [`108-cli-basic-shell-commands.md`](./108-cli-basic-shell-commands.md) | 2026-11-06 | 2026-11-15 | 补充重号消歧说明，并对齐 `peer update` 跨频道毕业语义 |
+| [`108-cli-basic-shell-commands.md`](./108-cli-basic-shell-commands.md) | 2026-11-06 | 2026-12-04 | 补充重号消歧说明，并对齐 `peer update` 跨频道毕业语义。§1 退役旧 TypeScript TUI 后台提示，保留显式 `peer update`。 |
 | [`109-resource-reference-preview-and-artifact-collaboration.md`](./109-resource-reference-preview-and-artifact-collaboration.md) | 2026-10-25 | 2026-12-01 | §8 对齐根外单文件预览及宿主授权回执。目录标签与头部快捷入口由 [ADR 125](125-resource-window-directory-tabs.md) 部分取代，§23 裸文件名规则由 [ADR 114](114-reply-citation-resolution-and-open.md) 取代 |
 | [`110-follow-up-responsibility-and-current-list.md`](./110-follow-up-responsibility-and-current-list.md) | 2026-10-28 | 2026-11-15 | 补充 ADR 126 / 127 对 `indexed` / 未知 claim 闭包与 `plan.status` 边界的衔接说明；2026-11-08 同步 ADR 124 可见性修订 |
 | [`111-project-agent-duplex-supervision-and-continuity.md`](./111-project-agent-duplex-supervision-and-continuity.md) | 2026-10-28 | 2026-11-15 | 明确 [ADR 104-progressive](104-progressive-interaction-and-coordination-storage.md) 引用消歧 |
@@ -287,7 +288,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`146-builtin-global-peer-bot-and-cross-project-concierge.md`](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #138 `e1906` 正式接受内置全局 Bot 四项产品决定。配套 [Frost v2 与 Native TUI 2.0 设计](../../design/product/peer-global-bot-design.md)。实施和验收按 D8 登记。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 衔接范围见原文增补。 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接浏览器准入与证据。 |
 | [`147-unified-matter-dossier-default-intake-and-verified-closure.md`](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #148 `e2040` 批准任务手册默认立单、有据关闭、统一因果活动、所有入口同源、交付物胶囊及 Native 同源输入。配套 [Frost v2 与 Native TUI 2.0 设计](../../design/product/peer-matter-dossier-2-0-design.md)。 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接浏览器准入与证据。 |
 | [`148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md`](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #150 `e2073` 批准 D1–D8；[Desktop / Native TUI 2.0 设计](../../design/product/peer-persistent-workspace-2-0-design.md)。ADR 147 的项目 Core 前驱，Desktop 与 Native 分别合批，G01–G14 与原 12 门共同约束 rc.51。 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接D4/D7 持久规则资格。 |
-| [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | 2026-12-03 | 2026-12-03 | Item #154 e2143 接受 D1–D8，rc.51 分期实施，M01–M11 与 P01–P08 的候选回执另记。Item #160 补充 `managed_isolated` 认证回环出站代理与防 DNS Rebinding 边界。 |
+| [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | 2026-12-03 | 2026-12-04 | Item #154 e2143 接受 D1–D8，rc.51 分期实施，M01–M11 与 P01–P08 的候选回执另记。Item #160 补充 `managed_isolated` 认证回环出站代理与防 DNS Rebinding 边界。Phase 1–3 细化 B13/B14、Gemini 签名续发、Classic 主体与网页交付、命名 Profile 归属及 TUI/Daemon 宿主。 |
 
 ## 过时引用
 
@@ -404,7 +405,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 95 | [ADR 95：以实际进展驱动持续执行](./95-progress-driven-execution-policy.md) | 2026-10-18 | 2026-11-06 | Accepted（取代 ADR 88 §8 默认工作总额与 ADR 93 核验硬上限；Watchdog 非终态范围见 ADR 138） |
 | 96 | [ADR 96：任务执行期间的响应性与有序持久化](./96-task-execution-responsiveness.md) | 2026-10-18 | 2026-11-15 | Accepted（§3.1 历史写读与 §3.3 窗口投影已演进对齐 ADR 104-progressive / 121） |
 | 97 | [ADR 97：推理回传、续接归属与已汇报等待](./97-reasoning-replay-and-continuation-custody.md) | 2026-10-18 | 2026-11-15 | Accepted（补全 Architecture 19 相对链接，并作为窄例外登记入 ADR 57） |
-| 98 | [ADR 98：大历史规模下的任务执行响应性](./98-large-history-execution-responsiveness.md) | 2026-10-18 | 2026-12-02 | Accepted。Item #108 §3.2 明确规范提交及派发准入与完整快照预算隔离。 |
+| 98 | [ADR 98：大历史规模下的任务执行响应性](./98-large-history-execution-responsiveness.md) | 2026-10-18 | 2026-12-04 | Accepted。Item #108 §3.2 明确规范提交及派发准入与完整快照预算隔离。本次衔接已验证前缀及无锁执行读。 |
 | 99 | [ADR 99：权威回复回执、模型切换恢复与历史详情](./99-authoritative-reply-receipts-and-model-recovery.md) | 2026-10-19 | 2026-12-02 | Accepted（`continuity_model_changed` 重基仅适用主 Bot；`work_session` 维持 ADR 83 冻结）。Item #108 §2.4 补充跨线程安全让出与继续。 |
 
 ### 100–127 近期契约
@@ -416,11 +417,11 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 102 | [ADR 102：任务生命周期单一投影](./102-unified-task-lifecycle-projection.md) | 2026-10-21 | 2026-11-15 | Accepted（关联引用消歧至 ADR 104-progressive） |
 | 103 | [ADR 103：核验收口、进度与停滞治理](./103-verification-settlement-and-progress.md) | 2026-10-21 | — | Accepted |
 | 104 | [ADR 104：Bot 能力绑定与专属上下文：全局共享、独立配置及动态继承](./104-bot-capability-visibility.md) | 2026-10-22 | 2026-11-15 | Proposed（未接受；Bot 自定义指令待独立 ADR，编号按本图谱占号规则） |
-| 104 | [ADR 104：交互优先读取与协调日志增量存储](./104-progressive-interaction-and-coordination-storage.md) | 2026-10-22 | 2026-12-02 | Accepted（统一 §9 read-models 存储路径口径；交互优先 SQLite 与协调真源）。Item #108 §4.1、§7、§8 修订大历史规范读写预算及恢复验收。 |
+| 104 | [ADR 104：交互优先读取与协调日志增量存储](./104-progressive-interaction-and-coordination-storage.md) | 2026-10-22 | 2026-12-04 | Accepted（统一 §9 read-models 存储路径口径；交互优先 SQLite 与协调真源）。Item #108 §4.1、§7、§8 修订大历史规范读写预算及恢复验收。§4.1.1 补充 Classic 已验证前缀的硬上限、全扫兜底及正文领先索引时的无锁执行读。 |
 | 105 | [ADR 105：协调基线的可迁移内容证明](./105-portable-coordination-baseline-integrity.md) | 2026-10-22 | 2026-11-15 | Accepted（协调基线可迁移内容证明契约；引用消歧至 ADR 104-progressive；发布验收另记） |
 | 106 | [ADR 106：结构化只读 Git 与委派能力准入](./106-readonly-git-and-delegation-capability-admission.md) | 2026-10-23 | 2026-12-02 | Accepted（明确依赖指向 ADR 104-progressive，与重号 Proposed 草案 ADR 104-visibility 消歧）。[ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 补充写任务绑定。[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) 衔接主 Bot 直接执行与资源冲突诊断，保留结构化 Git 与委派预检。 |
 | 108 | [108. Bot 回复文件引用的有界只读预览](./108-bot-reply-document-preview.md) | 2026-10-24 | 2026-12-01 | Accepted（Desktop 显式点击的根外单文件只读预览。展示容器部分由 ADR 109 / 114 取代） |
-| 108 | [ADR 108：CLI 基础壳命令](./108-cli-basic-shell-commands.md) | 2026-11-06 | 2026-11-15 | Accepted（实现未发布验收；收窄 ADR 48-cli 自动更新与 ADR 61 预发布毕业语义） |
+| 108 | [ADR 108：CLI 基础壳命令](./108-cli-basic-shell-commands.md) | 2026-11-06 | 2026-12-04 | Accepted（实现未发布验收；收窄 ADR 48-cli 自动更新与 ADR 61 预发布毕业语义）。§1 退役旧 TypeScript TUI 后台提示，保留显式 `peer update`。 |
 | 109 | [ADR 109：内容引用、资源预览与产物协作契约](./109-resource-reference-preview-and-artifact-collaboration.md) | 2026-10-25 | 2026-12-01 | Accepted（§8 对齐单文件预览。第一阶段 R1–R4d/R5/R5a/R6；独立窗口与 R7–R10 待后续包；部分被 ADR 114 / 125 取代） |
 | 110 | [ADR 110：跟进责任收口与当前待办列表判定](./110-follow-up-responsibility-and-current-list.md) | 2026-10-28 | 2026-11-15 | Accepted（衔接 ADR 124 `indexed` 退役及 ADR 126 / 127 unknown claim 闭包边界）。[ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md) 细化同一问题的责任迁移，用户回答后跟进归还 Bot。 |
 | 111 | [ADR 111：主 Bot 双向监督、可靠续接与上下文连续性](./111-project-agent-duplex-supervision-and-continuity.md) | 2026-10-28 | 2026-11-15 | Accepted（ADR 104-progressive 消歧；ADR 138 扩展同 Worker 的全生命周期续作）。[ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md) 增补 §5–§7、§9 的双通道、同一身份升级与决定回灌。 |
@@ -467,7 +468,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 146 | [ADR 146：内置全局 Peer Bot 与跨项目总控架构](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #138 `e1906`。UUID 与受管沙箱、共享显隐/置顶、只读跨项目总览、强制审批代建与用户记忆隔离。配套 [Desktop / Native TUI 设计](../../design/product/peer-global-bot-design.md)，rc.51 分期实施与验收） [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接Global Bot 浏览器授权。 |
 | 147 | [ADR 147：统一任务手册（Matter 2.0）](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #148 `e2040`。Core 逐项有据验收、统一活动与寻址、跨端输入与有据交付，rc.51 三期实施。配套 [Desktop / Native TUI 设计](../../design/product/peer-matter-dossier-2-0-design.md)） [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接冻结截图与逐项核验。 |
 | 148 | [ADR 148：持久化 AI 同事工作台](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #150 `e2073`。消隐壳与三层工作台、在线态、三决策、群聊、Pages、Routines、Vault 随 rc.51 合批。[Desktop / Native TUI 2.0 设计](../../design/product/peer-persistent-workspace-2-0-design.md)，实现与验收另记） [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 承接D4/D7 的 BrowserOriginScope。 [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) D1/D5 衔接群聊与 Routine。 |
-| 149 | [ADR 149：Browser Use 2.0 统一 Rust CDP 与多模态验收](./149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级，Item #154 e2143，rc.51。九项能力、三目标、四线图像、Vault Origin 与 D8 候选门。Item #160 补充 `managed_isolated` 认证回环出站代理与防 DNS Rebinding 边界。） [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) D2/D5 衔接 Browser 原生能力边界。 |
+| 149 | [ADR 149：Browser Use 2.0 统一 Rust CDP 与多模态验收](./149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | 2026-12-03 | 2026-12-04 | Accepted（A 级，Item #154 e2143，rc.51。九项能力、三目标、四线图像、Vault Origin 与 D8 候选门。Item #160 补充 `managed_isolated` 认证回环出站代理与防 DNS Rebinding 边界。） [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) D2/D5 衔接 Browser 原生能力边界。Phase 1–3 细化 B13/B14、Gemini 签名续发、Classic 主体与网页交付、命名 Profile 归属及 TUI/Daemon 宿主。 |
 | 150 | [ADR 150：可插拔多 Runtime 与四层统一用量监控](./150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级，Item #156 `e2150`、#157 `e2152`。rc.52 优先实施 R1。演进 ADR 135 §4，补齐 ADR 76 Client，衔接 ADR 142 / 25 的预算与账本，代码候选另验。） |
 
 ## 维护

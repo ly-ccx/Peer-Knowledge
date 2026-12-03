@@ -1,7 +1,7 @@
 # ADR 104：交互优先读取与协调日志增量存储
 
 创建时间：2026-10-22
-最后更新：2026-12-02（Item #122 增补 §4.1.2、§4.3.1，明确 Bot 公开交互与薄任务摘要的派生读边界。Item #108 修订 §4.1、§7 与 §8 的大历史读写预算。2026-11-15 重号消歧与 §9 路径对齐）
+最后更新：2026-12-04（Item #159 修订 §4.1.1 的追加前缀复用与无锁执行读。Item #122 增补 §4.1.2、§4.3.1，明确 Bot 公开交互与薄任务摘要的派生读边界。Item #108 修订 §4.1、§7 与 §8 的大历史读写预算。2026-11-15 重号消歧与 §9 路径对齐）
 
 > [!NOTE] 重号消歧
 > 历史并发编写导致编号 `104` 同时对应 [104-progressive-interaction-and-coordination-storage.md](104-progressive-interaction-and-coordination-storage.md)（本篇，交互优先读取与协调日志增量存储，Accepted）与 [104-bot-capability-visibility.md](104-bot-capability-visibility.md)（Bot 能力绑定与专属上下文，**仍为 Proposed**）。外部引用 `ADR 104` 时必须附带完整文件名以免混指。
@@ -77,10 +77,18 @@ readProcessPage({ conversationId, turnId, before?, limit, byteBudget }): Process
 #### 4.1.1 规范读写预算（2026-12-02）
 
 - `conversations/index.jsonl`、目标会话 `<cid>.jsonl` 与 `<cid>.stream.json` 分别校验、独立计预算。目录索引按记录有界处理，其他会话的索引增长不得耗尽当前会话的写入预算。取消规范正文路径对整文件 8 MiB、65,536 个 JSON 节点、4,096 行的硬阻断。历史原样保留，单纯放大共享上限不能作为修复。
-- `append_message_idempotent`、`conversation_terminal`、压缩摘要及错误卡沿既有租约、`index.jsonl.lock → <cid>.jsonl.lock` 和原子写语义。在锁下流式逐行验证正文，峰值内存相对历史总量为 O(1)。每行最多 8 MiB，JSON 深度最多 64，必须是合法 JSON 对象并有 1–200 B 的字符串 `id`。非空文件以 LF 结尾。单行异常显式报错并保留原文。
+- `append_message_idempotent`、`conversation_terminal`、压缩摘要及错误卡沿既有租约、`index.jsonl.lock → <cid>.jsonl.lock` 和原子写语义。这些写入默认在锁下流式逐行全扫正文，每次追加均按此基准精准计数并防重，峰值内存相对历史总量为 O(1)。每行最多 8 MiB，JSON 深度最多 64，必须是合法 JSON 对象并有 1–200 B 的字符串 `id`。非空文件以 LF 结尾。单行异常显式报错并保留原文。
 - 同一扫描精确统计 `row_count`，核对对应索引行的 `messageCount` 及当前 `contentRevision`/预期版本，检查候选 `id` 与载荷。相同 ID 与相同载荷返回原提交事实，相同 ID 异载荷返回 `BACKGROUND_VERSION_CHANGED`。追加候选行并 `fsync` 后，以原子替换更新索引，直接返回已提交元数据或回执。已有终态替换、sidecar 校验和版本守卫继续适用，无需在提交末尾回读完整快照。
 - 正文已持久而索引尚未完成时，沿 [ADR 131 的压缩提交契约](./131-native-cli-contract-storage-and-recovery.md)保留可对账的部分提交状态。只有完整正文已验证、派生 `messageCount` 落后、且确认无正文丢失和流式标记冲突时，才可持有效租约与锁执行确定性的 `reconcile_index`，修正派生索引后重试一次并复核原 ID。正文行不得因计数修复被删除或改写。其余版本冲突、索引超前或事实无法证明的情况显式受阻。
 - 模型请求及压缩按最近有效窗口或规范压缩边界流式构造上下文。启动恢复与已结算输入核对使用单行有界的权威读取，按需查找原身份与回执。运行回合、回复、压缩与桌面/TUI 的公开分页均须支持越过原整文件阈值的会话，保留 [ADR 57](./57-canonical-conversation-history-projector.md) 的压缩选择、工具配对及来源规则。
+
+**2026-12-04 · Classic 追加的进程内已验证前缀。** 仅在以下条件下允许复用前缀。精准计数、防重与原回执仍按上文校验。锁下流式逐行全扫是唯一兜底路径。进程退出即丢弃缓存，落盘格式、目录锁、`fsync` 和公开回执契约不变。对应 [Peer-Agent PR #477，第 9 项](https://github.com/ly-ccx/Peer-Agent/pull/477)。
+
+- 全进程至多 8 个活跃会话槽位。每槽至多 8,192 个 ID，每个 ID 至多 200 字节，保留的 receipt 原字节合计至多 256 KiB，预览至多 16 KiB。槽位满时淘汰旧槽，单槽超限则丢弃该前缀，失去前缀的会话回落全扫。
+- 仅在已持有目录锁、源修订与索引文件身份相符、目标行计数与前缀一致时才可命中。须同时核对正文的 dev、inode、size、mtime、ctime 及尾部 4 KiB 的 SHA-256（文件不足 4 KiB 时取全文）。遇到重复 ID，按已验证的字节偏移回读完整原始行，复核文件身份与 ID，按全扫相同的载荷规则精确核对回读字节中的内容。正文追加并同步、索引原子发布双双成功后，才可发布新前缀。
+- 遇外部写者、执行态 CAS 的展示合并、provisional 后缀、粗粒度时间戳或不可证平台，以及任何无法证明物理文件连续性的情况，均回落原 O(1) 流式全扫。
+
+**无锁执行读的发布窗口。** 仅当无锁执行读全扫发现正文行数大于索引的 `messageCount` 时，按既有 `index.jsonl.lock → <cid>.jsonl.lock` 锁序有界等待在途写者退出，遵守取消与锁超时。已持锁路径不得递归抢锁。持锁重验目标索引行摘要、索引文件身份、`contentRevision`、行数及正文与流式 sidecar 的文件身份。只有确认同一正文对应的索引已发布、修订已推进且计数吻合，才释放锁并重跑完整扫描。遗留半提交或无法证实发布时保留 `CommitUncertain`，读者不修索引。
 
 #### 4.1.2 Bot 公开交互派生读模型（Item #122，A 级）
 
