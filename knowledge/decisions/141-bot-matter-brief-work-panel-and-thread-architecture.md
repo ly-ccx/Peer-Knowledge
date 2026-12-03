@@ -2,7 +2,7 @@
 
 创建时间：2026-11-30
 
-最后更新：2026-12-02（D3 与 Phase 3 对齐 ADR 144。2026-12-01 登记 Phase 2A/2B 合入与专项验证、Item #99 Native TUI 交互）
+最后更新：2026-12-03（增补与 ADR 147 的衔接）
 
 状态：Accepted（2026-11-30 项目主人拍板。架构与体验约束生效，Phase 2A/2B 已合入开发线，发布验收另记）
 
@@ -125,3 +125,7 @@ Phase 2A/2B 已合入 `PeerAgent/dev/0.1.0` `fdeb9e6a097c91716f476eff71c0f4dec3c
 每组只在有条目时显示，顶栏只汇总非零的「待确认」和「进行中」。行点击直达事项详情、原任务工作区或对应决定，详情保有原授权下的重跑、追问、diff、协同记录、验收及证据。主清单之后以细分隔线收纳「产出与变更」「参考材料」「自动化与守望」。
 
 后续 Peer-Agent 实施在同一 PR 更新 Desktop、Peer TUI 2.0 对应入口与中英 i18n、用户文档，清除旧分组、动作和面向用户的引导。真实 Electron 浅色及深色逐图核对「需要你」「进行中」「已关闭」「全空」四种状态，覆盖 Matter 与普通派发去重、老数据兼容、决策回执和三端 CI。发布验收按候选另记。[定版设计与实施验收](../../design/product/peer-matter-brief-and-work-panel-design.md#unified-work-panel-design)
+
+## 2026-12-03 · 统一任务手册衔接
+
+[ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) D1–D4、D6 接续 §2、D4、§6 与 12-02 增补中的新工作默认立单、验收、活动和跨端入口。有可信归属统一打开手册，旧无主会话沿原身份只读回看。保留同 Bot 线程、逐规则建单、受限后台兼容及 D3 隔离准入。

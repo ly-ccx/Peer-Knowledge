@@ -2,7 +2,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-03
+最后更新：2026-12-03（增补与 ADR 147 的衔接）
 
 状态：Accepted（项目主人在 Item #138 `e1906` 接受定位、名称与形象、默认权限和侧栏策略。实现与发布验收另记）
 
@@ -109,3 +109,7 @@ Native `peer` 普通交互入口继续优先打开当前目录已绑定的活跃
 | [`ExecutionResourceStore`](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-store/src/resources.rs#L122-L151) | 继续使用设备级资源保护，实际操作持有当前身份。 |
 | [`InputQueue`](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-project-agent/src/input_queue.rs#L228-L270) 与 [`HostLeaseStore`](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-store/src/lease.rs#L62-L112) | 会话输入和工作区租约独立于全局引导，沿现有恢复语义。 |
 | [`MATTER_DATABASE`](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-store/src/matter.rs#L20-L38) | 保持 `project-runtime/matters.sqlite` 的作用域和既有任务数据。 |
+
+## 2026-12-03 · 统一任务手册衔接
+
+[ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) D1、D4 与 D7 规定项目主 Bot 的 Matter 入口与列表计数。全局 Peer Bot 的只读跨项目总览继续消费受准摘要，项目 Matter 的发起、写入与关闭属于相应项目 Bot。代建仍走本 ADR 的单次批准。
