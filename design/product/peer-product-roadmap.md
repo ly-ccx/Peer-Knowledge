@@ -1,7 +1,7 @@
 # Peer 产品路线图
 
 创建时间：2026-09-06
-最后更新：2026-12-03（登记 Matter 2.0 与持久化同事工作台。§3 保留 RC26 历史盘点）
+最后更新：2026-12-03（登记 Browser Use 2.0）
 
 > 状态：活文档 / 产品规划真源。理念以[北极星](peer-product-alignment.md)为准，壳层以[改造总纲](peer-transformation-charter.md)为准；近期工作包、依赖与退出条件见[当前产品改造计划](peer-product-renovation-plan.md)。
 > 本轮是计划梳理，不实施全部工作包，不合并 PR，不安装或发布产品。
@@ -29,6 +29,7 @@ Desktop/TUI/CLI/远程表达同一套本机 Runtime 事实；模型负责认知�
 | [交付状态](peer-delivery-status.md) | 已实现、已集成、已验证、已发布分别记录 | 未核对旧专题不当现行缺陷 |
 | [ADR 147](../../knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md) · [Desktop / Native TUI 2.0 设计](./peer-matter-dossier-2-0-design.md) | Matter 2.0 默认建单、交付闭环与双端规格 | rc.51 三期实施，按最终候选登记验收 |
 | [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) · [Desktop / Native TUI 2.0 设计](./peer-persistent-workspace-2-0-design.md) | Bot 名册与多方协同、按需工作、产物、例行与记忆规则 | 随 rc.51 合批实现与验收 |
+| [ADR 149](../../knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | Browser Use 2.0 · Rust CDP、精简 AX、受限视觉证据与用户接管 | Item #154，Phase 0–3 纳入 rc.51，与 146/147/148 合批，候选门见 D8 |
 
 新主题先检查是否强化正确签收、授权和证明；移动 A 级边界先写/更新对应 ADR；再排进路线图。`design/product/` 中的一篇历史设想不是当期任务授权。
 
@@ -73,7 +74,7 @@ Desktop/TUI/CLI/远程表达同一套本机 Runtime 事实；模型负责认知�
 | 每个结果都进待验收、每一步都让用户确认 | 当前是代理验证、策略签收与例外拍板；权限跟随真实 scope |
 | Memory、并行、目标、多入口仍全是“中景未做” | 已有基础能力，先做日用一致性；增量单独列项 |
 | 任意旧版本可以继续写最新同一份数据 | 按当前存储兼容与完整备份策略；RC25/26 不沿用早期无条件降级故事 |
-| 上下文栏、ACP、Browser 后续等旧专题 | 标明最后核对版本，需复核才能回到近期票；不能整体合并旧远程分支 |
+| 上下文栏、ACP 等旧专题 | 标明最后核对版本，需复核才能回到近期票；不能整体合并旧远程分支 |
 | 每次功能都必须完整或定向测试/截图 | 服从 2026-10-22 最新 AGENTS：普通交付内容/diff，发布统一验证 |
 
 ## 6. 中景：个人闭环稳定后的增量
@@ -85,7 +86,7 @@ Desktop/TUI/CLI/远程表达同一套本机 Runtime 事实；模型负责认知�
 | M1 | 完成非阻塞体验收敛、结果时间线、证据/来源可定位性 | 先保住核心交接；过程按需，Canvas只是已有对象投影 |
 | M2 | 更稳定的模型分工、质量自闭环与任务内部多角色 | 复用已有路由/Verifier/Runner；不改成虚拟团队，不重做协调内核 |
 | M3 | 记忆与 Skill/playbook 的证据复利 | 区分已有记忆与新增候选/审核链；可查可撤，记忆不放宽权限、不默认上云 |
-| M4 | Browser L1加固、L2 Profile/attach/下载与对话框治理、ACP外部接入 | 逐项核对已有代码与缺口；能力/权限/Evidence先行；L2不抢默认入口 |
+| M4 | Browser Use 2.0（已入近期 rc.51）之后紧接 Computer Use 混合架构预研，另有 ACP 外部接入 | OS AX/UIA 与按需视觉复用 @ref 和交还协议；拟作 ADR 150 方向，正式编号、权限和版本待另行决定 |
 | M5 | 可嵌入 Runtime 与本机数据面的按需加厚 | 公共Runtime包、现有存储已经存在；新拓扑先按ADR评审，不做全库迁移。会话读取窗口与列表预览以 [ADR 121](../../knowledge/decisions/121-desktop-session-windowing-contract.md) 为准，在现有 JSONL 与 Bot SQLite 上收敛接口 |
 | M6 | 内网 Gateway、身份/设备配对、远程体验与手机伴随面扩展 | 先完成部署/身份/委派的契约；现有0.1.0远程看/发消息继续保留；远程批准/附件另行A 级设计 |
 

@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## ADR 149 Browser Use 2.0（2026-12-03，rc.51 待实施验收）
+
+T05/T09 / E09。Tier 2/3 共用原对象、分栏与归焦接缝，退出回原锚，窄屏无横溢；减动效下可见性与停稳仍取宿主回执。双主题检验快速反向、关闭及手动介入后的焦点。 [ADR 149](../../knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)
+
 ## ADR 148 持久化同事工作台（2026-12-03，待实施与验收）
 
 U05/U06/U10–U12、T01/T02/T05–T08/T10。探视 200/120ms、Tier 2 可中断 220ms、Tier 3 反向恢复。五态由真实事件触发，减少动效保留静态信号。检查横向拖动/层切换、键盘探视、浮层焦点和审批原位回执。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) · [Desktop / Native TUI 2.0 设计](./peer-persistent-workspace-2-0-design.md)

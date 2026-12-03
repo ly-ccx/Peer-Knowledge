@@ -1,7 +1,9 @@
 # 72. 网页任务默认入口：L1 内置浏览器（`browser_*`）
 
+> **2026-12-03 · Browser Use 2.0**　决策一至四与 runtime.web-entry 默认路由。以前台可见、后台受管、用户点选 Attach 区分目标。同步 System Context 的来源说明，禁止因定位失败换目标。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
+
 创建时间：2026-09-02
-最后更新：2026-11-15（收窄适用范围：L1 默认网页入口仅限经典前台会话；0.1.0 Project Bot 模式遵循 ADR 85 决策 5）
+最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（收窄适用范围：L1 默认网页入口仅限经典前台会话；0.1.0 Project Bot 模式遵循 ADR 85 决策 5）
 
 ## 状态
 

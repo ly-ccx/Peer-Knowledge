@@ -1,7 +1,7 @@
 # 内嵌 Browser 产品面设计（对照 Codex）
 
 创建时间：2026-07-28
-最后更新：2026-07-28
+最后更新：2026-12-03（登记 Browser Use 2.0）
 状态：Proposed / 产品设计基线
 关联代码仓：`peer_agent`（`apps/desktop/renderer` Workbench BrowserView）
 
@@ -24,8 +24,8 @@ Codex 内嵌浏览器已提供接近完整浏览器的菜单面：页内查找�
 Peer 内嵌 Browser 是：
 
 1. **用户可见的网页工作台**（Workbench 的 Browser 视图）；
-2. **Agent `browser_*` 的默认执行与验收环境**（可见、可中止、可留证）；
-3. **共享的 Peer Browser Profile**（`persist:peer-browser` 全局登录态）；
+2. **前台 embedded_workbench 目标**，用户从原回复打开 Tier 2 预览，Tier 3 显式接管，交还后重观测。执行与可见回执见 [ADR 149](../../knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) D2/D6；
+3. **按 Bot/会话隔离的分区**（旧 `persist:peer-browser` 仅限显式兼容）；
 4. **用户面 Password manager / 登录表单 Autofill** 的载体（密码明文不进模型）。
 
 它**不是**：

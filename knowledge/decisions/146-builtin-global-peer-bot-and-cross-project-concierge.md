@@ -1,8 +1,10 @@
 # ADR 146 · 内置全局 Peer Bot 与跨项目总控架构
 
+> **2026-12-03 · Browser Use 2.0**　D3–D5 的 AskBeforeLocal 继续只为受准 HTTP search/fetch 提供公网读例外。Global Bot 使用交互浏览时核对自身 Origin 和单次高危审批。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
+
 创建时间：2026-12-03
 
-最后更新：2026-12-03（增补与 ADR 147 的衔接）
+最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-12-03（增补与 ADR 147 的衔接）
 
 状态：Accepted（项目主人在 Item #138 `e1906` 接受定位、名称与形象、默认权限和侧栏策略。实现与发布验收另记）
 

@@ -1,7 +1,7 @@
 # Desktop 与 CLI/TUI 本地能力对齐
 
 创建时间: 2026-07-23
-最后更新: 2026-07-23
+最后更新: 2026-12-03（登记 Browser Use 2.0）
 状态: Implemented
 
 ## 1. 决策摘要
@@ -17,7 +17,7 @@ Peer Agent 将 Desktop 与 CLI/TUI 视为同一 Agent Runtime 的两个一等宿
 5. `shell_stop` / `local.shell.stop`：停止由同一宿主管理的后台 Shell 任务；
 6. 基础文件、Shell、Goal、交互工具的公开名称、`capabilityId`、输入 Schema 和模式投影。
 
-以下能力明确不要求 CLI 对齐：
+原 Desktop 可见 guest 的专属工具如下（历史实现）：
 
 - `browser_navigate`
 - `browser_click`
@@ -25,7 +25,7 @@ Peer Agent 将 Desktop 与 CLI/TUI 视为同一 Agent Runtime 的两个一等宿
 - `browser_screenshot`
 - `browser_read_dom`
 
-它们操作的是用户正在观看的 Desktop Workbench `<webview>`，语义依赖可视页面、活动标签页和 Electron 主进程。CLI 没有同等宿主对象，不能用无头浏览器冒充相同能力。CLI 需要读取网页时统一使用 `web_fetch`。
+它们操作的是用户正在观看的 Desktop Workbench `<webview>`，语义依赖可视页面、活动标签页和 Electron 主进程。CLI 没有同等宿主对象，不能用无头浏览器冒充相同能力。纯 HTTP 读取使用 `web_fetch`。[ADR 149](../decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) D2/D4 将交互执行移入共享 Rust Core；Native 默认用独立 managed，GUI 宿主提供可选预览/接管。2.0 待 rc.51 候选验收。
 
 本决策延续且不替代以下既有文档：
 
@@ -114,7 +114,8 @@ Peer Agent 将 Desktop 与 CLI/TUI 视为同一 Agent Runtime 的两个一等宿
 | 独立 Verifier | 无公开工具 | Runner 内部接口 | 有 | 缺失 | 内部共享编排 |
 | MCP 工具 | 注册表工具名 | MCP manifest ID | 有 | 有 | 共享注册表，宿主生命周期适配 |
 | Skill 工具 | Skill manifest 名 | Skill manifest ID | 有 | 有 | 共享注册表，宿主生命周期适配 |
-| 可视浏览器控制 | `browser_*` | `local.web.control.*` | 有 | 不适用 | Desktop 专属 |
+| 旧可视浏览器控制 | `browser_*` | `local.web.control.*` | 有 | 不适用 | 旧可见 guest 专属 |
+| Browser Use 2.0（rc.51） | 九项见 ADR 149 D4 | `local.browser.*` 显式清单 | 可见或受管 | 受管，Attach 须显式许可 | 共享 Rust Core，按角色/目标投影 |
 
 ## 4. 架构原则
 
@@ -141,7 +142,7 @@ Capability Provider
 
 ### 4.2 共享语义内核，宿主适配执行
 
-目标分层：
+下图为原 JS 宿主分层。rc.51 浏览器的 Provider、执行与传输分工按 ADR 149 D1，Desktop 仅提供受限可见 guest 桥。
 
 ```text
 packages/runtime-node
@@ -377,7 +378,7 @@ type ShellStopInput = {
 | request_user_input | ✓ | ✓ | ✓ | 否 | 否 |
 | goal create/update/get | 按现行 intake | plan/goal | ✓ | 否 | 否 |
 | request_explorer | 否 | 否 | ✓ | 否 | 否 |
-| browser_* | Desktop chat/goal 按现行规则 | Desktop-only | Desktop-only | 否 | 否 |
+| Browser Use 2.0 | 按主体、目标与 Grant | 按模式准入 | 按模式及任务目标准入 | 否 | 否 |
 
 投影必须由 Manifest `modeScopes` 或单一 Runtime Projection 规则产生。TUI Goal Bridge 的门禁名单不能成为第二份工具注册表；它只能判断已投影工具是否允许执行。
 
@@ -455,7 +456,7 @@ apps/desktop/electron/main/
 1. 建立 canonical 工具名/ID 映射；
 2. 修正 TUI Goal 门禁中的旧 ID；
 3. 加 Desktop/TUI 最终投影快照或集合对比测试；
-4. 显式维护 Desktop-only allowlist；
+4. Desktop-only 清单限宿主专属表面；九项 Browser 能力逐一校验目标、角色和授权。
 5. 保留旧结果读取别名，停止向新回合投影旧名称。
 
 退出标准：除 allowlist 外，两端共享工具的名称、ID、Schema 和模式一致。
@@ -522,7 +523,7 @@ apps/desktop/electron/main/
 
 - 现有批量搜索、Web、Goal、Shell 测试继续通过；
 - 契约一致性测试验证共享工具；
-- Desktop-only 浏览器控制不参与共享集合断言。
+- 2.0 对九项能力逐一检查共享 schema、角色上限、目标资格和宿主缺席回执，独立验证可见 guest 仅由 Desktop 提供。
 
 ### 9.2 仓库级命令
 

@@ -1,8 +1,10 @@
 # ADR 148 · 持久化 AI 同事工作台
 
+> **2026-12-03 · Browser Use 2.0**　D4/D7 持久规则资格。为精确受管低风险能力加结构化 BrowserOriginScope。高危与 Attach 仅本次/拒绝。D2、D5–D7 的工作台、群、Pages 与调度沿原身份。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
+
 创建时间：2026-12-03
 
-最后更新：2026-12-03
+最后更新：2026-12-03（衔接 ADR 149）
 
 状态：Accepted（项目主人在 Item #150 `e2073` 批准完整架构立项与 rc.51 合批范围。实现、候选验收与发布另行登记）
 

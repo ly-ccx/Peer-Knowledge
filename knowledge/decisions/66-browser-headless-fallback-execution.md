@@ -1,7 +1,9 @@
 # 66. 浏览器工具的后台降级执行（Headless Fallback）
 
+> **2026-12-03 · Browser Use 2.0**　决策一至四的隐藏窗与自动替换。2.0 以显式选择的 managed 支持后台执行。退役 `__headless__`、共享分区静默兜底、可见窗到达时自动替换和 background 冒充 reveal 成功。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
+
 创建时间：2026-08-21
-最后更新：2026-11-15（明确 L1 headless 降级适用于经典对话内嵌 `<webview>`；0.1.0 Project Bot 后台任务走 ADR 71 L2 + ADR 38 `web_fetch`；2026-11-14 曾修正架构文档引用）
+最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（明确 L1 headless 降级适用于经典对话内嵌 `<webview>`；0.1.0 Project Bot 后台任务走 ADR 71 L2 + ADR 38 `web_fetch`；2026-11-14 曾修正架构文档引用）
 
 ## 状态
 

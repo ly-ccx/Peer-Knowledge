@@ -1,7 +1,9 @@
 # 71. L2 受控外部浏览器（Playwright / CDP）安全模型
 
+> **2026-12-03 · Browser Use 2.0**　决策一至六中的工具面、语义层与宿主投影。双工具面及 Playwright 优先升级为九项 Rust CDP 能力。保留目标来源、禁止静默互替、D1–D3 与 Dialog/Transfer 逐次审批。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
+
 创建时间：2026-09-01
-最后更新：2026-11-15（消解§决策一内部工具面矛盾，并明确 0.1.0 Project Bot `work_session` 使用 L2 + `web_fetch` 的隔离地位）
+最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（消解§决策一内部工具面矛盾，并明确 0.1.0 Project Bot `work_session` 使用 L2 + `web_fetch` 的隔离地位）
 
 ## 状态
 

@@ -1,9 +1,11 @@
 # 85. 项目代理的宿主、输入与多入口（0.1.0 落地边界）
 
+> **2026-12-03 · Browser Use 2.0**　决策 5 的 Browser 专项投影。前台与 work_session 依据角色、目标、真实宿主和用户要求投影。后台默认 managed，纯 HTTP 路径、工作区及权限隔离仍适用。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
+
 > **2026-11-29 ADR 140 契约对齐。** 决策 6–8 的注册表、档案及远程范围继续适用。Bot 记忆目录改用 ADR 140 v2 的 Markdown 真源、派生索引和设备治理分类，统一合并全局设置与项目档案的有效策略。决策 11 在记忆档案范围以 RC.46 无损接纳、单根单写者和隔离兼容导出为准。经典会话 JSONL 与远程范围沿现有契约。[ADR 140 §3.1](./140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源) · [§5.1](./140-bot-layered-readable-memory-and-long-term-governance.md#51-rc46-零损接纳与回退保护)
 
 创建时间：2026-09-26
-最后更新：2026-12-03（关联 ADR 146）。原记录 2026-12-02（Item #108 修订决策 1、2、13 与诊断导出，明确耐久交付、受阻和跨端投影。ADR 145 衔接直接回合工具、审批和停止。2026-12-01 退役快速会话。既有 ADR 140 记忆、网页隔离与 ADR 87 展示交接见对应条款）
+最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-12-03（关联 ADR 146）。原记录 2026-12-02（Item #108 修订决策 1、2、13 与诊断导出，明确耐久交付、受阻和跨端投影。ADR 145 衔接直接回合工具、审批和停止。2026-12-01 退役快速会话。既有 ADR 140 记忆、网页隔离与 ADR 87 展示交接见对应条款）
 
 **内置全局 Bot。** [ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) D1–D2 / D6 补充同一 Core 的引导、生命周期保护、共享设置与 Desktop/Native TUI 入口，沿本 ADR 的宿主租约、审批与恢复边界。
 

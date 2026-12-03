@@ -1,5 +1,7 @@
 # 40. 内嵌浏览器 + Agent 操控（webview 载体 + webContents 直控桥）
 
+> **2026-12-03 · Browser Use 2.0**　决策一、二的承载与默认执行层。Desktop 可见目标可由内嵌 guest 或原生 WebContentsView 承载，经认证桥接到受限 Rust CDP。保留同页、可信 owner、决策三的权限与 Evidence。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
+
 ## Status
 
 Accepted（2026-06-25 M1/M2 本地落地并后续由 [ADR 46](46-conversation-bound-browser-tabs.md)、[ADR 59-browser](59-browser-panel-reveal-capability.md)、[ADR 70](70-l1-browser-action-surface.md)、[ADR 72](72-l1-default-web-entry.md) 扩展会话绑定、reveal 通知、动作面与默认策略；注意按 [ADR 71](71-l2-playwright-external-browser.md) / [ADR 85](85-project-agent-hosts-inputs-and-surfaces.md)，0.1.0 Project Bot 的后台 `work_session` 已剥离 `browser_*` L1 工具并固定改用 L2 受控 Playwright + [ADR 38](38-web-search-fetch-provider.md) `web_fetch`）。
@@ -9,7 +11,7 @@ Accepted（2026-06-25 M1/M2 本地落地并后续由 [ADR 46](46-conversation-bo
 本知识库仅作可追溯记录。
 
 - 创建时间：2026-06-25
-- 最后更新：2026-11-15（规范标注 Accepted 并标明 L1 在经典会话／独立浏览窗口与后台 `work_session` 间的适用边界）
+- 最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（规范标注 Accepted 并标明 L1 在经典会话／独立浏览窗口与后台 `work_session` 间的适用边界）
 
 ## Context
 
