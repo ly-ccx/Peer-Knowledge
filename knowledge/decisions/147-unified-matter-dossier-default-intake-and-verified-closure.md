@@ -145,4 +145,6 @@ CLI 保留既有作用域、JSON 和操作 ID 规则。`send/answer` 首次省�
 
 ## 2026-12-03 · 持久化同事工作台衔接
 
+Phase 1 Core 与协议已随 [Peer-Agent #464](https://github.com/ly-ccx/Peer-Agent/pull/464) 合入 rc.51 列车。最终组合候选的验收仍按 D7 执行。
+
 D2/D6 用 Tier 2 / Tier 3 和 Pages 承载同一任务手册，Run 沿原 epoch 下钻。D5 增加群来源与双向深链。Phase 1 为前驱，后两期从统一壳交付，保留本 ADR 的逐条有据关闭和 12 项硬门。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)
