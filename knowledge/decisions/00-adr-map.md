@@ -1,7 +1,7 @@
 # ADR 文档图谱
 
 创建时间：2026-11-06
-最后更新：2026-12-03（登记 Item #156 / #157 的 ADR 150）
+最后更新：2026-12-03（登记 Item #156 / #157 的 ADR 150，同步 Item #159 的 ADR 131 目录锁修订）
 
 > 这是 `knowledge/decisions/` 的索引，不是一条新的架构决定。
 > 2026-11-15 全量跨 ADR 对齐以 `7600b00` / `923fb71` 为历史基线；原生 CLI 与现行双宿主决策已纳入下列目录。
@@ -268,7 +268,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`127-unknown-outcome-reconciliation-and-delegated-resolution.md`](./127-unknown-outcome-reconciliation-and-delegated-resolution.md) | 2026-11-09 | 2026-11-15 | 同步 ADR 126 为 Accepted，明确列出对 ADR 116 / 124 的部分取代条款及已退役条目的设置/诊断入口边界 |
 | [`128-local-runtime-isolation-and-bounded-query-contract.md`](./128-local-runtime-isolation-and-bounded-query-contract.md) | 2026-11-11 | 2026-11-16 | 按 ADR 129 / 133 移除 CLI / TUI Bun sidecar 与 TS 侧全量内核重写，收窄到 Desktop 隔离和有界查询；仍为 Proposed。 |
 | [`129-native-rust-cli-and-ratatui.md`](./129-native-rust-cli-and-ratatui.md) | 2026-11-14 | 2026-11-29 | 登记 §2.6 已由终局 ADR 133 定案；原生 CLI 接受日期为 2026-11-14。 |
-| [`131-native-cli-contract-storage-and-recovery.md`](./131-native-cli-contract-storage-and-recovery.md) | 2026-11-14 | 2026-11-29 | 迁移记录更新至 2026-11-19；标明 ADR 136 已退役渠道的历史范围。 补充 Desktop 模型配置快照读取、仅模型配置启用死进程锁恢复，并保留多文件事务的崩溃围栏。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 将 §4–§7 的单根写者所有权及切换/恢复法用于 Bot 记忆档案，旧版走隔离兼容导出，会话 Store 沿原契约。 |
+| [`131-native-cli-contract-storage-and-recovery.md`](./131-native-cli-contract-storage-and-recovery.md) | 2026-11-14 | 2026-12-03 | 迁移记录更新至 2026-11-19；标明 ADR 136 已退役渠道的历史范围。 11-29 补充 Desktop 模型配置快照读取与死进程锁恢复。12-03 增补会话与 Page 可恢复目录锁 v2，其余无自愈能力的多文件事务继续保留崩溃围栏。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 将 §4–§7 的单根写者所有权及切换/恢复法用于 Bot 记忆档案，旧版走隔离兼容导出，会话 Store 沿原契约。 |
 | [`132-mcp-vault-and-native-oauth.md`](./132-mcp-vault-and-native-oauth.md) | 2026-11-16 | 2026-11-16 | 新增 MCP Vault v2 与原生 OAuth；同日补受管刷新、网络策略、当前 TS 发送者所有权和迁移兼容。 |
 | [`133-unified-rust-core-and-desktop-bridge.md`](./133-unified-rust-core-and-desktop-bridge.md) | 2026-11-22 | 2026-11-29 | 标记 Superseded，由现行 ADR 133 取代，保留 Classic 先行 C0–C4d 桥接历史。 |
 | [`133-unified-rust-core-and-dual-host-architecture.md`](./133-unified-rust-core-and-dual-host-architecture.md) | 2026-11-16 | 2026-12-01 | 记录 C0–C4d 桥接文档的取代关系、RC46 落地基线与 JS/TS Runtime SDK 退役。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 细化唯一 Rust Core 对 Bot 记忆的策略、写入及迁移所有权，Desktop 和 CLI/TUI 消费同一类型化投影。按 [ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)移除 Quick Chat 窗口职责。 |
@@ -448,7 +448,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 128 | [ADR 128：本地运行时隔离与有界查询契约](./128-local-runtime-isolation-and-bounded-query-contract.md) | 2026-11-11 | 2026-11-16 | Proposed（按 ADR 129 / 133 收窄为 Desktop 隔离止损、Desktop Shell ↔ Rust Core 进程边界与有界查询；实现及发布待验） |
 | 129 | [ADR 129：CLI 全面迁移到原生 Rust 与 Ratatui](./129-native-rust-cli-and-ratatui.md) | 2026-11-14 | 2026-11-29 | Accepted（原生 Rust CLI 与 Ratatui；其 §2.6 关于 Desktop 消费原生内核的预留已由 ADR 133 升级定案） |
 | 130 | [ADR 130：CLI 有界内存、历史驻留与流式背压](./130-bounded-cli-memory-and-transcript.md) | 2026-11-14 | 2026-11-14 | Accepted（有界内存与历史预算；待实测验收） |
-| 131 | [ADR 131：原生 CLI 的跨语言契约、共享数据与恢复](./131-native-cli-contract-storage-and-recovery.md) | 2026-11-14 | 2026-11-29 | Accepted（跨语言契约、共享存储与恢复；ADR 136 划定退役渠道，ADR 137 澄清 NR-04 普通 headless 范围）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 记忆写者与兼容导出 |
+| 131 | [ADR 131：原生 CLI 的跨语言契约、共享数据与恢复](./131-native-cli-contract-storage-and-recovery.md) | 2026-11-14 | 2026-12-03 | Accepted（跨语言契约、共享存储与恢复；ADR 136 划定退役渠道，ADR 137 澄清 NR-04 普通 headless 范围）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 记忆写者与兼容导出。Item #159 增补会话与 Page 可恢复目录锁 v2。Rust/JS 模型配置锁沿用 v1，历史裸锁仅可在全部写者停稳后显式离线核验清理。 |
 | 132 | [ADR 132：MCP 统一 Vault、旧凭据迁移与原生 OAuth](./132-mcp-vault-and-native-oauth.md) | 2026-11-16 | 2026-11-16 | Accepted（MCP Vault v2 与原生 OAuth 边界） |
 | 133 | [ADR 133：全端统一 Rust Core 与双宿主融合终局架构](./133-unified-rust-core-and-dual-host-architecture.md) | 2026-11-16 | 2026-12-01 | Accepted（唯一现行 ADR 133；嵌入式 JS Runtime SDK 退役；部分取代 ADR 54）。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 覆盖记忆逻辑与写者所有权。[ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)退役 Quick Chat 窗口 |
 | 133 | [ADR 133：统一 Rust Core 基座与 Desktop 接入架构（Classic 先行）](./133-unified-rust-core-and-desktop-bridge.md) | 2026-11-22 | 2026-11-29 | Superseded（保留 C0–C4d 历史；现行契约见终局 ADR 133） |
