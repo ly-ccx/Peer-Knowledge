@@ -2,7 +2,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-03（Item #160 补充 managed_isolated 认证回环出站代理边界）
+最后更新：2026-12-04（细化 Phase 1–3 在 D2、D4–D6 的主体、审批、截图交付、签名续发与宿主归属契约）
 
 状态：Accepted。主人于 Item #154（`e2143`）批准完整方案、既有认证桥、测试基准及列车排期。Phase 0–3 纳入 `PeerAgent/rc-51-train`，随 ADR 146/147/148 合批，目标 `v0.1.0-rc.51`。代码实施、实机结果和发布回执按候选另记。
 
@@ -55,6 +55,10 @@ Core 为每个实例生成独立的高熵一次性代理认证凭据，严禁写
 | `managed_isolated` | Native CLI/TUI、后台 Matter/Worker、Daemon Routine、Group Chat 并发任务的默认目标。Desktop 无可见页时可显式选它。回执显示实际可见性及预览类型 | Peer 拥有进程。临时任务/Bot/Routine 独占 temporary 数据目录。named persistent Profile 由用户创建、命名、选择和删除，同一 Profile 的并发所有权可核验；禁止借用他人登录态 |
 | `explicit_attach` | 仅由用户显式点选实例和目标页，展示 Profile 类别、范围、有效期与撤销入口。Chrome 144+ 路径由用户在 `chrome://inspect/#remote-debugging` 开启并逐次同意连接，另核 Peer 单次批准 | 绑定 Bot、会话、target、TTL 和连接代次。拒绝、超时、断链、撤权即停止接纳，用户进程和标签保留。Routine、群成员和子 Worker 不继承。禁止静默扫端口或更改日常浏览器设置 |
 
+普通 Classic 对话没有 `bot_principal` 时，以 `(workspace_id, conversation_id)` 为独立的会话级浏览器主体。分区、临时 Profile、Evidence、单次授权及撤权均限定本会话，与其他会话及所有 Bot（含 Global Bot）双向隔离。该主体仅可 `allow_once` 或 `deny`，不得创建或继承持久 Vault 规则。Phase 2B 的普通 Classic 上传返回 `CLASSIC_UPLOAD_UNAVAILABLE`。
+
+Phase 3 的命名持久 Profile 在创建时不可变绑定 `(workspaceId, ownerBotId)`。即使 Profile 空闲，也仅允许原归属 Bot 经用户显式选择重新打开。
+
 Chrome 136 起默认数据目录忽略远程调试 port/pipe 启动参数，独立 managed 目录与用户主动开放的现有实例须分别验证。144+ 许可路径在具体浏览器、版本与平台的可用性以实测登记。[Chrome 136 调试开关变更](https://developer.chrome.com/blog/remote-debugging-port) · [Chrome 144 用户许可流程](https://developer.chrome.com/blog/chrome-devtools-mcp-debug-your-browser-session)
 
 每次派发固定唯一目标。locator 失败、标签关闭、宿主缺席、Attach 拒绝或取消均按原目标报告；另选必须显式重新绑定、准入和观测。请求可见而缺 GUI 时回报该限制，禁止转隐藏窗、系统浏览器或另一宿主作成功回执。
@@ -83,11 +87,17 @@ Chrome 136 起默认数据目录忽略远程调试 port/pipe 启动参数，独�
 | `browser_dialog` | `local.browser.dialog` | `L3_external_write`，仅本次/拒绝 | 限当前挂起的 alert/confirm/prompt/beforeunload。默认不 accept，prompt 默认值及输入归 D3 |
 | `browser_transfer` | `local.browser.transfer` | `L3_external_write`，仅本次/拒绝 | 上传仅用已批准路径并复核物理文件身份。下载限定会话目录，校验替换、链接/reparse point、大小、MIME、SHA-256，回收部分文件。可执行文件/脚本额外确认，不自动打开或发送原件 |
 
+**B13 · 同步原生对话框。** 仅在已登记的在途 CDP 写收到真实 `Page.javascriptDialogOpening` 并绑定具体 `dialogId` 时，进入 `dialog_pending` 并暂时让出动作槽。原 Grant、Claim、`toolCallId` 与在途回执继续绑定原写。期间仅同 owner 可经正常 L3 审批执行匹配该 `dialogId` 的 `browser_dialog`，其他工具、错误 ID 或异主体一律拒绝。不得自动 accept 或泄露 prompt 输入及默认值。断连或重启时停止派发，原写记为 `execution_outcome_unknown`，零重放。
+
+**B14 · 上传选择与单次撤权。** 已认证的 `project.bot.decideApproval` 仅对浏览器上传的 L3 `allow_once` 决定接受可选的私密字段 `selectedUploadPath`。选中的路径仅在内存中与待决物理文件身份、owner、Origin、`toolCallId` 及 Grant 绑定，派发前重验。缺选、异文件、文件被替换或重启后均拒绝上传。公开审批卡与持久 scope 只留不透明文件引用，路径不得落盘或公开。本机已认证写 RPC `vault.browserGrants.revoke` 按单次浏览器 Grant 幂等写入撤权墓碑。
+
 ADR 148 的 `project-runtime/bot-access.sqlite` 扩展结构化 `BrowserOriginScope(scheme, host, port, target_kind, profile_id)`。规范化 scheme、host、有效端口，按 Bot、capability、受控 Profile、风险、revision 与期限精确匹配；无稳定或可核验范围的 session 操作仅本次。拒绝通配、自由前缀、裸 PageId。每次新 tab、跨源 frame、301/302/脚本重定向及派发前复核；未经准入不向新源发起效果。仅 HTTP(S) 仍须通过地址政策，私网/本地预览独立准入，阻断应用协议、未准入子资源与弹窗逃逸。
 
 对 `managed_isolated`，每次上游建连前，代理须先验证实例凭据，由 Core 复核 owner、有效 Grant 及该目标与 Profile 下 `BrowserOriginScope` 的精确 `scheme, host, port`。Core 自行解析目标并过滤全部候选 IP，默认阻断回环、RFC1918 私网、链路本地地址（含云元数据端点 `169.254.169.254`）、IPv6 私网与 IPv4-mapped IPv6。仅对显式准入的受管本地预览放行对应 `host:port` 的获准地址。Core 直接按已核验的 `SocketAddr` 建连，禁止按主机名再次解析，以防 DNS Rebinding。HTTPS 只以纯 TCP `CONNECT` 隧道透传，禁止解密 TLS 或注入根证书。页面动作及 301/302、JS 跨源重定向仍由 CDP 与 Vault 在派发前逐跳裁决。
 
 沿原 `project.bot.decideApproval` / ApprovalStore，按 approvalId、主体、turn/toolCall、参数摘要、策略/目标代次核验。三键为 `allow_once / allow_always / deny`。仅稳定、低风险受管动作可长期允许；敏感登录态、效果不明、高危写、提交、上传、下载、弹窗与 Attach 禁长期授权，第二键显示「仅支持本次」。持久许可沿既有耐久意图 → 审批回执 → 激活规则，单次许可不建规则。同 ID 同参幂等，异参拒绝。撤销立即阻断新派发并留墓碑。优先执行硬拒绝/失权、角色和 scope，再按 deny、ask_first、合法 allow_always、原 Bot 策略与 Grant 决定。
+
+**同会话网页交付。** `browser_observe(screenshot=true, planId?)` 与旧别名 `browser_screenshot(planId)` 共享截图入口。省略 `planId` 时只作普通截图。显式指定且核实计划归属当前会话后，将 D2 遮罩截图作为 `local-web-ui-artifact` 在同一处原子登记入索引，再调度独立复核。后续页面改动作废原观察和判定。见 [UI 交付验证 §33.1](../architecture/agent-ui-delivery-verification.md#331-进入受治理的-ui-交付必须显式归属计划) 与 [§37](../architecture/agent-ui-delivery-verification.md#37-已决策的产品取舍browser_screenshot-的-planid)。
 
 来自网页、AX name/description、图片、Dialog、下载名和用户选区的文字带外部来源、不可信标记与预算。禁止以此改写 System Context、记忆或 Vault、扩大工具集或驱动未批准动作。宿主硬拒绝密码/Cookie 明文、裸 CDP/任意 JS、未准入外连、绕过 CAPTCHA、2FA、认证或付费墙。支付确认、风控挑战、登录验证交由用户在站点允许的界面完成。Cookie 导入与密码库沿独立用户契约，不作为 Agent 准入入口。
 
@@ -112,6 +122,8 @@ canonical 历史保留 `role=tool`、原 toolCallId、owner 和不可变图片�
 | Anthropic Messages | 原 tool_use_id 对应的 `tool_result.content[]` 同时含 text 与有 MIME 的 base64 image。沿协议的工具结果封装，禁止在历史中合成用户发言 |
 | Gemini | 对应函数调用的 `functionResponse` 保留 response 摘要，`functionResponse.parts` 承载原生 `inlineData`，按模型/协议能力核验 |
 
+Gemini 3/4 冷恢复缺少必需的 `thoughtSignature`，或带上游签名的活跃回合中原始 `local.browser.*` 调用含禁止回发的私密参数时，须在下一次物理发送前停止，出站 0 字节。保留脱敏结果及原 Evidence，返回 `browser_provider_continuation_unavailable`，等待真实用户新输入。不得伪造签名或合成用户消息。
+
 无视觉能力、隐私模式或结果格式不支持图像时，返回脱敏 AX 摘要与 `VISION_UNSUPPORTED_TEXT_ONLY`，不传像素。线上协议能力缺口须回到拍板人处理；四线 100% 的硬门不能由文本降级冲抵。
 
 Matter 按真实 workspace/Bot、Matter/Run/session/epoch 或直做 turn 建 canonical `EvidenceRef`，记录 原图及送模派生图各自的 sha256、脱敏 URL、capturedAt、targetKind、documentEpoch、sensitivityClass、版本和工具结果。D1/D2 可从原活动投影为可点击的证据胶囊，打开时再验权限、存在性、版本与 hash。取证、送模、用户可读交付和逐条验收各有回执；D3 仅留受准头信息。按 ADR 147 关闭事项时仍需逐条核验、签收并对账未知效果。
@@ -129,6 +141,8 @@ Tier 2 由用户在原回复或证据处打开共享分栏，显示实际 target
 Design Mode 从 `browser-selection-feedback.mjs` 的 sender/frame/document epoch 检查与 `resource-feedback-preparation.mjs` 草稿投递扩展。拾取时拦下网页动作，生成有界语义、脱敏裁图、位置、目标、文档代次和收件 Bot 的待发 chip。切换、撤权或迟到事件不改投当前 Bot，Worker 来源沿 ADR 109 §37.4 解析主 Bot。用户自行审阅和发送。
 
 Native CLI/TUI 共用 Core 的目标、审批、状态与 Evidence，可无 GUI 使用 managed。真实不可接管时给原因与可达宿主入口。真实 PTY 检查 1/2/3、Esc、Ctrl+C、粘贴和 resize，少于 30 列或 10 行禁 1/2、保留拒绝与取消。Group Chat 每棒独立 workspace、Bot、Profile、Grant 与引用，交接摘要后须重新准入。Daemon Routine 默认仅受管隔离目标，等待审批真实落 `waiting_permission` 与 `needs_you`，重启继续按原租约核对。
+
+Phase 3 中，Bot TUI 的普通前台回合由本地宿主执行。仅当用户显式选用 Daemon 持有的 `explicit_attach` 选择时，才经既有已认证 RPC 将该前台回合交给持有原 `connection_generation` 的 Daemon 执行，并在 TUI 显式标示实际宿主。禁止另一进程仅凭 `selectionId` 重连。
 
 Chrome DevTools MCP 的性能 Trace/Heap、Playwright MCP 与 `@playwright/cli` 的跨引擎测试各走独立准入。ADR 132 的连接、凭据和 OAuth 代次继续独立；拒绝、401、断线或 unknown 不能触发自动切换到另一工具重复操作。
 

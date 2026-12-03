@@ -1,7 +1,7 @@
 # Agent UI 产物自主验收架构
 
 创建时间：2026-09-15
-最后更新：2026-09-20
+最后更新：2026-12-04（§37 衔接 Browser Use 2.0 的受治理截图）
 状态：已确认目标下的实施边界草案；实现与真实验收尚未完成
 
 ## 1. 目标与诊断
@@ -1174,6 +1174,8 @@ Desktop typecheck、语法与两仓 diff 检查通过：`local-shell-artifact://
 ## 37. 已决策的产品取舍：`browser_screenshot` 的 `planId`
 
 状态：**已决策并实现**（用户选择按第 33.1 节实现）。`browser_screenshot` 现接受可选 `planId`；缺省即普通浏览截图，不建立要求、不写账本、不调度复核。
+
+Browser Use 2.0 的 `browser_observe(screenshot=true, planId?)` 与旧截图别名共用 §33.1 的同会话归属、D2 遮罩产物登记、独立复核及页面改动后的作废规则。见 [ADR 149 D4](../decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md#d4--九项能力与-vault-origin-规则)。
 
 为什么这是正确取舍（记录否决项）：浏览网页是极常见动作，若「开面板即建立要求」，普通查资料任务会全部被迫进入 UI 验收，直接违反必需反例「普通非 UI 任务兼容性」。另一条替代路是新造专用声明动作，收益与可选参数相同却多一个模型可见工具。
 
