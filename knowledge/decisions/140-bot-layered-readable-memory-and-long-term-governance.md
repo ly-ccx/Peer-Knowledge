@@ -337,3 +337,7 @@ Core 从已提交 `settings.json.memory` 和宿主确认的 `profile.json.memory
 [rc-schema]: https://github.com/ly-ccx/Peer-Agent/blob/66f85186f9fde9d7c16a9eb082672a33476c5c12/crates/peer-project-agent/src/memory.rs#L48-L112
 [rc-path]: https://github.com/ly-ccx/Peer-Agent/blob/66f85186f9fde9d7c16a9eb082672a33476c5c12/crates/peer-project-agent/src/memory.rs#L319-L345
 [rc-export]: https://github.com/ly-ccx/Peer-Agent/blob/66f85186f9fde9d7c16a9eb082672a33476c5c12/apps/desktop/electron/main/project-agent/project-memory-service.mjs#L176-L192
+
+## 2026-12-03 · 持久化同事工作台衔接
+
+D7 让 Vault 聚合已获准的分 Bot 记忆，并引入独立的全局常驻规则。既有 Markdown 真源、准入、治理与擦除持续有效。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)

@@ -8,6 +8,8 @@
 
 默认名 **Peer**。它在安装后的第一个对话里承接通用问题和跨项目查询，用户也可给它换名、换头像或从列表隐藏。涉及项目创建或绑定时，先在当前对话说明对象与范围，等待明确的单次批准，完成后交还一个可选的打开入口。[ADR 146](../../knowledge/decisions/146-builtin-global-peer-bot-and-cross-project-concierge.md) · [Frost 统一设计](./peer-frost-unified-design.md) · [任务书与工作现场设计](./peer-matter-brief-and-work-panel-design.md)
 
+> RC.51 衔接。全局 Peer 对话由同事工作台的总管首页承载。D1 接续空闲壳与顶栏组合，继续沿用显隐/置顶、连接、原代建审批与身份。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) · [Desktop / Native TUI 2.0 设计](./peer-persistent-workspace-2-0-design.md)
+
 ## 1. Desktop 标尺与主题
 
 默认字号、100% 缩放按 CSS px 核对。字体、表面、焦点、选择和控件消费已存在的 Frost token。下表是 Peer-Agent 固定基线的默认 Frost 值，用于截图和计算样式核对。组件不可硬写这些色值，其他已支持的主题通过同一语义接口渲染。[Desktop 默认浅色 token](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/apps/desktop/renderer/src/styles/tokens.css#L97-L174) · [默认深色 token](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/apps/desktop/renderer/src/styles/tokens.css#L516-L587) · [Frost A × G 规范](../../knowledge/specifications/peer-product-experience-standard.md#411-peer-frost-v2-a--g-哑光表面与门禁契约2026-11-24-生效)

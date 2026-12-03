@@ -1,5 +1,9 @@
 # Peer 当前产品改造计划
 
+## ADR 148 持久化同事工作台（2026-12-03，待实施与验收）
+
+Matter Core 前驱后，Phase 1 合并协议、权限、调度与迁移。Phase 2 合并 ADR 147/148 Desktop 的 E04–E12、E15、E17。Phase 3 合并 Native 与双语。E13 使用同一最终 rc.51 候选核实 14+12 门，三端 L2 后发版。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) · [Desktop / Native TUI 2.0 设计](./peer-persistent-workspace-2-0-design.md)
+
 ## ADR 147 统一任务手册 Matter 2.0（2026-12-03，待实施）
 
 Phase 1 交 Core 发起、核验、关单、活动和真实 loopback 闭环，Phase 2 按 E04/E05/E06/E09/E12/E15/E17 收敛 Desktop 入口、Frost 与双主题实拍，Phase 3 补 Native PTY 及双语文档。E13 在 rc.51 最终组合候选核对 12 项硬门。 [ADR 147](../../knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md) · [Desktop / Native TUI 2.0 设计](./peer-matter-dossier-2-0-design.md)

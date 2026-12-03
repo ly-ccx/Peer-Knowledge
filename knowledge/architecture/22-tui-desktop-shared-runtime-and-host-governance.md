@@ -16,6 +16,7 @@
 - [ADR 131 跨语言契约、共享磁盘与离线恢复](../decisions/131-native-cli-contract-storage-and-recovery.md)
 - [ADR 133 统一 Rust Core 与双宿主终局](../decisions/133-unified-rust-core-and-dual-host-architecture.md)
 - [ADR 136 模型渠道退役范围](../decisions/136-retire-qoder-cli-provider-and-gemini-oauth.md)
+- [ADR 148 持久化同事工作台](../decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)与[Desktop / Native TUI 2.0 设计](../../design/product/peer-persistent-workspace-2-0-design.md)，共享群聊、Pages、Routines、Vault 和审批权威。
 
 - `knowledge/specifications/runtime-sdk-boundary-architecture.md` — Runtime 分层边界
 - `knowledge/architecture/20-architecture-governance.md` — 全局架构治理准则

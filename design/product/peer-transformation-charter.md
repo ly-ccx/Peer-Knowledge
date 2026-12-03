@@ -55,6 +55,8 @@
 
 ## 3. 当前信息架构
 
+rc.51 的同事工作台以 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 和 [Desktop / Native TUI 2.0 设计](./peer-persistent-workspace-2-0-design.md) 为实施入口。本节保留此前的项目代理壳收敛背景。
+
 ```text
 机器人列表：身份、最近交流、需要你 / 未读 / 进行中、搜索
   → 当前项目代理对话：输入、连续公开回复、需要你、结论

@@ -24,6 +24,8 @@
 
 ## 1. 开工前必读（按顺序）
 
+rc.51 同事工作台按 [ADR 148](../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) D8、[双端设计](../design/product/peer-persistent-workspace-2-0-design.md)和[列车分层验证](./release-process.md)执行。
+
 | 顺序 | 读什么 | 为什么 |
 |---|---|---|
 | 1 | 代码仓 `AGENTS.md` | 仓库治理基线：能力链、分层、禁令、变更分级、Git 同步 |

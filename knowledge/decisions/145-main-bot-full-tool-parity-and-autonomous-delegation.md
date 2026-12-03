@@ -112,3 +112,7 @@ Verifier、Explorer、Automation 与远程会话各自的专门上限继续适�
 ## 2026-12-03 · 统一任务手册衔接
 
 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) D1 接续 D3、D5 的工作区分流和工作现场规则。符合条件的新任务默认先立单，轻量主回合仍零污染。D2 在已显式立单的直做工作中复用本 ADR 的真实直接 Evidence。D1–D4 的工具准入、Grant、Claim、恢复与安全交接继续适用。
+
+## 2026-12-03 · 持久化同事工作台衔接
+
+D4/D7 扩展同一审批入口与作用域规则。原直接回合、Worker Grant、偏好及 Evidence 继续有效，命中规则时照常复核当前作用域。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)

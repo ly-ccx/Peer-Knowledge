@@ -129,3 +129,7 @@ Phase 2A/2B 已合入 `PeerAgent/dev/0.1.0` `fdeb9e6a097c91716f476eff71c0f4dec3c
 ## 2026-12-03 · 统一任务手册衔接
 
 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) D1–D4、D6 接续 §2、D4、§6 与 12-02 增补中的新工作默认立单、验收、活动和跨端入口。有可信归属统一打开手册，旧无主会话沿原身份只读回看。保留同 Bot 线程、逐规则建单、受限后台兼容及 D3 隔离准入。
+
+## 2026-12-03 · 持久化同事工作台衔接
+
+D2 接续原工作现场和底栏展开方式。原 Matter 与 Run 归属、活动和历史读模进入同一按需工作台。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)

@@ -193,3 +193,7 @@
 ## 2026-12-03 · 统一任务手册衔接
 
 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) D3、D6 落实 D6 的 Matter 级协同投影和跨端答复，统一呈现原问题、选项、回执与回灌。D1–D5 的协同授权、原生门、请求身份、预算和恢复继续适用。
+
+## 2026-12-03 · 持久化同事工作台衔接
+
+群的发言调度、回合护栏见 D5。Worker 升级、独立预算与原决定回灌继续走本 ADR。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)
