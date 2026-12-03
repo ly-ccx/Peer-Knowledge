@@ -113,3 +113,7 @@ Native `peer` 普通交互入口继续优先打开当前目录已绑定的活跃
 ## 2026-12-03 · 统一任务手册衔接
 
 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) D1、D4 与 D7 规定项目主 Bot 的 Matter 入口与列表计数。全局 Peer Bot 的只读跨项目总览继续消费受准摘要，项目 Matter 的发起、写入与关闭属于相应项目 Bot。代建仍走本 ADR 的单次批准。
+
+## 2026-12-03 · 持久化同事工作台衔接
+
+D1/D2 接续总管首页与去噪壳，保留显隐、置顶和启动恢复。D5 群协同独立于个人历史，跨项目只读视图与一次性代建仍走本 ADR。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)

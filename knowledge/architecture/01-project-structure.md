@@ -204,6 +204,8 @@ UI 组件可以复用品牌和基础体验。
 
 ### 2.7 Rust Core 与宿主入口
 
+[ADR 148](../decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 规划同事工作台。调度驻留 `peer-core-rpc` 的 daemon 模块，`peer-project-agent` 负责实体协调，`peer-store` 持久群、文档和规则，Desktop 与 Native 复用同一协议和审批链。
+
 `peer-runtime`、`peer-store` 和 `peer-project-agent` 持有共享执行、存储与协调语义。`peer-core-rpc` 承接受管进程的有界 RPC；支持本机 UDS / Named Pipe daemon 和 `--stdio` 托管传输。两种传输装配同一 Rust 内核，并沿同一数据根和租约约定。凭据经独立的 `peer-credential-helper` 访问系统安全存储，MCP Vault 见 [ADR 132](../decisions/132-mcp-vault-and-native-oauth.md)。
 
 ---

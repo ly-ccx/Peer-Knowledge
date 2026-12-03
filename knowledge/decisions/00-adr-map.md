@@ -1,7 +1,7 @@
 # ADR 文档图谱
 
 创建时间：2026-11-06
-最后更新：2026-12-03（登记 Item #148 的 ADR 147）
+最后更新：2026-12-03（登记 Item #150 的 ADR 148）
 
 > 这是 `knowledge/decisions/` 的索引，不是一条新的架构决定。
 > 2026-11-15 全量跨 ADR 对齐以 `7600b00` / `923fb71` 为历史基线；原生 CLI 与现行双宿主决策已纳入下列目录。
@@ -35,6 +35,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 - 2026-12-02 登记 ADR 145：图谱之外有 **133 个决策文件、128 个独立编号**，目录覆盖 **133/133**。按目录「读取」栏首项计，**Accepted 112 篇、Proposed 6 篇、其他状态 15 篇**。
 - 2026-12-03 登记 ADR 146：图谱之外有 **134 个决策文件、129 个独立编号**，目录覆盖 **134/134**。按目录「读取」栏首项计，**Accepted 113 篇、Proposed 6 篇、其他状态 15 篇**。
 - 2026-12-03 登记 ADR 147：图谱之外有 **135 个决策文件、130 个独立编号**，目录覆盖 **135/135**。按目录「读取」栏首项计，**Accepted 114 篇、Proposed 6 篇、其他状态 15 篇**。
+- 2026-12-03 登记 ADR 148：图谱之外有 **136 个决策文件、131 个独立编号**，目录覆盖 **136/136**。按目录「读取」栏首项计，**Accepted 115 篇、Proposed 6 篇、其他状态 15 篇**。
 
 同一个编号有两篇时，引用必须带文件名或如下约定简名：
 
@@ -54,7 +55,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 ### 在途远端分支占号与重编规则（2026-12-03 复核）
 
 - ADR 128–136、138、139 已合入 `main`。本次将 [ADR 137](./137-web-research-verifier-floor-and-preparation-recovery.md) 合入后，ADR 128–139 全部在 `main` 落盘。ADR 128 仍为 Proposed，范围限于 Desktop Shell ↔ Rust Core 进程边界及有界查询契约。
-- `137` 正式归属联网只读任务独立核验下限与核验准备失败回执。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 占用 `140`，Markdown-First v2 为 Accepted。实现由后续候选验收。[ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md) 占用 `141`，任务书、工作现场与逻辑线程为 Accepted。[ADR 142](./142-channel-local-monthly-spend-budget-and-isolated-sync.md) 占用 `142`，渠道本地月度支出预算、生产计费与隔离校准为 Accepted。[ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md) 占用 `143`，子 Agent 主动汇报、结构化问询与主 Bot 自主升级为 Accepted。[ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 占用 `144`，平台托管 Git worktree 隔离与多仓绑定为 Accepted。[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) 占用 `145`，主 Bot 全量工具权限与自主分流为 Accepted。[ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) 占用 `146`，内置全局 Peer Bot 与跨项目总控为 Accepted。[ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 占用 `147`，统一任务手册为 Accepted。新立 ADR 从 **`148+`** 的下一未占用编号顺延。原拟议「Peer ACP 社区标准对齐与会话级 MCP / Skill 扩展契约」仍待起草，若后续定案也使用 `148+`，[ADR 76](./76-peer-acp-agent.md) 继续提供现行 ACP 基线。[ADR 104-visibility](./104-bot-capability-visibility.md) 提及的 Bot 专属自定义指令若单独定案，沿用同一编号规则。
+- `137` 正式归属联网只读任务独立核验下限与核验准备失败回执。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 占用 `140`，Markdown-First v2 为 Accepted。实现由后续候选验收。[ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md) 占用 `141`，任务书、工作现场与逻辑线程为 Accepted。[ADR 142](./142-channel-local-monthly-spend-budget-and-isolated-sync.md) 占用 `142`，渠道本地月度支出预算、生产计费与隔离校准为 Accepted。[ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md) 占用 `143`，子 Agent 主动汇报、结构化问询与主 Bot 自主升级为 Accepted。[ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 占用 `144`，平台托管 Git worktree 隔离与多仓绑定为 Accepted。[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) 占用 `145`，主 Bot 全量工具权限与自主分流为 Accepted。[ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) 占用 `146`，内置全局 Peer Bot 与跨项目总控为 Accepted。[ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 占用 `147`，统一任务手册为 Accepted。[ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 占用 `148`，持久化 AI 同事工作台为 Accepted。新立 ADR 从 **`149+`** 的下一未占用编号顺延。原拟议「Peer ACP 社区标准对齐与会话级 MCP / Skill 扩展契约」仍待起草，若后续定案也使用 `149+`，[ADR 76](./76-peer-acp-agent.md) 继续提供现行 ACP 基线。[ADR 104-visibility](./104-bot-capability-visibility.md) 提及的 Bot 专属自定义指令若单独定案，沿用同一编号规则。
 - `origin/docs/persistent-shell-session` 的 `66-persistent-shell-session.md`、`67-read-file-line-range.md`，以及 `origin/docs/adr-123-tool-result-spill` 的 `123-oversized-tool-result-local-spill.md` 均与现行 ADR 重号，合入前须用下一未占用编号重编。
 - 持久化 / 格式兼容门槛代次 `6`–`11` 已被主线历史与 ADR 124 占用（未接受的 ADR 119 拟占 `10` 已作废且不得复用）；包括 [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 的迁移及 [ADR 113](./113-checkpoint-content-addressed-storage-and-retention.md)、[ADR 123](./123-main-bot-unnoticed-memory.md)、[ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md) 在内的后续特性门槛统一使用 `> 11`（即 `12+`）的下一个未占用整数。
 
@@ -131,11 +132,12 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md`](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md) | 2026-11-29、2026-12-02 | [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 补充 §3 的 Bot 详情记忆入口和回复定位。§4 外部 CLI 快照交接保持独立决策，ADR 140 只覆盖原生 Worker。[ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 补充 §4.2 的真实绑定、准入与实际写作用域。 |
 | [`139-worker-inference-resilience-and-usage-recovery.md`](./139-worker-inference-resilience-and-usage-recovery.md) | 2026-11-29 | [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 细化 D2 单步重试、D3 原地恢复的发送前记忆准入，保留模型冻结、尝试预算和副作用重放屏障。 |
 | [`138-project-bot-unified-scheduling-followup-and-natural-reply.md`](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) | 2026-11-26、2026-11-29、2026-11-30、2026-12-02 | [ADR 139](./139-worker-inference-resilience-and-usage-recovery.md) 细化 §3 D3–D4 的已结束 Worker 续作。`resumed_followup` 需重检六项条件，`started_fresh` 沿原替代准入，终态仍由 `SessionSupervisor` 单源发射。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 补充 D3 续作撤销复核、D4 终态与验证交付只读消费、D5 稳定记忆前缀与请求复核，保留唯一终态发射者、自然回复与 Failure Hold。[ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md) 承接有界唤醒及自然回复，在同 Bot 内按 Matter 目标路由。Item #108 D5 修订暂挂为目标线程范围，保留阻塞项且独立线程可继续。 |
-| [`141-bot-matter-brief-work-panel-and-thread-architecture.md`](./141-bot-matter-brief-work-panel-and-thread-architecture.md) | 2026-12-03 | [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) D1–D4、D6 接续 §2、D4、§6 与 12-02 增补的默认立单、完结门、活动和跨端路由。旧无主原样可读，保留后台兼容。 |
-| [`143-worker-parent-autonomous-escalation-and-coordination.md`](./143-worker-parent-autonomous-escalation-and-coordination.md) | 2026-12-03 | [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 落实 D6 的同源协同读模型及双端选项和自由答案，保留原问题、用户回执及回灌事实。 |
-| [`144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md`](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) | 2026-12-02、2026-12-03 | 衔接 ADR 106 的只读 Git 身份、ADR 135 的控制面，以及 ADR 141 D3 的实际 worktree 与冻结审阅。ADR 141 Phase 3 的单 Matter 多写须经独立 Accepted ADR。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 复用本 ADR 的目标绑定、实际隔离与准备失败。任务书关单不触发合回、推送或清理。 |
-| [`145-main-bot-full-tool-parity-and-autonomous-delegation.md`](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) | 2026-12-02、2026-12-03 | 局部修订 ADR 80 前置 1–2 / 决策 2、10、ADR 85 决策 1–3、5 及 RC 停止条款、ADR 101 §1 / §2.5、ADR 106 §1 / §3、ADR 135 §3–5、ADR 138 D5.1 / §5。衔接 ADR 144 D3–D4 的共享资源与隔离。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 接续 D3、D5 的工作区默认分流和列表。0 Run 交付复用本 ADR 的获准直接工具 Evidence。 |
-| [`146-builtin-global-peer-bot-and-cross-project-concierge.md`](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | 2026-12-03 | 为 ADR 84 / 85 的列表、首启与宿主补充全局 Bot 分支。复用 ADR 101 / 145 的权限、审批与 Evidence，ADR 135 的头像工坊，以及 ADR 140 的用户记忆隔离。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 明确项目 Matter 与全局只读总览的归属，在 rc.51 Phase 2 核对全局 Bot 与工作区计数。 |
+| [`141-bot-matter-brief-work-panel-and-thread-architecture.md`](./141-bot-matter-brief-work-panel-and-thread-architecture.md) | 2026-12-03 | [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) D1–D4、D6 接续 §2、D4、§6 与 12-02 增补的默认立单、完结门、活动和跨端路由。旧无主原样可读，保留后台兼容。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) D2 给工作现场和空闲任务条指定按需容器。 |
+| [`143-worker-parent-autonomous-escalation-and-coordination.md`](./143-worker-parent-autonomous-escalation-and-coordination.md) | 2026-12-03 | [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 落实 D6 的同源协同读模型及双端选项和自由答案，保留原问题、用户回执及回灌事实。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) D5 将群发言、接力与原 Worker 决定预算分开。 |
+| [`144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md`](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) | 2026-12-02、2026-12-03 | 衔接 ADR 106 的只读 Git 身份、ADR 135 的控制面，以及 ADR 141 D3 的实际 worktree 与冻结审阅。ADR 141 Phase 3 的单 Matter 多写须经独立 Accepted ADR。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 复用本 ADR 的目标绑定、实际隔离与准备失败。任务书关单不触发合回、推送或清理。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) D5 明确群关系不充当工作区/资源授权。 |
+| [`145-main-bot-full-tool-parity-and-autonomous-delegation.md`](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) | 2026-12-02、2026-12-03 | 局部修订 ADR 80 前置 1–2 / 决策 2、10、ADR 85 决策 1–3、5 及 RC 停止条款、ADR 101 §1 / §2.5、ADR 106 §1 / §3、ADR 135 §3–5、ADR 138 D5.1 / §5。衔接 ADR 144 D3–D4 的共享资源与隔离。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 接续 D3、D5 的工作区默认分流和列表。0 Run 交付复用本 ADR 的获准直接工具 Evidence。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) D4/D7 细化权威决定入口、持久规则分级与撤销。 |
+| [`146-builtin-global-peer-bot-and-cross-project-concierge.md`](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | 2026-12-03 | 为 ADR 84 / 85 的列表、首启与宿主补充全局 Bot 分支。复用 ADR 101 / 145 的权限、审批与 Evidence，ADR 135 的头像工坊，以及 ADR 140 的用户记忆隔离。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 明确项目 Matter 与全局只读总览的归属，在 rc.51 Phase 2 核对全局 Bot 与工作区计数。[ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) D1/D4 接续首页与通用审批卡，保留单例、显隐、跨项目只读和代建单次批准。 |
+| [`147-unified-matter-dossier-default-intake-and-verified-closure.md`](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | 2026-12-03 | [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) D2/D5/D6 接续宿主容器、群聊来源及 Pages 单源目录，保留任务手册对象、主持权、线程和有据验收。 |
 
 ## 不能整篇当作现行契约
 
@@ -281,6 +283,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`145-main-bot-full-tool-parity-and-autonomous-delegation.md`](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) | 2026-12-02 | 2026-12-03 | Accepted。Item #127 `e1621` 接受 D1–D6，Peer-Agent 分三期实施，运行证据与发布另记。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 衔接范围见原文增补。 |
 | [`146-builtin-global-peer-bot-and-cross-project-concierge.md`](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #138 `e1906` 正式接受内置全局 Bot 四项产品决定。配套 [Frost v2 与 Native TUI 2.0 设计](../../design/product/peer-global-bot-design.md)。实施和验收按 D8 登记。 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 衔接范围见原文增补。 |
 | [`147-unified-matter-dossier-default-intake-and-verified-closure.md`](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #148 `e2040` 批准任务手册默认立单、有据关闭、统一因果活动、所有入口同源、交付物胶囊及 Native 同源输入。配套 [Frost v2 与 Native TUI 2.0 设计](../../design/product/peer-matter-dossier-2-0-design.md)。 |
+| [`148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md`](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) | 2026-12-03 | 2026-12-03 | Accepted。Item #150 `e2073` 批准 D1–D8；[Desktop / Native TUI 2.0 设计](../../design/product/peer-persistent-workspace-2-0-design.md)。ADR 147 的项目 Core 前驱，Desktop 与 Native 分别合批，G01–G14 与原 12 门共同约束 rc.51。 |
 
 ## 过时引用
 
@@ -434,7 +437,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 126 | [ADR 126：执行资源 claim 的受控闭包、unknown 保留与隔离逃生](./126-execution-resource-claim-closure-and-unknown-retention.md) | 2026-11-09 | 2026-11-15 | Accepted（2026-11-15 与 ADR 127 一并转正，部分取代 ADR 116 / 124；尚未实现与发布验收） |
 | 127 | [ADR 127：未知执行结果的对账协议、策略化自主收口与资源范围收敛](./127-unknown-outcome-reconciliation-and-delegated-resolution.md) | 2026-11-09 | 2026-11-15 | Accepted（仅保留 `ask` / `bot_verified` 两档，`auto` 取消；部分取代 ADR 116 / 124；未实现） |
 
-### 128–147 Rust Core、宿主体验与项目运行治理
+### 128–148 Rust Core、宿主体验与项目运行治理
 
 | 编号 | 文件 | 创建 | 最后更新 | 读取 |
 |---|---|---|---|---|
@@ -459,6 +462,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 145 | [ADR 145：主 Bot 全量工具权限与自主分流](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) | 2026-12-02 | 2026-12-03 | Accepted（Item #127 `e1621`。主聊天与 Matter 直接执行、共享授权与 Evidence、资源 Claim、自主分流和回复内过程。分期实现与发布验收另记） |
 | 146 | [ADR 146：内置全局 Peer Bot 与跨项目总控架构](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #138 `e1906`。UUID 与受管沙箱、共享显隐/置顶、只读跨项目总览、强制审批代建与用户记忆隔离。配套 [Desktop / Native TUI 设计](../../design/product/peer-global-bot-design.md)，rc.51 分期实施与验收） |
 | 147 | [ADR 147：统一任务手册（Matter 2.0）](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #148 `e2040`。Core 逐项有据验收、统一活动与寻址、跨端输入与有据交付，rc.51 三期实施。配套 [Desktop / Native TUI 设计](../../design/product/peer-matter-dossier-2-0-design.md)） |
+| 148 | [ADR 148：持久化 AI 同事工作台](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) | 2026-12-03 | 2026-12-03 | Accepted（A 级。Item #150 `e2073`。消隐壳与三层工作台、在线态、三决策、群聊、Pages、Routines、Vault 随 rc.51 合批。[Desktop / Native TUI 2.0 设计](../../design/product/peer-persistent-workspace-2-0-design.md)，实现与验收另记） |
 
 ## 维护
 

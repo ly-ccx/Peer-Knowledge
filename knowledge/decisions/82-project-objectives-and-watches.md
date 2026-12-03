@@ -161,3 +161,7 @@ watches 的执行不经过代理：Scheduler 与事件源在 main 进程里运�
 ## B4-06 自主动作运行态（2026-10-01）
 
 实施契约见 `playbook/v0.1.0/b4-06-autonomy.md`。设备 actions-state.json 持久化冻结提议、UTC 日自动任务预约、观察事实批次幂等和真实任务链接；GoalPlan origin 的 objectiveActionId 连接实际创建与恢复。用户点击沿既有 canonical 输入回答入口，执行仍沿 DelegationProvider 与既有 Grant/Evidence。显式 autoAccept 批准需真实用户锚点复核，缺失不生效。
+
+## 2026-12-03 · 持久化同事工作台衔接
+
+D7 将守望纳入 Routines 的导航投影，继续由原 WatchHost 持有探针、证据、去重和唤醒。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)

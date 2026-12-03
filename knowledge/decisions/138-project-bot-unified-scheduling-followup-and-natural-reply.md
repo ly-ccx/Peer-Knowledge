@@ -146,3 +146,7 @@
 3. 对已完成/已失败子任务调用 `message_session(intent="followup")` 可原地复用 checkpoint 续作（同模型）或在模型变更/checkpoint 缺失时透明降级 `started_fresh`，并正确防并发双派；
 4. 任意子任务完成/失败/取消全链路仅产生 **1 条**终态 `session_ended` 事件，0 条 Watchdog 终态重复回声；
 5. Rust `cargo fmt` / `cargo clippy -- -D warnings` / 全量单测与集成测试、JS/TS 单测与 `pnpm typecheck` 全绿，且通过实机 Desktop 端到端回归验收。
+
+## 2026-12-03 · 持久化同事工作台衔接
+
+D5 群接力单独记账，D7 将例行触发路由到同一调度及准入链，沿本 ADR 的唤醒、静默和失败语义。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)

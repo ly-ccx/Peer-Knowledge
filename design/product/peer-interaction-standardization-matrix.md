@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## ADR 148 持久化同事工作台（2026-12-03，待实施与验收）
+
+确认空闲零占位；四锚点、团队与群、探视卡、三层工作台、原位三决策及 Pages/Routines/Vault 共用 Core 状态。核对群来源与 Vault 回链、旧记录、失权、持久回执、无损新对话。覆盖 P02–P04/P06/P07/P10/P12/P16/P17/P24/P56–P59，完成双主题与 Native PTY 后登记候选。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) · [Desktop / Native TUI 2.0 设计](./peer-persistent-workspace-2-0-design.md)
+
 ## ADR 147 统一任务手册（2026-12-03，待实施与验收）
 
 P06/P07/P10/P12/P24/P59、C137/C142/C146/C155/C169/C216–C218。各入口按 Core 真实归属回手册，Run 用 epoch 下钻。统一活动保留问答与回灌；两处输入面向主 Bot，静默备注显式区分；结项和原消息回链映射真实版本。旧 Matter 展示见下文历史登记。 [ADR 147](../../knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md) · [Desktop / Native TUI 2.0 设计](./peer-matter-dossier-2-0-design.md)

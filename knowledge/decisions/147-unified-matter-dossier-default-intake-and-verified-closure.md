@@ -142,3 +142,7 @@ CLI 保留既有作用域、JSON 和操作 ID 规则。`send/answer` 首次省�
 | 10 | Electron Paper/Obsidian，基准尺寸与窄窗/文字放大，降低动效/键盘/中文 IME | 原型几何按设计阈值量化，正常及异常状态可读。运行 CSS/DOM、焦点归还、阅读锚与草稿均留证。 |
 | 11 | Native CLI 六命令与真 PTY 窄中宽，五项/自由回答、发送/静默备注、ANSI 256/ASCII | 同一 Core 回执和结构化顺序。普通发送真实唤醒原线程、备注无唤醒，重连/缩放保持对象、草稿和读位。双语 README/官网可按文档操作。 |
 | 12 | 重开/取消/真实停止失败、手工来源与已断来源、最终组合候选 | 旧结项与证据可达，取消/未知保留原诊断，来源降级不乱跳。三端 L2、标准视觉与产品验收证据绑定最终候选树。 |
+
+## 2026-12-03 · 持久化同事工作台衔接
+
+D2/D6 用 Tier 2 / Tier 3 和 Pages 承载同一任务手册，Run 沿原 epoch 下钻。D5 增加群来源与双向深链。Phase 1 为前驱，后两期从统一壳交付，保留本 ADR 的逐条有据关闭和 12 项硬门。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)

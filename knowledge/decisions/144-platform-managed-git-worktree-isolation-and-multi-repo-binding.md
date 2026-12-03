@@ -111,3 +111,7 @@ Item #120 的 Bot 注册在含七个一级仓库或 linked worktree 的聚合目
 ## 2026-12-03 · 统一任务手册衔接
 
 [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) D1、D2、D4、D5 将本 ADR 的真实隔离与 Git 血统用于任务书默认写 Run、可读诊断和交付物。并发、Claim、未知保护、合回与清理仍适用本 ADR 的原生门。
+
+## 2026-12-03 · 持久化同事工作台衔接
+
+群来源和 Page 挂载的底层写入继续校验受管工作树、实际仓库身份、Claim 与合回边界。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)

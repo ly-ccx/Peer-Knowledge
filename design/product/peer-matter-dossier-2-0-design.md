@@ -10,6 +10,8 @@
 
 视觉对照为 Item #148 已审阅的 `reference-matter-dossier-2-0-v1.html`，SHA-256 `972fc31e8b6fd933634482ff6009afa73664fa53fc974ba4138d158551384f3c`。下文复刻其产品区域几何和层级。原型外围的演示选择器、说明卡、模拟提示与示例数据仅供对照。原型一键切到完结的演示行为由实际输入回执、回灌、核验、签收和交付事件驱动。
 
+> RC.51 衔接。任务手册内容规格继续有效，宿主由统一工作台的 Tier 2 分栏与 Tier 3 接管承载。Pages 提供实时目录，原始来源在群内亦可定位。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) · [Desktop / Native TUI 2.0 设计](./peer-persistent-workspace-2-0-design.md)
+
 ## 1 · 用户可见结构
 
 1. **主聊天**接收目标并展示立单编号及回链。短答和轻量直做留在原回合。关闭轻卡显示任务编号、标题、主 Bot 验收摘要、可用 Evidence 和「打开任务书」。

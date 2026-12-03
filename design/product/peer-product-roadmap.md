@@ -1,7 +1,7 @@
 # Peer 产品路线图
 
 创建时间：2026-09-06
-最后更新：2026-12-03（登记 Matter 2.0。§3 保留 RC26 历史盘点）
+最后更新：2026-12-03（登记 Matter 2.0 与持久化同事工作台。§3 保留 RC26 历史盘点）
 
 > 状态：活文档 / 产品规划真源。理念以[北极星](peer-product-alignment.md)为准，壳层以[改造总纲](peer-transformation-charter.md)为准；近期工作包、依赖与退出条件见[当前产品改造计划](peer-product-renovation-plan.md)。
 > 本轮是计划梳理，不实施全部工作包，不合并 PR，不安装或发布产品。
@@ -28,6 +28,7 @@ Desktop/TUI/CLI/远程表达同一套本机 Runtime 事实；模型负责认知�
 | [ADR 121](../../knowledge/decisions/121-desktop-session-windowing-contract.md) | Desktop 会话窗口：冷路径切片、热路径 open block、P2 统一 Session Service | 基线为已发布 `0.1.0-rc.36`（`PeerAgent/dev/0.1.0`）。执行与 Evidence 仍在用户侧节点；经典正文保持文件，Bot 走其 SQLite 适配器 |
 | [交付状态](peer-delivery-status.md) | 已实现、已集成、已验证、已发布分别记录 | 未核对旧专题不当现行缺陷 |
 | [ADR 147](../../knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md) · [Desktop / Native TUI 2.0 设计](./peer-matter-dossier-2-0-design.md) | Matter 2.0 默认建单、交付闭环与双端规格 | rc.51 三期实施，按最终候选登记验收 |
+| [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) · [Desktop / Native TUI 2.0 设计](./peer-persistent-workspace-2-0-design.md) | Bot 名册与多方协同、按需工作、产物、例行与记忆规则 | 随 rc.51 合批实现与验收 |
 
 新主题先检查是否强化正确签收、授权和证明；移动 A 级边界先写/更新对应 ADR；再排进路线图。`design/product/` 中的一篇历史设想不是当期任务授权。
 
