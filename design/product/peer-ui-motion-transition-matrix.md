@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## ADR 147 任务手册深链、下钻和回执（2026-12-03，待实施与验收）
+
+U05/U06/U10–U12、T01/T02/T05–T08。来源和轻卡按 ID 定位，Run/资源退回原焦点，活动按稳定锚续读，回答原位结算，减少动效下保留完整操作。实机覆盖深浅、窄窗、回执竞争和撤权，Native 覆盖真 PTY。 [ADR 147](../../knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md) · [Desktop / Native TUI 2.0 设计](./peer-matter-dossier-2-0-design.md)
+
 ## ADR 146 全局 Bot 的首屏、审批与导航（2026-12-03，待实现与验收）
 
 U05/U06/U10–U12，T01/T02/T05/T07/T08/T10。连接卡在真实模型回执后淡出，侧栏按 UUID 保持焦点与读位，审批与结果芯片不抢焦点，窄窗、减少动效、重连及过期状态全部覆盖。 [ADR 146](../../knowledge/decisions/146-builtin-global-peer-bot-and-cross-project-concierge.md) · [Desktop 与 Native TUI 设计](./peer-global-bot-design.md)

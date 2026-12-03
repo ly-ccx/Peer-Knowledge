@@ -1,5 +1,9 @@
 # Peer 当前产品改造计划
 
+## ADR 147 统一任务手册 Matter 2.0（2026-12-03，待实施）
+
+Phase 1 交 Core 发起、核验、关单、活动和真实 loopback 闭环，Phase 2 按 E04/E05/E06/E09/E12/E15/E17 收敛 Desktop 入口、Frost 与双主题实拍，Phase 3 补 Native PTY 及双语文档。E13 在 rc.51 最终组合候选核对 12 项硬门。 [ADR 147](../../knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md) · [Desktop / Native TUI 2.0 设计](./peer-matter-dossier-2-0-design.md)
+
 ## ADR 146 内置全局 Bot（2026-12-03，待实现）
 
 E04/E05/E06/E07/E08/E10/E11/E12/E17 纳入内置全局 Bot。Phase 1 先实现 Core 主体、锁、权限和设置接缝。Phase 2 落 Desktop 与双主题 Electron 专项。Phase 3 落 Native CLI/TUI、PTY 及双语文档。E13 以 rc.51 最终组合候选核对终端、宽窄与真实批准、恢复和跳转。 [ADR 146](../../knowledge/decisions/146-builtin-global-peer-bot-and-cross-project-concierge.md) · [Desktop 与 Native TUI 设计](./peer-global-bot-design.md)

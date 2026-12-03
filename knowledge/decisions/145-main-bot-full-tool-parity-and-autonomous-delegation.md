@@ -2,7 +2,7 @@
 
 创建时间：2026-12-02
 
-最后更新：2026-12-03（关联 ADR 146）。原记录 2026-12-02（登记 Item #127 的架构决定）
+最后更新：2026-12-03（增补与 ADR 147 的衔接）
 
 状态：Accepted（项目主人在 Item #127 `e1621` 接受主 Bot 工具权限平等、自主分流及工程和体验护栏。Peer-Agent 分期实现、合流和发布验收另记）
 
@@ -108,3 +108,7 @@ Verifier、Explorer、Automation 与远程会话各自的专门上限继续适�
 | [ADR 88](./88-project-agent-execution-continuity.md)、[ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md)、[ADR 127](./127-unknown-outcome-reconciliation-and-delegated-resolution.md) | 以直接 turn/call 所有者承接 intent、切片、停止、闭合及未知保护，继续依真实 Evidence 和决定回执恢复。 |
 | [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md)、[ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md)、[ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md) | 共享稳定前缀、记忆引用撤销、Matter 独立线程及 Worker 原生协同继续有效。直接执行事实按 turn 投影，工作现场按 2026-12-02 统一来源及 D5 路由。 |
 | [产品对齐](../../design/product/peer-product-alignment.md)、[0.1.0 版本计划](../../design/product/v0.1.0-release-plan.md) | 产品继续以用户持有目标与决定、Peer 持续推进为方向。产品对齐 §3、§7、§8 和既有落地材料所述主 Bot 只读、所有写先建 Plan 的历史技术约束，以 ADR 145 对直接执行的决定为准。 |
+
+## 2026-12-03 · 统一任务手册衔接
+
+[ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) D1 接续 D3、D5 的工作区分流和工作现场规则。符合条件的新任务默认先立单，轻量主回合仍零污染。D2 在已显式立单的直做工作中复用本 ADR 的真实直接 Evidence。D1–D4 的工具准入、Grant、Claim、恢复与安全交接继续适用。

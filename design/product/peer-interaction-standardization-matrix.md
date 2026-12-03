@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## ADR 147 统一任务手册（2026-12-03，待实施与验收）
+
+P06/P07/P10/P12/P24/P59、C137/C142/C146/C155/C169/C216–C218。各入口按 Core 真实归属回手册，Run 用 epoch 下钻。统一活动保留问答与回灌；两处输入面向主 Bot，静默备注显式区分；结项和原消息回链映射真实版本。旧 Matter 展示见下文历史登记。 [ADR 147](../../knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md) · [Desktop / Native TUI 2.0 设计](./peer-matter-dossier-2-0-design.md)
+
 ## ADR 146 内置全局 Bot（2026-12-03，待实现与验收）
 
 P02–P04/P06/P07/P16/P17/P33–P34/P56–P59，C026/C126–C127/C142/C166。空库内联模型连接、已有用户的原选中恢复、显隐与置顶三态、全局记忆页、审批与显式打开项目须有相应的宿主快照或决定回执。Desktop 与 Native TUI 共用偏好根。 [ADR 146](../../knowledge/decisions/146-builtin-global-peer-bot-and-cross-project-concierge.md) · [Desktop 与 Native TUI 设计](./peer-global-bot-design.md)

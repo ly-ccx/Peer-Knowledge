@@ -2,11 +2,13 @@
 
 创建时间：2026-11-30
 
-最后更新：2026-12-02（工作树安全与分期对齐 ADR 144，Item #126 统一工作现场清单。2026-12-01 同步 Phase 2B 实施与专项验证）
+最后更新：2026-12-03（登记 ADR 147 与 Matter 2.0 接续。2026-12-02 工作树安全与分期对齐 ADR 144，Item #126 统一工作现场清单。2026-12-01 同步 Phase 2B 实施与专项验证）
 
 状态：项目主人于 `e1614` 接受统一工作现场设计，待 Peer-Agent 实施与候选验收。Phase 2A/2B 的既有实现已合入开发线 `fdeb9e6a097c91716f476eff71c0f4dec3c2ec63`。[ADR 141 修订增补](../../knowledge/decisions/141-bot-matter-brief-work-panel-and-thread-architecture.md#unified-work-panel-2026-12-02) · [Peer-Agent PR #411](https://github.com/ly-ccx/Peer-Agent/pull/411)
 
 设计时基线：Peer-Knowledge `main` `39d005ef`，含 ADR 140 v2。Peer-Agent `PeerAgent/dev/0.1.0` `15f4a144` 含已合入的 #388 / #389，紧凑工作现场按开放中的 PR #390 `d46cd4a` 观察。[开发线固定源码树](https://github.com/ly-ccx/Peer-Agent/tree/15f4a144c2a2923997f1744f33629c61af2e8e05) · [PR #390](https://github.com/ly-ccx/Peer-Agent/pull/390)
+
+> 2026-12-03 衔接：[ADR 147](../../knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md) · [Desktop / Native TUI 2.0 设计](./peer-matter-dossier-2-0-design.md) 接续任务手册详情、决定、默认入口与交付闭环。本文保留 ADR 141 的工作现场和历史验收记录，现行任务手册规格由新设计承接。
 
 ## 1. 从主聊天立单，在工作现场跟进
 

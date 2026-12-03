@@ -2,7 +2,7 @@
 
 创建时间：2026-06-25
 
-最后更新：2026-12-02
+最后更新：2026-12-03
 
 Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构决策、设计规范、开发经验和运维流程。
 
@@ -99,6 +99,7 @@ CLI 基础壳命令见 `knowledge/decisions/108-cli-basic-shell-commands.md`（A
 受管写任务的默认 Git Worktree 隔离、多仓目标绑定与准备失败回执见 [ADR 144](knowledge/decisions/144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md)（Accepted，尚待分期实现与发布验收）。
 主 Bot 全量工具权限、自主分流、直接回合审批与资源 Claim 见 [ADR 145](knowledge/decisions/145-main-bot-full-tool-parity-and-autonomous-delegation.md)（Accepted，Peer-Agent 分三期实施与验收）。
 内置全局 Peer Bot、只读跨项目总览与对话内批准代建见 [ADR 146](knowledge/decisions/146-builtin-global-peer-bot-and-cross-project-concierge.md)（Accepted，计划随 v0.1.0-rc.51 分三期实施）。
+统一任务手册的默认立单、因果活动、逐条有据关闭和跨端输入见 [ADR 147](knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md)（Accepted，计划随 v0.1.0-rc.51 三期交付）。视觉、路由和终端布局见 [Desktop / Native TUI 2.0 设计](design/product/peer-matter-dossier-2-0-design.md)。
 ADR 文档图谱见 `knowledge/decisions/00-adr-map.md`。
 
 ## 目录结构
