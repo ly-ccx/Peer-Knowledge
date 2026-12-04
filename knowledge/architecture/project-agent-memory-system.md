@@ -1,7 +1,9 @@
 # 项目代理记忆体系
 
 创建时间：2026-09-24
-最后更新：2026-11-29（登记 ADR 140 对记忆体系的局部替代。原 2026-11-14 更新仅修正历史文档引用）
+最后更新：2026-12-04（更新 Memory 2.0 现行入口）
+
+> **2026-12-04 现行入口。** 四域、三通道、分池预算、委派回流及治理门禁见 [ADR 140 v3](../decisions/140-bot-layered-readable-memory-and-long-term-governance.md#6-memory-20-架构演进契约)。
 
 > **2026-11-29 契约对齐。** 本文保留 ADR 81 的原始设计正文。§5–§7 中的简报预算、学习准入、工具面、冻结及撤销按 [ADR 140 §3](../decisions/140-bot-layered-readable-memory-and-long-term-governance.md#3-统一架构与工程契约) 执行。存储与演进采用该 ADR 的 [Markdown 真源、派生索引及治理状态](../decisions/140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源)、[生命周期与擦除](../decisions/140-bot-layered-readable-memory-and-long-term-governance.md#4-长期治理与验收落点)，实施和迁移另记。
 >
