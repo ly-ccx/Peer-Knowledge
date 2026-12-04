@@ -986,3 +986,5 @@ NR-04 共享执行与模式投影（2026-11-18，1fb27901/a942b36e）：状态�
 
 
 2026-11-18 NR-04 native terminal Store (fcfee273): stable conversation/message/source CAS keeps streaming provisional until canonical body, metadata and matched marker cleanup complete. Interrupted publication preserves known call/grant/result facts; fresh-source Store-only recovery and explicit isolated offline orphan-lock maintenance do not replay execution. TS streaming participates in the same locks.98 Rust/148 Node and26 actual TS/Bun/native roots66 checks are implementer self-review. No renderer/focus/draft/motion change; motion N/A. Ordinary send, P4 final gate and P5-P7 remain open. See [receipt](../../playbook/native-cli/evidence/p4-native-terminal-store-20261118.json).
+
+P13 / RC 51 Trace：沿 Frost 既有三浮卡与共享图标。活动呼吸点使用共享节奏，减少动效下保留静态点。折叠、筛选与宽画布保留回复身份；只有用户点选时间段才定位滚动。宽画布用模态焦点边界，退出回到原触发器。Paper/Obsidian 的几何与对比度证据随候选核验。

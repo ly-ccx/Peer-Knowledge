@@ -1504,3 +1504,5 @@ NR-04 共享执行与模式投影（2026-11-18，1fb27901/a942b36e）：用户�
 
 
 2026-11-18 NR-04 native terminal Store (fcfee273): stable conversation/message/source CAS keeps streaming provisional until canonical body, metadata and matched marker cleanup complete. Interrupted publication preserves known call/grant/result facts; fresh-source Store-only recovery and explicit isolated offline orphan-lock maintenance do not replay execution. TS streaming participates in the same locks.98 Rust/148 Node and26 actual TS/Bun/native roots66 checks are implementer self-review. No renderer/focus/draft/motion change; motion N/A. Ordinary send, P4 final gate and P5-P7 remain open. See [receipt](../../playbook/native-cli/evidence/p4-native-terminal-store-20261118.json).
+
+P13 / ReplyContext、ReplyDetails、BotProcess（RC 51）：默认单行活动或完成概要，纯问答沿原回复动作；窄栏与模态宽画布使用选中回复的公开 Activity、持久工具回执和可测请求段。失败筛选与时间段定位只影响阅读；记忆策略变更重读，返回原回复与宽画布触发器。旧记录无模型计时保持不可用。发布验收待核。
