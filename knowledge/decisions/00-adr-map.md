@@ -9,6 +9,8 @@
 
 本页只记录文件里写明的状态、日期和替代关系。页头写了接受，只说明这篇决定曾被接受，不说明对应实现已经发布验收。
 
+2026-12-04：[ADR 148](148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#2026-12-04--rc51-desktop-导航收敛) 局部替代 D1 与 D8 Phase 2 的桌面入口。工作与设置分别承接 Pages/Routines 和 Vault 的原有功能。
+
 ## 知识库分层
 
 ADR 是知识库五层中的决策层。产品方向和架构治理各自保留权威；2026-10-23 起，体验冲突以规范层为准。同一篇 ADR 里，后写的「后续」只改它点名的条款。
