@@ -12,6 +12,10 @@ T05/T09 / E09。Tier 2/3 共用原对象、分栏与归焦接缝，退出回原�
 
 U05/U06/U10–U12、T01/T02/T05–T08/T10。探视 200/120ms、Tier 2 可中断 220ms、Tier 3 反向恢复。五态由真实事件触发，减少动效保留静态信号。检查横向拖动/层切换、键盘探视、浮层焦点和审批原位回执。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) · [Desktop / Native TUI 2.0 设计](./peer-persistent-workspace-2-0-design.md)
 
+### RC.51 Desktop 导航收敛（2026-12-04）
+
+U05/U06/U10–U12、T01/T02/T04/T05/T08：工作现场目录进入与返回保留同一会话、草稿、读位及触发焦点。全局设置规则分区沿外页滚动，审批回链定位规则 ID；Bot 设置沿既有抽屉与 Escape 归焦。 候选验证另行登记。 [ADR 148 修订](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#2026-12-04--rc51-desktop-导航收敛)
+
 ## ADR 147 任务手册深链、下钻和回执（2026-12-03，待实施与验收）
 
 U05/U06/U10–U12、T01/T02/T05–T08。来源和轻卡按 ID 定位，Run/资源退回原焦点，活动按稳定锚续读，回答原位结算，减少动效下保留完整操作。实机覆盖深浅、窄窗、回执竞争和撤权，Native 覆盖真 PTY。 [ADR 147](../../knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md) · [Desktop / Native TUI 2.0 设计](./peer-matter-dossier-2-0-design.md)

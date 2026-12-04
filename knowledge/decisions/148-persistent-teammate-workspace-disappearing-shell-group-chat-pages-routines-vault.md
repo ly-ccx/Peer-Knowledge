@@ -193,6 +193,14 @@ Vault 聚合管理入口。 `<data_home>/vault/GLOBAL_RULES.md` 和 `vault/templ
 | G13 | 全局规则在两类 Bot 的真实送模请求中生效，Bot 私有记忆隔离，秘密样本不落盘、不出网、不进日志。规则账本全量可查、命中准确、范围校验与即时撤销；Template 与 Skill 保存走现行授权链。 |
 | G14 | CLI 对等命令 JSON 与错误回执匹配，同候选真 PTY 至少窄／中／宽和 <30列或<10行守卫，验证按 D4 实际决定启用的审批键、F 键、中文输入和恢复。Windows MSVC 与 macOS/Ubuntu L2 通过，受检查的产品 Rust crate 中零 `unsafe {`，全量静态和标准产品截图门通过，双语文档对齐。 |
 
+## 2026-12-04 · RC.51 Desktop 导航收敛
+
+项目主人批准 Desktop 按工作与设置收敛入口。本节取代 D1 的桌面四锚点与 D8 Phase 2 的桌面三顶层页条款。侧栏保留 Bot、群与原设置底栏。
+
+- 「工作现场」按需打开。在「产出与变更」中提供「产出与文档」，保留原 Git 与参考材料层级。「自动化与守望」进入自动化管理。项目 Bot 默认当前项目，可切全部项目。全局 Peer 默认全部项目。打开目录时保留原会话实例、草稿与读位，返回给原入口归焦。
+- 全局「设置 → 规则与授权」承接全局规则、长期批准、浏览器连接及授权、共享模板与全局记忆。Bot 顶栏进入「机器人设置」，其中按工作区查看和撤销该 Bot 的长期规则及浏览器授权，管理所属 Profile，并可直达全局总览。批准回执深链定位全局账本的同一规则。
+- 目录、自动化、浏览器与授权的事实及写入回执继续由现行 Core 接缝提供。D4/D6/D7 的策略、RPC、IPC、存储及 Native CLI/TUI 契约沿原决策。
+
 ## 源码基线
 
 以下锚点来自上述不可变 RC 源码。Daemon、client 分属 `peer-core-rpc` 模块。Native 由 `peer-cli` 和 `peer-tui` 承担。工作区另有 `peer-protocol`、`peer-store`、`peer-project-agent`、`peer-runtime`、`peer-credential-helper`，合计八 crate。
