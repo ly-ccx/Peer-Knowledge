@@ -705,3 +705,5 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 编号 | 文件 | 状态 |
 |---|---|---|
 | 137 | [ADR 137：联网只读任务的独立核验下限与核验准备失败回执](./137-web-research-verifier-floor-and-preparation-recovery.md) | Accepted，2026-11-25。实现候选 `Peer-Agent` `8451826c` 已推送，分支为 `PeerAgent/pa/research-verifier-floor`，未并入开发线、未经安装版验收。 |
+
+2026-12-04：[ADR 87 · RC 51 回复 Trace 渐进披露](87-user-turn-live-process-presentation.md#2026-12-04--rc-51-回复-trace-渐进披露)细化过程展示、既有 Trace 持久化接缝与可选计时，关联 ADR 97、138、145。
