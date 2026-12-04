@@ -2,7 +2,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-03
+最后更新：2026-12-04（衔接 ADR 151 并行排期）
 
 状态：Accepted。项目主人于 Item #156（`e2150`）与 Item #157（`e2152`）批准方案及优先级。ADR 146–149 随 `v0.1.0-rc.51` 收尾发版后，`v0.1.0-rc.52` 优先交付 Phase R1。代码实施、数据恢复、实机互操作与发布验收随各自代码候选登记。
 
@@ -104,7 +104,9 @@ Item #150（`e2134`）约束主壳和原版小猫。以下改动限既有挂点�
 
 ADR 135 §4 及其 Phase 2–4 由 D1–D6 全面细化：驱动覆盖直聊与 Worker，Codex 首选 App-Server；Phase 1 头像及壳约束继续适用。ADR 76 的 `peer acp` Server 继续面向编辑器，R2 新 Client 面向外部 agent。ADR 25 的 request/turn/lifetime 与恢复契约在 L1/L2 延续，ADR 142 的费用、隔离校准、月预算和 429 归因进入 L4。账号观察的聚合责任收敛到 Rust Core。
 
-R1 之后紧接 Computer Use 混合架构、OS 级执行沙箱与确定性 Hooks 预研。后续正式立项从 `151+` 的下一空号顺延，不预占编号或指定后续 RC。R1 私有审批回调只覆盖受管外部调用。
+R1 之后紧接 Computer Use 混合架构、OS 级执行沙箱与确定性 Hooks 预研。后续正式立项从 `152+` 的下一空号顺延，不预占编号或指定后续 RC。R1 私有审批回调只覆盖受管外部调用。
+
+[ADR 151](151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md) 的 B1/B2 与本 ADR R1 在 rc.51 发版后于 rc.52 并行启动。跨 Bot 邮箱、广播、租约与执行准入由 Core 管理，外部 Runtime 通过已获准的能力投影接入。
 
 ## D7 · 分层验证与量化硬门
 

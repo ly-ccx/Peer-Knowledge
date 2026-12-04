@@ -2,7 +2,7 @@
 
 创建时间：2026-12-02
 
-最后更新：2026-12-04（D3 明确完全访问下的工作树 Shell 放行及逐次审批边界，D5 补充 rc.51 验收）
+最后更新：2026-12-04（更新后续立项编号；D3 明确完全访问下的工作树 Shell 放行及逐次审批边界，D5 补充 rc.51 验收）
 
 状态：Accepted（2026-12-02 项目主人在 Item #120 `e1586` 批准 D1–D5。Item #166 `e2384` 批准工作树 Shell 放行与审批镜像修订纳入 `v0.1.0-rc.51`。实现、合流和发布验收另记）
 
@@ -72,7 +72,7 @@ Item #166 `e2384` 修订 rc.51 审计基线中无 OS 文件系统沙箱即要求
 - **所有档位先执行硬拒绝与风险分类。** `cwd` 越出 `deliveryBinding.executionRoot` 时以 `cwd_outside_execution_scope` 直接失败。保留 `scoped.rs` 和风险分类器的原有检查与分类结果。裸 Git（含 `git reset --hard`）、`sudo` 等特权命令、`rm` 等破坏性命令、嵌套 Shell、后台模式、不可核查语法，以及未分配的共享构建或开发服务路径、端口等均在审批前直接拒绝。Pre-tool Hook `Deny`、资源 Claim 冲突和只读模式（含 `read_only_research`）继续按原边界拦截。`direct_background`（如 Routine）的既有约束继续适用。
 - **完全访问。** 用户明确选择 `FullLocal` 后，合规的 `local.shell.exec` 通过全部前置检查、未命中 Hook `Ask`、也未被重签时的作用域复查或既有后台规则拦下，Host 即按主 Bot 前台 `FullLocal` 语义为该调用自动签发本次 Grant。适用示例包括 `pwd`、`cargo test`、`pnpm build`，构建仍须满足本节资源分配要求。Grant 审计用 `local_access_level_full_worktree_unboxed` 或等价的明确标记，记录工作树执行范围及当前缺少 OS 级强制隔离的事实。执行前仍须按当前策略和实际调用复核 Grant。
 - **逐次审批。** 在启用 OS 文件系统沙箱前，`AskBeforeLocal` / `WorkspaceAuto` 下工作树内的 Shell 调用除纯无害 `echo` 外均须逐次人工审批。纯无害 `echo` 仅免除无沙箱子进程审批门。Hook `Ask` 在任何档位触发时都须人工决定。上述需逐次决定的工作树 Shell 调用仅支持 `allow_once` / `deny`，不得签发 `session_key`。Direct 与 Worker 审批镜像的详情和选项按 [ADR 148 D4](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#审批详情与可用决定) 由 Host 提供。
-- **约束披露。** 底栏「完全访问」提示须说明自动放行限于已准入调用，硬拒绝、Hook 询问、重签复查与后台例外仍适用，并反映当前工作树 Shell 缺少 OS 级强制隔离。后续独立的 OS 级执行沙箱 ADR（`151+`）落地时，为自动放行叠加内核级文件系统与进程隔离。
+- **约束披露。** 底栏「完全访问」提示须说明自动放行限于已准入调用，硬拒绝、Hook 询问、重签复查与后台例外仍适用，并反映当前工作树 Shell 缺少 OS 级强制隔离。后续独立的 OS 级执行沙箱 ADR（`152+`）落地时，为自动放行叠加内核级文件系统与进程隔离。
 
 ### D4 · 稳定身份、跨工作区 Claim、合回与清理
 

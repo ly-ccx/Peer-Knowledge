@@ -4,7 +4,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-04（D5 衔接 Memory 2.0；前次衔接 ADR 149）。原记录 2026-12-03（增补与 ADR 147 的衔接）
+最后更新：2026-12-04（衔接 ADR 151；D5 衔接 Memory 2.0；前次衔接 ADR 149）。原记录 2026-12-03（增补与 ADR 147 的衔接）
 
 状态：Accepted（项目主人在 Item #138 `e1906` 接受定位、名称与形象、默认权限和侧栏策略。实现与发布验收另记）
 
@@ -19,6 +19,8 @@
 源码基线为 Peer-Agent `12612ab652c65aaab3bfcd89b2ac35109286864b`（RC.50 列车合入点）。下文的现有入口以该提交为准。新增字段、工具、RPC、错误码及行为属于 ADR 146 的实现契约。
 
 配套规格见 [Peer Frost v2 Desktop 与 Native TUI 2.0 设计](../../design/product/peer-global-bot-design.md)。宿主与连续性沿 [ADR 85](./85-project-agent-hosts-inputs-and-surfaces.md) 和 [架构文档 22](../architecture/22-tui-desktop-shared-runtime-and-host-governance.md)。[ADR 22](./22-stream-reattach-on-reload.md) 约束流式重接。
+
+[ADR 151](151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md) D3/D7 登记后台协调的准入及全局 Peer 租约总览。跨项目写动作和代派任务仍须走收件主体授权，首发跨项目巡检及批准代建依据 D3/D4。
 
 ## D1 · 身份、受管目录与单例引导
 

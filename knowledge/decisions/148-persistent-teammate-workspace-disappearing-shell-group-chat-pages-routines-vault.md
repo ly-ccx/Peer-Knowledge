@@ -4,7 +4,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-04（修订 D4 审批资料与按钮、D8 验收，补充 D5/D7 记忆来源准入）。上次登记：2026-12-03（衔接 ADR 149、150）
+最后更新：2026-12-04（衔接 ADR 151；修订 D4 审批资料与按钮、D8 验收，补充 D5/D7 记忆来源准入）。上次登记：2026-12-03（衔接 ADR 149、150）
 
 状态：Accepted（项目主人在 Item #150 `e2073` 批准完整架构立项与 rc.51 合批范围。Item #166 `e2384` 批准知情审核及决定按钮修订纳入 `v0.1.0-rc.51`。实现、候选验收与发布另行登记）
 
@@ -15,6 +15,8 @@
 配套见 [Frost v2 Desktop 与 Native TUI 2.0 设计](../../design/product/peer-persistent-workspace-2-0-design.md)及[产品对齐](../../design/product/peer-product-alignment.md)。产品研究参考 xAI 关于同事名册、在做状态、按需观察和主动工作的设计复盘与发布演示。Peer 采用自有 Frost 视觉、原生权限及工作区隔离。[官方设计复盘](https://grok.com/news/designing-grok-bot) · [官方发布及演示](https://grok.com/news/introducing-grok-bot)
 
 > **2026-12-03 · 多 Runtime**　D5/D7 衔接。群成员可各用已准入的驱动；speaker、Routine 调度、Vault 规则及 Matter 验收仍由 Core 管理。 [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
+
+> **2026-12-04 · 后台协调**　[ADR 151](151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md) 使用同一 Core，独立管理跨 Bot 邮箱、精准广播及宿主机租约。D5 持有群发言与群历史，D7 持有 Routine 调度及 Vault 权限。
 
 ## 决策兼容面
 

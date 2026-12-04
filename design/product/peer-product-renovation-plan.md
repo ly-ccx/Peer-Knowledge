@@ -1,5 +1,9 @@
 # Peer 当前产品改造计划
 
+## ADR 151 跨 Bot 协调与宿主机租约（2026-12-04，待实施验收）
+
+B1/B2 与 ADR 150 R1 并行。B3 在主理人批准双端 1:1 设计后由 E04/E08/E11/E15/E17 承接控制、权限、同源回执及过渡，E13 按实际候选验收。遵守 `e2134` 不改壳、不动原版小猫。 [ADR 151](../../knowledge/decisions/151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md)
+
 ## ADR 150 多 Runtime 与统一用量（2026-12-03，rc.52 R1 待实施验收）
 
 R1 由 E08 承接设置与 Bot 绑定，E04 承接真实审批，E15 接统一用量；R2 经 E11 对齐 Native 命令、异构群与限流接棒。E13 按各期候选登记 R01–R07 及恢复实证。 [ADR 150](../../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
