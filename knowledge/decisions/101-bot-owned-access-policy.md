@@ -1,7 +1,7 @@
 # ADR 101：主 Bot 授权主体与子 Agent 动态继承
 
 创建时间：2026-10-21
-最后更新：2026-12-03（关联 ADR 146）。原记录 2026-12-02（ADR 145 修订主 Bot 直接工具权限）
+最后更新：2026-12-04（§3 明确 Full 的工作树 Shell 审批边界）。上次登记：2026-12-03（关联 ADR 146）
 状态：Accepted（用户确认主 Bot 统一选权限、派生子 Agent 继承，并授权本轮先设计、评审再实现与测试；实现和验收事实另记，不以设计状态代替验收）
 级别：A（权限主体、持久化、协议与撤回），B（Desktop/TUI、恢复与 IPC），C（权限入口）
 依赖：ADR 49、80、84、85、89、90、91、92、100
@@ -47,7 +47,7 @@
 | ask_before_local | 沿现有 Provider / PermissionReview 逐项询问；原本可直接读取的操作照常 |
 | session_local | 沿现有自动批准规则；Desktop 与 TUI 对 Bot 的自动批准范围须一致，不能从名称推断全部写入获准 |
 | restricted_local | 保留原受限语义；旧值能读取和显示，不静默转成 Full |
-| full_local | 对通过能力与显式政策检查的调用生成当前操作 grant；不逐图询问，不覆盖 deny 或角色闸 |
+| full_local | 对通过能力、显式政策和当前调用约束且无需人工审批的调用自动生成本次 Grant。不逐图询问。Hook 询问、重签复查与后台限制继续适用；受管工作树 Shell 按 [ADR 144 D3](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md#工作树-shell-放行与逐次审批) 执行。 |
 
 所有 Bot 使用同一审批语义，换模型、窗口、worktree、执行宿主不会换权限。不会为统一语义而把 TUI 独立经典会话的既有产品行为无关扩大。
 

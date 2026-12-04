@@ -2,9 +2,9 @@
 
 创建时间：2026-12-02
 
-最后更新：2026-12-03（增补与 ADR 147 的衔接）
+最后更新：2026-12-04（D3 明确完全访问下的工作树 Shell 放行及逐次审批边界，D5 补充 rc.51 验收）
 
-状态：Accepted（2026-12-02 项目主人在 Item #120 `e1586` 批准 D1–D5。实现、合流和发布验收另记）
+状态：Accepted（2026-12-02 项目主人在 Item #120 `e1586` 批准 D1–D5。Item #166 `e2384` 批准工作树 Shell 放行与审批镜像修订纳入 `v0.1.0-rc.51`。实现、合流和发布验收另记）
 
 级别：A（原生派发与持久绑定、写权限作用域、资源准入及恢复）。包含 B 级宿主接线与 C 级诊断表达。
 
@@ -65,6 +65,15 @@ Item #120 的 Bot 注册在含七个一级仓库或 linked worktree 的聚合目
 
 [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D4 将主 Bot 直接写及新旧 Worker 接入同一原子 Claim 域，沿用本篇的 `repoCommonDir`、`repoRoot`、`executionRoot` 与实际写作用域。共享 Git 元数据由 Rust 控制面按本节准入，通用 Shell 和不透明本机写 MCP 按可达受管资源保守占用。
 
+#### 工作树 Shell 放行与逐次审批
+
+Item #166 `e2384` 修订 rc.51 审计基线中无 OS 文件系统沙箱即要求工作树非 `echo` 命令逐次审批的规则。范围为已绑定并核实独立工作树的可写 Worker，包括普通委派与 Matter 写 Run。
+
+- **所有档位先执行硬拒绝与风险分类。** `cwd` 越出 `deliveryBinding.executionRoot` 时以 `cwd_outside_execution_scope` 直接失败。保留 `scoped.rs` 和风险分类器的原有检查与分类结果。裸 Git（含 `git reset --hard`）、`sudo` 等特权命令、`rm` 等破坏性命令、嵌套 Shell、后台模式、不可核查语法，以及未分配的共享构建或开发服务路径、端口等均在审批前直接拒绝。Pre-tool Hook `Deny`、资源 Claim 冲突和只读模式（含 `read_only_research`）继续按原边界拦截。`direct_background`（如 Routine）的既有约束继续适用。
+- **完全访问。** 用户明确选择 `FullLocal` 后，合规的 `local.shell.exec` 通过全部前置检查、未命中 Hook `Ask`、也未被重签时的作用域复查或既有后台规则拦下，Host 即按主 Bot 前台 `FullLocal` 语义为该调用自动签发本次 Grant。适用示例包括 `pwd`、`cargo test`、`pnpm build`，构建仍须满足本节资源分配要求。Grant 审计用 `local_access_level_full_worktree_unboxed` 或等价的明确标记，记录工作树执行范围及当前缺少 OS 级强制隔离的事实。执行前仍须按当前策略和实际调用复核 Grant。
+- **逐次审批。** 在启用 OS 文件系统沙箱前，`AskBeforeLocal` / `WorkspaceAuto` 下工作树内的 Shell 调用除纯无害 `echo` 外均须逐次人工审批。纯无害 `echo` 仅免除无沙箱子进程审批门。Hook `Ask` 在任何档位触发时都须人工决定。上述需逐次决定的工作树 Shell 调用仅支持 `allow_once` / `deny`，不得签发 `session_key`。Direct 与 Worker 审批镜像的详情和选项按 [ADR 148 D4](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#审批详情与可用决定) 由 Host 提供。
+- **约束披露。** 底栏「完全访问」提示须说明自动放行限于已准入调用，硬拒绝、Hook 询问、重签复查与后台例外仍适用，并反映当前工作树 Shell 缺少 OS 级强制隔离。后续独立的 OS 级执行沙箱 ADR（`151+`）落地时，为自动放行叠加内核级文件系统与进程隔离。
+
 ### D4 · 稳定身份、跨工作区 Claim、合回与清理
 
 **准备与恢复。** 继续使用 `<DATA>/goal-plans/worktrees/...`。为新任务保存稳定分支 `PeerAgent/task/<slug>-<durable-id>`，后缀来自任务的短耐久唯一标识，宿主检查名称冲突后方可创建。标题变更不重算分支，独立派发或 fresh supersedes 使用新身份。同一准备重试或原任务恢复以原身份对账并幂等复用。复用前检查 canonical `executionRoot`、`git rev-parse --git-common-dir` 及 Git 的 linked worktree 登记、目标 common-dir、预期 `taskBranch` 与冻结 `baseSha`。初建核对树以指定提交为起点，恢复核对创建记录及可证实的提交血统，允许同一任务已有提交。仅存在 `.git`、同名分支或某个可读取目录不足以复用。核验失败保持阻塞，保留现场。旧绑定按原记录读取及验证，已在运行中的 in-place 任务绝不热切执行根。新绑定的启用受单写者与 writer floor 控制，旧数据缺字段不得补造执行或权限事实。 [ADR 88](./88-project-agent-execution-continuity.md) · [ADR 131](./131-native-cli-contract-storage-and-recovery.md) · [ADR 138](./138-project-bot-unified-scheduling-followup-and-natural-reply.md)
@@ -99,6 +108,7 @@ Item #120 的 Bot 注册在含七个一级仓库或 linked worktree 的聚合目
 | 准备错误与重试 | 注入分支冲突、磁盘、权限、撤权及部分创建故障。落结构化阻塞并保全原因，纠正后经重检只启动一次，未取得的实际隔离一直留空。 |
 | 同仓双 `workspaceId` | 路径别名与 linked worktree 解析到同 common-dir。冲突元数据及 handoff 串行，不相关任务树可按配额执行，旧 generation 回执不能释放新占用。 |
 | 跨根访问与实际保护 | 受控文件和 Shell 测试绝对/相对越界、symlink、显式/持久 `cwd`、`cd`、外部 CLI 和子进程。受限执行拦截越界写，缺强制保护时按权限门限制能力并如实投影。 |
+| rc.51 工作树 Shell 与审批 | 普通可写 Worker 与 Matter 写 Run 在 `FullLocal` 下连续运行合规 Shell，各次取得带工作树范围与无 OS 沙箱标记的 Grant。`AskBeforeLocal` / `WorkspaceAuto` 下非纯无害 `echo` 及各档位命中 Hook `Ask` 的调用均逐次审批，无会话复用。按 D3 核验各档位的硬拒绝、风险分类、重签复查和后台限制，硬拒绝的调用无审批、无派发。待批时改档使旧请求失效。镜像详情与按钮按 [ADR 148 D4](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#审批详情与可用决定) 验收。 |
 | 构建、临时目录与 dev 端口 | 同仓并行构建的可写目录经校验相互独立，或按已登记键互斥。端口占用有明确回执，任务写入不意外重载主 checkout 上的 dev server。 |
 | 重启、停止与存量 | 在准备前后、写入后、合回及清理交界重启。经实物、基线、权限及 generation 核验才恢复，保留未知效果及历史，已有 in-place 执行根不变。 |
 | Handoff 成功与冲突 | diff/测试 Evidence 早于获准合回。目标分支或预期 tip 漂移、dirty、merge 冲突时保留任务树，abort 后验证主树恢复。abort 失败保留原 Claim 并进入对账。 |

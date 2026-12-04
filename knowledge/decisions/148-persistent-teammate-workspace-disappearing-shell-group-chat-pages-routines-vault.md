@@ -4,9 +4,9 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-03（衔接 ADR 150）。上次登记：2026-12-03（衔接 ADR 149）
+最后更新：2026-12-04（修订 D4 审批资料与按钮并补充 D8 验收）。上次登记：2026-12-03（衔接 ADR 149、150）
 
-状态：Accepted（项目主人在 Item #150 `e2073` 批准完整架构立项与 rc.51 合批范围。实现、候选验收与发布另行登记）
+状态：Accepted（项目主人在 Item #150 `e2073` 批准完整架构立项与 rc.51 合批范围。Item #166 `e2384` 批准知情审核及决定按钮修订纳入 `v0.1.0-rc.51`。实现、候选验收与发布另行登记）
 
 级别：A（对话协议、System Context、权限、持久化与调度）；含 B 级双宿主接线和 C 级体验表达。
 
@@ -65,12 +65,18 @@ Core 从实际会话回合、Matter、批准与 Run 事实派生 `BotPresenceSna
 
 Page/Matter 卡占对话正文宽度，含名称、类型、实际核验/修订状态和「分栏打开」，目标使用 D6 稳定身份。交接胶囊通过真实 handoff/来源回执显示「来源 → 对象 · 原因/状态」，点击展开获准的结构化回执。跨项目只读查询只留 ADR 146 许可的查询摘要与归属。草拟、已请求、已接收、拒绝或失效均有对应事实。
 
-通用工具审批卡显示执行 Bot、动作、风险、可复核的规范化路径/仓库/结构化参数和三个位置。主确认 `allow_once`，同类规则 `allow_always`，拒绝 `deny`。严格区分关闭卡、取消运行、拒绝请求；原 once-only 创建卡保留 ADR 146 的取消动作和受保护请求语义。通用卡不可持久许可时第二动作展示「仅支持本次」及原因并禁用，Native 同样忽略授权键。提交收到权威回执后原位结算，实际执行、核验和结果单独呈现。
+通用工具审批卡显示执行 Bot 和可审核的实际调用。可用决定由 Host 投影，包括 `allow_once`、按资格开放的同类规则 `allow_always` 及 `deny`。严格区分关闭卡、取消运行、拒绝请求。原 once-only 创建卡保留 ADR 146 的取消动作和受保护请求语义。提交收到权威回执后原位结算，实际执行、核验和结果单独呈现。
 
 - **权威决定。** 扩展现有 `project.bot.decideApproval` 决定入口，保留既有 `approve/reject/deny/cancel` 与 scope 检查，新增显式三决策、`operationId` 和 `expectedPolicyRevision`。Core 以 `approvalId`、原 workspace/conversation/turn/toolCall（Worker 为 plan/session）、策略修订、参数摘要、租约及必要资源身份绑定请求；群和 Routine 附来源 ID。宿主提供可核验 `allowedDecisions` 及规则建议，用户可确认等效或更窄约束；执行端实时重验。模型、通知和自由文字无决策写入能力。
 - **可重复许可。** 仅对已登记可持久许可的低/受控风险能力开放。rc.51 首发为已准入本项目普通文件读取、既有受准目录列举、结构化仓库只读检查，以及已准入归属域且命中文档 CAS/资源准入的受控 Page 更新。Shell 自由命令、项目代建／绑定、跨项目写入或破坏性删除、系统配置、凭据、外部发送、交付发布及策略标记为高危者，进入许可流程时仅可 `allow_once`；已禁止者直接拒绝。规则无权放宽能力投影、宿主硬拒绝、作用域、外部账号或证据要求。审批卡产生规则精确绑定单 Bot、规范能力与 scope，不开放全局许可。
 - **事务与重启。** `allow_once` 使用原一次性凭据，无规则。 `allow_always` 将同一个人类决定写入原审批日志并激活 D7 规则，返回 `ruleId`、生效范围和版本后才可准入原调用。以策略库耐久意图及待提交规则、原审批绑定回执、规则激活三步实现可恢复提交；未激活不派发，失败或重启后按原 ID 对账，核对原审批回执与当前策略。原请求过期、取消或漂移时不激活，迟到回执不能复活。 `deny` 只留下决定，无运行副作用与规则。终态重复负载返回同回执，异参冲突；未知执行沿 [ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md) / [ADR 127](./127-unknown-outcome-reconciliation-and-delegated-resolution.md) 保全。
 - **检查顺序。** 硬禁止／失权 → 作用域与角色交集 → 匹配规则中 `deny` 优先于 `ask_first`，再到合规 `allow_always` → 原 Bot 策略、实际宿主批准与 Grant。持久许可只满足相应 Ask；Routine 后台要求 D7 的额外持久许可或原调用的人类决定。撤销与发放共锁/修订保护，旧规则戳在派发前失效，已开始继续走可取消、Claim 与结算链。
+
+### 审批详情与可用决定
+
+- **同一调用的审核资料。** Host 从当前未决调用生成审核投影，绑定 `approvalId`、`toolCallId`、`argsDigest`、`policyRevision` 和原执行身份（Worker 为原 plan/session，Matter Run 保留关联）。主回合 Direct 卡与 Worker 镜像到主工作区、Attention 的卡使用同一资料契约，均提供真实命令或动作摘要、可复核参数、风险等级及触发审批的实际原因，例如进程无 OS 沙箱、Hook 询问或当前访问档位。Shell 及其他使用工作目录的调用须提供实际 `cwd`，包括 Host 解析出的默认目录。详情按原披露权限提供，镜像沿原审批 ID、决定路由和执行前复核。
+- **缺资料的旧记录。** 禁止以裸 `capabilityId` 充当动作摘要或重复拼接为 `local.shell.exec · local.shell.exec`。旧记录去重并按原调用身份尝试取回审核资料。详情不足以知情批准时，明确标示缺失并保留拒绝与重新发起入口，禁止从 digest 推测命令或允许盲批。
+- **按实际授权时长呈现。** 前端只呈现 Host `allowedDecisions` 与实际授权时长支持的批准选项。强制逐次审批且不签发 `session_key` 的请求仅显示「仅这一次」与「拒绝」，写明只支持单次的实际原因，禁止显示「本任务重复此操作」或其他复用按钮。Native 快捷键遵守同一选项。工作树 Shell 的准入、档位和 Hook 例外见 [ADR 144 D3](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md#工作树-shell-放行与逐次审批)。
 
 ## D5 · 多 Bot 群聊
 
@@ -159,8 +165,8 @@ Vault 聚合管理入口。 `<data_home>/vault/GLOBAL_RULES.md` 和 `vault/templ
 |---|---|
 | Phase 0 · Matter Core 前驱 | ADR 147 Phase 1 已随 [Peer-Agent #464](https://github.com/ly-ccx/Peer-Agent/pull/464) 合入 `PeerAgent/rc-51-train`，本 ADR 以该 Core 与协议为前驱。最终组合候选验收另行登记。 |
 | Phase 1 · Core & Protocol | Presence、群及防环、PageIndex、Routine、Vault、Daemon 通知和 Electron Main bridge；真实 Loopback E2E，覆盖恢复、旧数据和跨进程准入。 |
-| Phase 2 · Desktop 一次改版 | ADR 147 Phase 2 和本决定共享容器。消隐主壳、四锚点及团队和群、猫探视、三层、手册/Run/Page/Canvas、三按钮及三顶层页。修正 L1 5 → 5+1，5 项目 Bot 加第六条全局行，项目计数仍为 5。真实双主题截图和断言。 |
-| Phase 3 · Native 和双语一次改版 | 合入 ADR 147 Phase 3 及 `peer matter`、`peer group`、`peer page`、`peer routine`、`peer vault`；`peer matter` 复用 `peer bots matter` 解析和契约。TUI 布局、群、三键审批与极小视口防护，真实多宽 PTY。更新中英 README、CLI 帮助、产品文档站和兼容说明。 |
+| Phase 2 · Desktop 一次改版 | ADR 147 Phase 2 和本决定共享容器。消隐主壳、四锚点及团队和群、猫探视、三层、手册/Run/Page/Canvas、D4 审批卡及三顶层页。修正 L1 5 → 5+1，5 项目 Bot 加第六条全局行，项目计数仍为 5。真实双主题截图和断言。 |
+| Phase 3 · Native 和双语一次改版 | 合入 ADR 147 Phase 3 及 `peer matter`、`peer group`、`peer page`、`peer routine`、`peer vault`；`peer matter` 复用 `peer bots matter` 解析和契约。TUI 布局、群、D4 审批键与极小视口防护，真实多宽 PTY。更新中英 README、CLI 帮助、产品文档站和兼容说明。 |
 
 按[发版流程](../../playbook/release-process.md)完成子 PR L0 和唯一汇总 PR L2。rc.51 在八项决定、下列 14 门及 ADR 147 原 12 门全部核实后才能切 tag，功能可分阶段开发，正式候选整组交付。不同阶段兼容旧记录，回退须先禁新写、停调度、结算/对账并保留记录，不能删授权、草稿、活动、Claim 或 Evidence。
 
@@ -171,7 +177,7 @@ Vault 聚合管理入口。 `<data_home>/vault/GLOBAL_RULES.md` 和 `vault/templ
 | G01 | 真 Electron 冷启动、已有用户启动、无后台任务，Paper/Obsidian 各核对 DOM：Tier 2 0px、空闲条无节点无 tab stop、顶栏仅指定动作、四张卡可点、隐藏/取消置顶不重复。核对 5+1。 |
 | G02 | 发消息出真实 Page、Matter 和 Run，有效 Tier 1 → 分栏 → 400px/拖动 → 接管 → 回分栏 → Esc。断言关闭 28×28、焦点／原消息锚／读位／草稿恢复及 Resize/减少动效。 |
 | G03 | 真实 daemon 推进五种在线态、归属计数及断连重建。鼠标和键盘停留 200ms，无点击探视；DOM 和通知记录核实无抢焦或轮询，60s/已阅回落。 |
-| G04 | 真实 D4 审批一次无规则、长期匹配再次直接分派、异参/歧义/撤销后重新拦截、拒绝零副作用。并行重复、重启和高危/全局代建验证原 once-only，记录 ledger 版本、原批准 ID、实际派发和磁盘效果。 |
+| G04 | 真实 D4 审批一次无规则、长期匹配再次直接分派、异参/歧义/撤销后重新拦截、拒绝零副作用。并行重复、重启和高危/全局代建验证原 once-only，记录 ledger 版本、原批准 ID、实际派发和磁盘效果。Direct、普通 Worker 与 Matter Run 审批在各自入口核对实际命令、cwd、风险及原因，Worker 主工作区与 Attention 镜像使用同一待批调用。强制逐次卡仅有单次与拒绝，无复用键；旧记录缺详情时去重并可拒绝、重发。 |
 | G05 | 建群 1/7 人与重复 ID 拒绝，2/6 接受。显式 @ 顺序、缺省主持、换主持、群交接与 NO_REPLY。后发者实际请求包含上一条已提交发言。 |
 | G06 | 带独特记忆/资源标记的多个 Bot 请求实抓；私有信息不跨成员，删除/隐藏保历史、低人数停发，恢复成员和无损新对话核对上下文生命周期。 |
 | G07 | 分开实际触发 6 次自治上限、配置硬顶 8、双向无进展熔断和新证据继续；取消单棒/整轮、并发 send、插入指令、断连/重启/迟到输出，核对单派发与未知效果保全。 |
@@ -181,7 +187,7 @@ Vault 聚合管理入口。 `<data_home>/vault/GLOBAL_RULES.md` 和 `vault/templ
 | G11 | Daemon 定时、手动和重启恢复，模拟休眠/时钟偏移及 DST，核对两种 misfire、不重入、失败退避、旧 Automation 迁移与双 owner 互斥。验证旧 Watches 不重复，现场保留运行序列。 |
 | G12 | Routine 真触发高风险进入 needs_you 等人，磁盘/外部哨兵在批准前零动作。真实受准运行更新置顶早报并推送 revision；无授权、CAS 冲突和 NO_REPLY 状态分别取证。 |
 | G13 | 全局规则在两类 Bot 的真实送模请求中生效，Bot 私有记忆隔离，秘密样本不落盘、不出网、不进日志。规则账本全量可查、命中准确、范围校验与即时撤销；Template 与 Skill 保存走现行授权链。 |
-| G14 | CLI 对等命令 JSON 与错误回执匹配，同候选真 PTY 至少窄／中／宽和 <30列或<10行守卫，验证三键审批、F 键、中文输入和恢复。Windows MSVC 与 macOS/Ubuntu L2 通过，受检查的产品 Rust crate 中零 `unsafe {`，全量静态和标准产品截图门通过，双语文档对齐。 |
+| G14 | CLI 对等命令 JSON 与错误回执匹配，同候选真 PTY 至少窄／中／宽和 <30列或<10行守卫，验证按 D4 实际决定启用的审批键、F 键、中文输入和恢复。Windows MSVC 与 macOS/Ubuntu L2 通过，受检查的产品 Rust crate 中零 `unsafe {`，全量静态和标准产品截图门通过，双语文档对齐。 |
 
 ## 源码基线
 
