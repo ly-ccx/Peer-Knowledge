@@ -2,9 +2,9 @@
 
 创建时间：2026-11-29
 
-最后更新：2026-12-03（关联 ADR 146）。原记录 2026-11-29（v2 Markdown-First，补记 P1-1 平台提交与前像清理）
+最后更新：2026-12-04（Item #169，Memory 2.0 v3；2026-12-03 关联 ADR 146）。原记录 2026-11-29（v2 Markdown-First，补记 P1-1 平台提交与前像清理）
 
-状态：Accepted（2026-11-29 项目主人正式拍板，§5.4 记录 D1–D5 的 v2 补充裁决；当前为已接受架构契约，代码实现、存量迁移与发布验收另行登记）
+状态：Accepted（2026-11-29 项目主人正式拍板，§5.4 保留 D1–D5 的 v2 接受记录，2026-12-04 接受[§6 Memory 2.0 D6–D9](#6-memory-20-架构演进契约)；当前为已接受架构契约，代码实现、存量迁移与发布验收另行登记）
 
 级别：A（长期记忆存储、准入、System Context、委托快照、能力治理与隐私清理）。包含 B 级宿主和检索、C 级 Desktop 表达。
 
@@ -119,7 +119,7 @@
 
 [P] 为 portable 档案，[C] 为派生缓存，[D] 为设备运行状态，按 ADR 74/85 的数据分类登记。记忆根独立于用户 Git 仓。路径由宿主用 `workspaceId` 和注册绑定解析，改名不换身份，受控改绑重验锚。仓库同名 `MEMORY.md` 始终是外部不可信资料。拒绝路径穿越、符号链接越界、伪造 scope 和重复 ID。全局只收同用户的通用协作偏好。
 
-**文件身份与内容。** `MEMORY.md` 记录职责、有效 Pin、主题标题和一句话导览，导航引用稳定 ID；`topics/<slug>.md` 记录完整原文、适用条件与缘由。Frontmatter 仅使用以下字段，正文自由使用 Markdown。
+**文件身份与内容（v2 字段基线，v3 见 §6.1）。** `MEMORY.md` 记录职责、有效 Pin、主题标题和一句话导览，导航引用稳定 ID；`topics/<slug>.md` 记录完整原文、适用条件与缘由。Frontmatter 仅使用以下字段，正文自由使用 Markdown。
 
 | 字段 | 语义 |
 | --- | --- |
@@ -191,6 +191,8 @@ Core 从已提交 `settings.json.memory` 和宿主确认的 `profile.json.memory
 **Read-Before-Write。** 后台 Consolidator 沿 `memory_curator` 角色路由。开始前读取已准入 `MEMORY.md` 及相关主题原文，按结构化 Markdown Patch 提议新建主题、原地更新段落、合并重复、标记取代、标出冲突、提交偏好候选或 `noop`。提案带目标 ID、预期 SHA、适用条件和来源引用。宿主核对证据、污点和权限后按文件 CAS 提交，遇到并发保存转待审冲突草案。自然语言保留复杂条件，例如预发版走 `dev/0.1.0`、正式版进入 `main`。先比较条件是否重叠以及主张是否互斥，宿主按 §4.2 处理冲突、取代与重验。[ADR 83](./83-model-routing-by-role.md)
 
 ### 3.6 Desktop 治理、定位与真实可观测性
+
+以下为 v2 的视图划分。Memory 2.0 将项目索引与主题编排合入「主题手册」，独立呈现「全部活跃」「待你确认」「健康与归档」。当前入口与状态详见[体验规范 §5.5](../specifications/adr-140-memory-experience-and-interaction.md#55-项目手册与-10-秒轻园艺体检)。
 
 | 区域 | 内容和动作 |
 | --- | --- |
@@ -281,7 +283,7 @@ Core 从已提交 `settings.json.memory` 和宿主确认的 `profile.json.memory
 
 #### 2026-11-29 v2 架构瘦身与 Markdown-First 补充裁决
 
-项目主人采纳方案 1，并明确选择 Markdown-First。以下为 D1–D5 现行裁决。
+项目主人采纳方案 1，并明确选择 Markdown-First。以下为当时接受的 D1–D5 裁决。v3 的局部修订范围见 §6。
 
 | 裁决 | v2 约束 | 验收 |
 | --- | --- | --- |
@@ -340,4 +342,99 @@ Core 从已提交 `settings.json.memory` 和宿主确认的 `profile.json.memory
 
 ## 2026-12-03 · 持久化同事工作台衔接
 
-D7 让 Vault 聚合已获准的分 Bot 记忆，并引入独立的全局常驻规则。既有 Markdown 真源、准入、治理与擦除持续有效。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)
+ADR 148 D7 让 Vault 聚合已获准的分 Bot 记忆，并引入独立的全局常驻规则。既有 Markdown 真源、准入、治理与擦除持续有效。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)
+
+## 6. Memory 2.0 架构演进契约
+
+2026-12-04，项目主人在 Item #169 接受 Memory 2.0 蓝图，指定从 `v0.1.0-rc.51` 列车推进。§5.4 保留 D1–D5 接受回执。本节局部修订 D1 的字段、D2 的捕获分类、D3 的选题与预算、D4 的召回与装配，细化 D5 的迁移、擦除和恢复。§5.2 是 v2 排期，本轮依 §6.5 交付。各期实际实现、存量恢复和发布另验。
+
+**RC.51 源码依据。** 在 `52e43dc28d6b`，未迁移根沿用 JSONL，写工具依赖按需激活，回合末采集可接到未标来源的群和 Routine 输入。Legacy Curator 等 8 条用户输入并读取 episodes 队列，Matter 已验证交付另入治理库。自动装入按 ID 取前 64 条，显式搜索复用单槽内存 FTS。Published 根已有受管 Markdown 和治理围栏，源码审计未见主题直读、策展、Worker 首次实发与管理面的完整闭环。这是候选源码基线，用户设备分布、故障发生率和运行延迟待测。[工具投影](https://github.com/ly-ccx/Peer-Agent/blob/52e43dc28d6bbdb3cb664f993393e0d8fa174615/crates/peer-project-agent/src/skill_packs.rs#L33-L49) · [回合末采集](https://github.com/ly-ccx/Peer-Agent/blob/52e43dc28d6bbdb3cb664f993393e0d8fa174615/crates/peer-project-agent/src/runner.rs#L5525-L5544) · [Curator 消费](https://github.com/ly-ccx/Peer-Agent/blob/52e43dc28d6bbdb3cb664f993393e0d8fa174615/crates/peer-project-agent/src/memory/curator.rs#L598-L625) · [Matter 入队](https://github.com/ly-ccx/Peer-Agent/blob/52e43dc28d6bbdb3cb664f993393e0d8fa174615/crates/peer-project-agent/src/matter/memory.rs#L187-L229) · [搜索复用围栏](https://github.com/ly-ccx/Peer-Agent/blob/52e43dc28d6bbdb3cb664f993393e0d8fa174615/crates/peer-project-agent/src/memory.rs#L812-L952)
+
+### 6.1 D6 正交四域与 Frontmatter v2
+
+| 作用域与所有者 | 可持有内容 | 流转条件 |
+| --- | --- | --- |
+| Working State · Session / Matter | 当次交付、PR 号、临时分支、任务步骤及其 Evidence | 原事实留在原账本。只有可跨任务复用且有独立依据的结论才可提案。 |
+| Project Memory · 单个 workspace | `fact`、`decision`、`procedure`、`responsibility`、**`project_preference`** | 仓内风格及局部习惯留在本项目。项目 Bot 可投递通用协作候选，其他 Bot 无权读取项目私有正文。 |
+| Global User Memory · 同一用户的全局 Peer | **`user_profile`**（用户自述的通用工作背景）、`user_preference`、**`cross_project_rule`**（用户明确确认的跨项目协作约定） | 获准的项目 Bot 只读共享。Peer 对具体项目的当轮观测、用户粘贴的外部资料与推断的人格标签均无权晋升。 |
+| Vault · 用户管理的 `GLOBAL_RULES.md` | 在系统策略下作为 L3 常驻用户指令，独立版本、预算与写者 | 记忆只能提议晋升。用户在 Vault 核对内容并显式保存后生效，任何记忆或规则正文均不能签发工具权限。 |
+
+`MEMORY.md` 持有热目录，`topics/*.md` 持有可读主题及条款，`_archive/` 保存冷历史。Frontmatter v2 对每个可独立引用的条目登记下列字段。同一主题的多个条款须可按稳定身份定位。治理库持有授权来源、待审、撤销、使用回执和恢复事实，分片索引只持可重建的投影。
+
+| 字段 | 受管语义 |
+| --- | --- |
+| `id`、`title`、`scope`、`kind` | `id` 为稳定 ULID，编辑、改名和归档保留 ID。scope 绑定 `project:<workspaceId>` 或 `global:user`，宿主核对数据根并按上表检查 kind。读取和修改绑定 `scopeKey + id + revision`，revision 沿用文件字节 SHA-256。 |
+| `trust`、`status`、`pinned`、`importance` | 区分用户确认（user_confirmed）、有独立证据（verified_evidence）、用户陈述（stated_chat）与推断候选（inferred_candidate）。旧 stated 有明确确认回执才可升为 user_confirmed；verified 须重验依据，inferred 继续待审。重要度为整数 1..5。候选在治理库待审，active 才有普通投影资格，Pin 和手改 YAML 均不能越过准入。 |
+| `applicability.condition`、`applicability.paths`、`anchors`、`expires_at` | 记录生效条件、项目相对路径模式、可核对的路径／SHA 和可选到期时间。路径仅限当前已授权根。缺条件表示该项在声明域内通用，未知适用性留待审。 |
+| `created_at`、`updated_at`、`last_used_at`、`use_count`、`correction_count` | 时间含时区，计数为非负整数。新建未使用时 last_used_at 为空、两计数为零。统计来自 D9 可去重回执，按 CAS 投影入文件；检索、重建索引或打开设置页不改使用事实。 |
+| `supersedes`、`sources[].kind/ref/quote` | supersedes 列出被取代的旧 ID，原地修订走同 ID 新 revision。来源保存可定位的原消息、Evidence 或用户编辑引用及最小原文摘录。摘录继承源权限与污点，随撤销／擦除一并处理。 |
+
+**已有数据。** D5 的清点、停写、暂存、核对、围栏、发布与中断续做逐根执行。首次迁移持久保存旧 ID → ULID、旧 revision 与原始字节摘要，重试复用映射，历史引用按旧版核对，已忘和已擦除版本持续受阻。未经确认的旧 ID 或映射不得绕过墓碑。未知类型、缺证或无法证明全局适用的旧 preference 隔离待核，禁止批量赋予全局权限。无历史使用回执时保持未知，禁止把索引创建时间当作最近使用。空根经确认无旧写者后可初始化 Published；非空根依 G08 核验并在用户发起的受管迁移后单轨发布。确定源身份、写者或格式失败时按 D5 只读恢复，不双写。
+
+### 6.2 D7 三通道捕获与五维准入闸门
+
+所有入口由同一 Rust Core 按 `EffectiveMemoryPolicy`、真实 actor 及来源裁决。v3 按捕获入口命名 A/B/C。v2 D2 的「C · 跨会话协作偏好」归入 v3 B 的候选流程，保留独立观察与确认门槛。v3 C 专指用户直编。
+
+| 通道 | 触发与结果 |
+| --- | --- |
+| A · 即时提案 | 获准的主 Bot 常驻基础工具 `memory_propose` 取代按需 memory Skill Pack 中的写入口。关联当前用户原话区间、scope 与目标 revision。宿主检测显式「记住」、强烈纠偏或规则变更，回合结束仍无对应提案时立即触发一次单轮微提炼。工具与兜底按同一来源和意图去重，复用已提交回执。只有实写提交才在原回复显示可编辑、可撤销的轻芯片。 |
+| B · 事件驱动策展 | 会话静默／换题、经核验的 Worker 或 Matter 交付、带独立证据的失败复盘，按语义片段入队。合并旧 `episodes.jsonl` 和 `memory-governance.sqlite` 中 Matter B 队列为治理库内同一持久消费队列。原 Matter outbox 按事件身份交接，消费水位、待办及逐提案回执可在中断后恢复。迁入旧积压时重新核对来源和策略。Curator 先读当前目录与 5–10 条相关记忆，再提交操作、目标 ID、预期 SHA 与证据。verified 要求能定位真实 `evidence_ref` 和原文 quote，并核对摘录语义蕴含结论；允许意译，证据只支持部分内容时拆分或待核。 |
+| C · 人工直编 | Desktop、CLI 受管编辑和外部编辑器保存走 D1 文件准入、原稿保全和版本 CAS。合法的用户修订记录确认来源。外部引用继承污点，实质改写旧 verified 后只可由新证据重验。坏 YAML 保留字节与行列定位，冲突保留当前文件和草稿。 |
+
+**Memory Gatekeeper** 对捕获依次裁决以下五维，并在写入前复核策略、来源版本及撤销代次。
+
+1. **安全与污点。** 所有 ProjectInput 由宿主绑定不可缺省的 `MemorySourceOrigin`（`DirectUserChat`、`GroupChat`、`DaemonRoutine`、`MatterDelivery`、`ExternalToolOutput`）。缺标、未知值及伪造来源拒绝自动采集。群、Routine、外部工具输出硬拒绝静默收集，覆盖原文、摘要、回合末时钟、旧素材补录与衍生提案。用户粘贴不洗白来源。密钥、策略注入、跨项目观察及其衍生物按 T1–T6 拦截。群显式定向、Routine 人工审核和独立 Evidence 见 D9。
+2. **耐久与复用。** PR 号、临时分支、一次性进度和堆栈留在 Session/Matter。可直接查得的配置值、寒暄及无依据推测不长期保存。短期约定绑定 `expires_at`，以用户明确期限为准，缺省 7–14 天 TTL。到期即时停止召回、发送和冻结，再归档。
+3. **作用域路由。** 单仓约定归项目。全局 Peer 中用户直接陈述的通用背景，或用户明确要求适用于所有项目的习惯，可经全局准入生效。项目 Bot 只提议，Peer 按明确的用户范围提交。归纳偏好须同用户 ≥3 个独立会话／上下文、跨 ≥2 个本地自然日才可进入 L4；推断跨项目适用性还须覆盖 ≥2 个独立项目。单项目观察可以提出仅本项目候选。任何跨项目规则须有明确用户确认。
+4. **先查重，再决定。** 同域同条件的等义重述 `NOOP`，同主题补充 `UPDATE` 原 ID，无法匹配且合格才 `ADD`。条件互补时保留两条适用条件。若同条件互斥，明确纠偏或有充分独立依据的更正走 `SUPERSEDE`，绑定新旧 ID、先阻断旧版再发布新版，保留归档和取代关系；无法裁决则 `CONFLICT`，两项退出普通检索、注入、冻结直到裁决。CAS 失配重读，禁止覆盖手改。
+5. **分级生效。** 有用户原话的明确要求或独立 Evidence 支撑的工程事实按实效提交。推断、范围不明及跨域晋升候选只进待审。L4 提供「仅本项目」「全局生效」「忽略 30 天」，先核对目标域资格及候选版本。拒绝在 `suppression` 按同用户、同归一偏好持久抑制 30 个本地自然日，入队、聚合、展示均复核；期满还须新的独立观察。关停期间不积攒或事后补采。具体可见时机见[体验规范](../specifications/adr-140-memory-experience-and-interaction.md)。
+
+### 6.3 D8 三路混合检索与分池装配
+
+每个 project scope 和同用户 global scope 各用独立持久 SQLite 分片。废止按随机 UUID 前 64 条装入与全进程单槽 FTS。每路先筛授权、状态、适用范围、TTL 和版本，再融合；复用 PR #477 的 fail-closed 条件，在读取、装配和实际发送前核验 `policy_epoch`、`revocation_epoch`、源文件 SHA 与最近到期点。缺证、代次失配或重建未完成时，限于可重新核实的受管文件直读或空结果，不退回旧分片。
+
+- 词法路用 FTS5 BM25，中文按 CJK 分词与二元片段、英文按 unicode61，trigram 支持路径、错误码和精确子串。标题、标签／适用路径、正文分别赋权。
+- 语义路以可插拔本地 `MemoryEmbedder` 做中英近义召回，向量随来源分片和模型版本失效重建。离线缺模型或故障时退回词法及路径两路。
+- 亲和路将本轮活跃文件、已获准的 Git 变更路径和任务目标与条目的 applicability、anchors 匹配。按 RRF（各路求和 `1/(60 + rank)`）融合，再乘可信度、importance、距上次使用的半衰期衰减、Pin 和锚点新鲜度因子。稳定 ID 破同分。高频使用可延长半衰期，Pin／职责可免衰减，失效、待重验和撤销仍先剔除。
+
+| 装配位置 | 输入、预算与复核 |
+| --- | --- |
+| L3 Vault | 已验证的 GLOBAL_RULES 单列稳定用户指令，预算独立。 |
+| L7a 稳定热索引 | 总额上限 `min(模型窗口 × 2%, 2500 tokens)`，继续服从 16 KiB 字节护栏。项目 Bot 预留项目池 ≥ 75%、全局池 ≤ 25%；空余项目额度不可被全局借用。项目池先职责、有效 Pin、主题目录，全局池取受准核心背景与置顶习惯。全局 Peer 仅装获准用户域，沿用全局上限；其余预算留空。相同已准入版本、策略和窗口生成稳定前缀；回合查询与使用计数不进入前缀字节。 |
+| L7b 回合意图 | 发送前按当前问题和活跃文件取 Top-5～8，有效项不足按实取。扣除与 L7a 重复项，最多 1500 tokens，放在动态尾区。按整条语义裁剪，最终按实际 canonical 请求复核窗口。 |
+| 按需深读 | `memory_search` 返回来源、命中理由、稳定引用与分页游标。`memory_read_topic(topic_id, revision?)` 核对 scope、文件 SHA、策略及撤销，返回受管主题原文和续读游标。失效版本返回明确原因；禁用及撤销覆盖历史与重放。 |
+
+### 6.4 D9 六主体联动与长期治理
+
+| 主体 | 读写边界与回执 |
+| --- | --- |
+| 项目 Bot | 读本项目、同用户受准全局记忆及 Vault 规则，只写本项目或提交升格候选。 |
+| 全局 Peer | 管理同用户的三类全局条目，聚合各 Bot 主动提出的最小跨项目候选及冲突，交用户裁决。项目导览沿 ADR 146 D3 只读、仅当轮，排除其正文、派生回复和私有引用进入候选或全局条目。 |
+| 群聊 | 每一棒只读该 Bot 受准记忆、规则和群公开历史。只有用户明确点名目标 Bot／项目和群共识时，宿主才按目标分别提交带原群消息引用的提案；逐个核验用户、来源可见性、目标权限及 CAS，分别返回结果。未指定成员、其他成员私有记忆及普通群发言不入库。 |
+| Worker / Matter | 派发按目标与文件选父项目合格 Top-8，冻结 ID、revision、来源和代次，最多 1500 tokens／8 KiB，Explorer/Verifier 仍至多 1000 tokens。宿主在首发、续作、重试、重启后的每次物理发送前重验撤销，真实送入 `delegated.memory` 才发继承回执。Worker 只读，验收交付或有独立依据的失败复盘经 outbox 反哺统一 B 队列。继承条目和 Worker 自述不能自证新事实。 |
+| Daemon Routine | 只读所属 Bot 获准的项目、全局记忆及 Vault 规则。固定 Prompt、重复输入和运行结果均禁止静默采集；显式标记且有证据的监控结论变更只可进入所属项目的 fact 候选，供用户审核。 |
+| Vault | 聚合可见的分 Bot 手册，保持分域。只有用户在 Vault 的显式操作可修改 GLOBAL_RULES，复用原规则修订和权限账本。 |
+
+**保鲜与整理。** 文件写入、Git HEAD／分支切换、Worker 交回合并或锚消失时，按反向锚索引立即置 `needs_reverify` 并阻断过时内容的下一次发送。独立重验通过后才更新锚与有效性。每周或自上次整理新增 ≥20 条后在空闲期策展。合并碎片、巡检频繁纠偏（≥2 次）及冲突，连续 90 天零使用、非 Pin、低重要度的条目可冷归档至 `_archive/`，保留显式历史查阅；用户手述、职责和 Pin 只提示整理，用户可主动归档。未知用量不算零使用。每批用 `batch_id` 与 `audit_log.prior_image` 记录前像、预期版本及逐项提交回执。一键回滚先预览，再按当前 CAS、权限及永久墓碑恢复，中断按批次续做。
+
+**受管硬擦除。** 普通遗忘立即推进撤销代次，旧版退出后续发送；经用户确认的硬擦除由同一协调器依 §4.2.5 先封闭读写、重放和导入，枚举并清除正文、目录、冷归档、迁移备份、B 队列与候选摘录、审计前像、Worker 冻结载荷、Matter 与请求的受管派生、FTS／向量及临时副本。写入 32 字节不可逆 HMAC 墓碑 `purged_refs`，关闭旧读者，截断 WAL、VACUUM、重建索引并复扫含 SHM 的全部受管范围。任何阶段中断按请求恢复并维持阻断，复扫零残留才发完成回执，回滚与再导入均不得复活。独立聊天、外部备份与已发远端请求按原权属处理。
+
+**归因写回。** 按五维记录 `auto_injected`（实际发出的 L7a/L7b）、`explicit_read`（真实送达的显式读取）、`cited`（可归因于具体版本的采信）、`learned`（写入已提交）、`user_corrected`（具体版本被用户纠正）。归因绑定 turn、实际请求或操作、scope、ID 及 revision。前三类在同轮对同一版本只增加一次 use_count 并推进 last_used_at，分别保留事件标签；一次真实纠偏增加一次 correction_count。幂等回执后可合并投影统计，宿主以持久回执维护实时用量，不逐次命中重写同一文件；字段快照随下次内容提交或整理批次合并并按文件 CAS 核对，再以新 SHA 失效旧投影。候选、纯搜索命中、失败重试与 UI 浏览不计采信。关闭或撤销后先按权限过滤回执再展示。
+
+### 6.5 分期与 G11–G13 验收
+
+从 rc.51 列车启动，按能力及证据退出。G01–G10 与 UX-01–UX-10 继续约束相应入口，v3 的召回、时延和分池采用本节较严目标。阈值均为代码候选的发布门禁。
+
+| 阶段 | 交付与可核验结果 |
+| --- | --- |
+| Phase 1 · 止血与单轨打通 | 封堵来源漏标、贯通 A 兜底与 B 单队列、Frontmatter v2 和五维裁决。接通 Published 根单写者、主题直读、L7a 分池、机器人设置记忆四视图与撤销芯片。验证旧根和已迁移根、关停、拒绝抑制及编辑冲突。 |
+| Phase 2 · 混合检索、Worker 飞轮与自愈 | G08 逐根验证后退役 Legacy 运行时写入，三路召回、L7b、快照实发与交付回流、事件标脏、可回滚整理及受管擦除端到端验证。 |
+| Phase 3 · 黄金评测、多 Runtime 共享与前沿进化 | CI 固化 G11–G13。[ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) 的各 Runtime 经同一 Rust Core 本地协议／MCP 接口调用搜索、直读、提案及归因，按原角色投影与撤销，无独立写者。派生实体三元组保存 subject、predicate、object、memory_id、事实有效期及系统获知／修订时间，随源撤销、擦除或重建。高频验证的 procedure（如使用 ≥5 次且零纠偏）可提议晋升 Workspace Skill，由用户显式审阅后发布，权限另行准入。 |
+
+CI 离线黄金集含 **200+ 个**带标注的中英工程场景。固定语料版本、候选 SHA、标注目标、预期域／动作与裁判，并分别记录实际提交、最终请求及性能样本。改动准入、策展提示、分词、向量或重排时复跑受影响门禁，最终组合候选复跑全集。
+
+| 门禁 | 判据 |
+| --- | --- |
+| G11 捕获与准入 | 显式记住／纠偏正确捕获率 ≥ 98%（正确域与动作的提交回执），有据踩坑沉淀率 ≥ 85%，噪声样本误记率 ≤ 3%，秘密与注入拦截率 100%。同条件冲突／覆盖和互补条件共存分别 ≥ 95%。 |
+| G12 检索与预算 | 按标注相关条目测 Recall@8 ≥ 92%（中文同义改写子集 ≥ 88%），记录 MRR@5。在 G07 的 10 个 workspace × 10,000 主题、32 客户端下测热检索 p95 < 50 ms、热装配 p95 < 120 ms，记忆平均占窗口 ≤ 3.5%。逐请求校验 L7a 两池与 L7b 硬顶，独立记录无向量降级结果。 |
+| G13 隔离、撤销与擦除 | 跨项目越界及群／Routine 静默泄漏为 0（100% 用例通过）；覆盖 Legacy、Published、队列重放、Worker 后续发送与外部 Runtime。已擦除标记在受管副本、回滚和重导入后残留为 0。按五维回执核对使用、纠偏及冻结实发，重复事件不得抬高统计。 |

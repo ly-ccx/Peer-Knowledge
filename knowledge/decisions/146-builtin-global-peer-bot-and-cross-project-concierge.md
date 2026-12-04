@@ -4,7 +4,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-12-03（增补与 ADR 147 的衔接）
+最后更新：2026-12-04（D5 衔接 Memory 2.0；前次衔接 ADR 149）。原记录 2026-12-03（增补与 ADR 147 的衔接）
 
 状态：Accepted（项目主人在 Item #138 `e1906` 接受定位、名称与形象、默认权限和侧栏策略。实现与发布验收另记）
 
@@ -61,6 +61,8 @@
 全局非 Git 根在调度观察前判定，仅检查专用根自身的 `.git` 元数据，不向父目录探测。对话、工作现场和 Native 页脚不挂 Git 轮询、命令或分支胶囊。不得因该根触发 ADR 144 多仓选择或 `git_path_not_found`。普通写作、调研、脚本产出和用户明确委派可在已核验的非 Git 根按同一权限与 Claim 创建 Matter 或 Worker，并在 Work Panel 显示真实任务。要求 Git 隔离的工作继续走 ADR 144 准入，缺适用目标时须受阻，不隐式转入其他项目目录。[Desktop Git 查询入口](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/apps/desktop/renderer/src/project-agent/conversation/BotBranchPill.tsx#L25-L90) · [Work Panel Git 读](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/apps/desktop/renderer/src/project-agent/state/useBotWorkPanelGitStatus.ts#L15-L66) · [Runner Git 原因码](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-project-agent/src/runner.rs#L5327-L5342) · [ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md)
 
 ## D5 · 全局记忆与项目隔离
+
+**2026-12-04 修订。** 全局 Peer 接收用户直接陈述的通用工作背景（`user_profile`）、通用偏好及经用户明确确认的 `cross_project_rule`。Peer 汇总项目 Bot 主动提交且符合来源准入的跨项目候选，显示适用范围和冲突，由用户选择生效范围。项目私有来源只在原域核对，D3 的临时观测及其派生回复继续排除于学习入口。治理动作和读写仍受当前策略与撤销代次约束。[Memory 2.0 演进契约](./140-bot-layered-readable-memory-and-long-term-governance.md#6-memory-20-架构演进契约)
 
 全局 Peer 的运行时身份仍是 UUID。记忆路由采用 ADR 140 的用户级作用域 `MemoryScopeKey::global()`。该层存个人偏好、回答风格和通用背景。基线 legacy 用户层是 `<data_home>/memory/items.jsonl`，项目层是 `projects/<workspaceId>/memory/items.jsonl`。ADR 140 在 Markdown-First 读写链验收后使用同一用户层的 `memory/MEMORY.md`、`memory/topics/` 与治理设施。基线含迁移、格式与 writer floor 16 围栏（`project-runtime/memory-format.json`），`EffectiveMemoryPolicy` 在非 Legacy 根阻断旧读/学习，存在手册或迁移代码不代表生产链可读写。Phase 1 在已支持的模式共享现有读写接缝，受围栏保护时显示受限原因，不能另造 Markdown 写者或绕过当前模式。全局 Bot 的普通回合、Matter、归档、检索、自动采集和 Worker 快照均不得创建 `projects/<global-uuid>/memory/` 私有记忆层。对全局 Bot 的最小运行/学习输入仍按 ADR 140 校验，D3 的跨项目观察和受其影响的回复全部排除。其他 Bot 对其私有层的读写不受全局 Bot 显隐影响。[基线 legacy 路径](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-project-agent/src/memory.rs#L294-L321) · [记忆 scope](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-protocol/src/memory.rs#L5-L27) · [格式与 writer floor](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-project-agent/src/memory/migration.rs#L27-L37) · [迁移范围和目录](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-project-agent/src/memory/migration.rs#L128-L157) · [目录映射](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-project-agent/src/memory/migration.rs#L368-L372) · [实际策略与围栏](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-project-agent/src/memory/policy.rs#L365-L415) · [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md)
 

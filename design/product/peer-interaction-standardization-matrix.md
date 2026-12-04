@@ -54,9 +54,9 @@ P06/P10、C216–C218。Phase 1 沿用 PR #390 紧凑壳，按可信会话身份
 
 验证绑定 `efa84a5ef8f39a9ed42cb48583fc04e3782cac34` 的隔离 Electron 专项。实测覆盖深浅宽窄、详情与 Run 往返、决策结算、旧会话认领及真实 Core 通知刷新。最终组合发布验收见 E13。[PR L2](https://github.com/ly-ccx/Peer-Agent/actions/runs/46608144338)
 
-## ADR 140 项目手册与记忆治理（2026-11-29，规范已接受）
+## ADR 140 项目手册与记忆治理（2026-12-04，规范已接受）
 
-[ADR 140 记忆体验规范](../../knowledge/specifications/adr-140-memory-experience-and-interaction.md)登记 P07/P08/P11–P13/P16/P27/P62 与 C082/C152/C166。ReplyContext 消费真实使用与变更回执，原生任务现场消费已发送快照回执，记忆页首屏呈现手册，再到主题、条目和待审健康。⌘K 按对象 ID 定位，失败保源锚。内置和外部编辑器共享受管 Markdown，坏 YAML 保留原稿及修复提示。单项目与多项目均可凭独立跨会话观察进入 L4 待审，本机明确确认后才生效。Phase 1–3 的 UX-01–UX-10 为候选验收要求，新增交互尚未实现或运行验收。
+[ADR 140 记忆体验规范](../../knowledge/specifications/adr-140-memory-experience-and-interaction.md)登记 P07/P08/P11–P13/P16/P27/P62 与 C082/C152/C166。ReplyContext 消费真实使用与变更回执，原生任务现场消费已发送快照回执，机器人设置的记忆 Tab 设「全部活跃」「待你确认」「主题手册」「健康与归档」。原回复展开具体来源及版本，可本轮忽略、报错纠正或撤销刚记住的条目。⌘K 按对象 ID 定位，失败保源锚。内置和外部编辑器共享受管 Markdown，坏 YAML 保留原稿及修复提示。单项目与多项目均可凭独立跨会话观察进入 L4 待审，本机明确确认后才生效。Phase 1–3 的 UX-01–UX-10 为候选验收要求，新增交互尚未实现或运行验收。
 
 ## 联网只读任务的核验结论表达（2026-11-25，候选，[ADR 137](../../knowledge/decisions/137-web-research-verifier-floor-and-preparation-recovery.md)）
 
@@ -433,7 +433,7 @@ P06/P17、共享 ModelSelectionPanel，C 级交互小修：用户明确选择不
 当前资源工作区验证更新（2026-10-27）：用户明确要求的 R1–R10 组合已运行，697 项模块、10 组深浅色实际 Electron 联调、98 个具名检查及 89 张截图实现者自审通过。实际链覆盖 scoped 读取、固定选区草稿、保存、授权允许/拒绝/取消、版本冲突、真实本地一次写入及只核对不重写；原 Composer、后来输入、个人任务/已有成果保留。修复长文档滚动、编辑按钮 pending 失焦和刷新等待。不是独立审查、真实模型、安装包或完整 G8 发布验收，未重启个人应用/发布。详见[本轮结果与限制](../../playbook/resource-workspace-r1-r10-validation.md)。下文各子包“未运行”保留其历史候选状态。
 
 创建时间：2026-10-23
-最后更新：2026-12-03（登记 ADR 150 多 Runtime 与统一用量）
+最后更新：2026-12-04（对齐 ADR 140 v3 Memory 2.0）
 
 > 状态：全产品源码登记与改造依据，未完成全产品实机验收。纳入[当前改造计划](peer-product-renovation-plan.md) E00–E17。
 > 规范：[体验/UI](../../knowledge/specifications/peer-product-experience-standard.md)、[人机交互](../../knowledge/specifications/peer-human-agent-interaction-contract.md)、[动效](../../knowledge/specifications/motion-system.md)、[过渡](../../knowledge/specifications/transition-system.md)。UI、动效与过渡的专门覆盖见[体系覆盖表](peer-ui-motion-transition-matrix.md)。
