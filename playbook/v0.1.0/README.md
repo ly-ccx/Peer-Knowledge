@@ -1,7 +1,7 @@
 # 0.1.0 任务卡总目录
 
 创建时间：2026-09-26
-最后更新：2026-12-03（登记 ADR 150 多 Runtime 与统一用量）
+最后更新：2026-12-04（登记 ADR 151 并行排期）。上次登记：2026-12-03（登记 ADR 150 多 Runtime 与统一用量）
 
 > 用途：把 0.1.0 的全部工作拆成可以单独派给任何模型执行的任务卡。  
 > 地位：执行层合同。方向与范围以 `design/product/v0.1.0-release-plan.md` 与 ADR 80–85 为准；执行规矩以 `playbook/project-agent-implementation-handbook.md` 为准（本目录取代手册 §7 的旧卡片）。  
@@ -10,6 +10,8 @@
 rc.51 Browser Use 2.0 的四期交付项见 [ADR 149](../../knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) D7；D8 登记夹具、历史回归、安全与性能验收口径，各项回执绑定代码候选。
 
 rc.52 优先子项与 R1–R3 边界见 [ADR 150](../../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) D6，协议探针、量化门与候选恢复回执见 D7–D8。
+
+rc.52 的 [ADR 151](../../knowledge/decisions/151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md) B1/B2 与 ADR 150 R1 并行启动。B3 在双端 1:1 设计审验后实施。
 
 RC 期间的分支、PR 目标和验证门禁按[发版流程](../release-process.md)执行。任务卡和历史回执中的旧分支或逐单 CI 约定已由该流程取代。
 

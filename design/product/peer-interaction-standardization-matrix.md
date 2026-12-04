@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## ADR 151 跨 Bot 协调与宿主机租约（2026-12-04，待实施验收）
+
+P06/P07/P10/P17/P56–P59。B3 消费 Core 租约、排队、放行、静音、强释及审计回执。复用全局 Peer、状态栏及设置入口，保留焦点和读位。验证断线重连、租约超时、处置失败及派单独立授权。 [ADR 151](../../knowledge/decisions/151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md)
+
 ## ADR 150 多 Runtime 与统一用量（2026-12-03，rc.52 R1 待实施验收）
 
 P04/P06/P07/P17/P33/P34/P36。引擎探测、原子绑定和用量刷新以 Core 回执呈现；Bot 名册与冻结 Run 身份分开取值。候选验证旧档、换号、拒绝、限流与双主题 14px 外部微标。 [ADR 150](../../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)

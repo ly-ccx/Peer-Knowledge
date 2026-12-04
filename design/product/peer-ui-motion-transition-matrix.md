@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## ADR 151 跨 Bot 协调与宿主机租约（2026-12-04，待实施验收）
+
+T05/T07/T08。审计和租约详情沿既有层级与归焦接缝。倒计时只投影，强释、队列恢复和静音在 Core 回执后更新。重连及减少动效下保留读位、状态和用户操作。 [ADR 151](../../knowledge/decisions/151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md)
+
 ## ADR 150 多 Runtime 与统一用量（2026-12-03，rc.52 R1 待实施验收）
 
 T02/T03/T04/T07。沿原抽屉、菜单和审批焦点域选择引擎与强度，关闭归焦；额度刷新保持读位，切引擎接棒等旧进程停稳和新 attempt 回执后更新。验收键盘、减动效与双主题。 [ADR 150](../../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)

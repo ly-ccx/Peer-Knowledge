@@ -2,7 +2,7 @@
 
 创建时间：2026-11-29
 
-最后更新：2026-12-04（Item #169，Memory 2.0 v3；2026-12-03 关联 ADR 146）。原记录 2026-11-29（v2 Markdown-First，补记 P1-1 平台提交与前像清理）
+最后更新：2026-12-04（衔接 ADR 151 来源隔离；Item #169，Memory 2.0 v3；2026-12-03 关联 ADR 146）。原记录 2026-11-29（v2 Markdown-First，补记 P1-1 平台提交与前像清理）
 
 状态：Accepted（2026-11-29 项目主人正式拍板，§5.4 保留 D1–D5 的 v2 接受记录，2026-12-04 接受[§6 Memory 2.0 D6–D9](#6-memory-20-架构演进契约)；当前为已接受架构契约，代码实现、存量迁移与发布验收另行登记）
 
@@ -276,6 +276,7 @@ Core 从已提交 `settings.json.memory` 和宿主确认的 `profile.json.memory
 | [ADR 55](./55-shared-system-context-assembler.md) / [ADR 56](./56-provider-observed-context-accounting.md) / [ADR 57](./57-canonical-conversation-history-projector.md) / [ADR 123](./123-main-bot-unnoticed-memory.md) | 原生 Context Source 对齐，容量仍由 canonical request 实测权威。补充 L7 记忆配额和失效血统。ADR 123 维持独立 Proposed。其长期记忆引用统一指向本 ADR 的分层预算和派生索引约束。情节及原文回读无隐式晋升资格。 |
 | [终局 ADR 133](./133-unified-rust-core-and-dual-host-architecture.md) / [ADR 138](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) / [ADR 139](./139-worker-inference-resilience-and-usage-recovery.md) | 133 补充记忆写者/同策略跨端的实现入口，保留 Rust Core 与双宿主。138 保留单终态、自然回复、整包唤醒与 Failure Hold，细化 D3 的快照撤销及 D5 的稳定记忆前缀与最终请求复核。139 补充单步重放前的实际发送准入，保留冻结模型、禁止副作用重放。 |
 | [ADR 84](./84-bot-list-shell.md) / [ADR 134](./134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md) / [ADR 135](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md) | 记忆作为现有 Bot 详情的治理分区，外部 CLI 执行器快照交接另案。实现后回写验收事实到[交互标准化矩阵](../../design/product/peer-interaction-standardization-matrix.md)、[过渡矩阵](../../design/product/peer-ui-motion-transition-matrix.md)和[改造计划](../../design/product/peer-product-renovation-plan.md)，按[体验开发流程](../../playbook/product-experience-development.md)验收。 |
+| [ADR 151](151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md) | `InterBotMail` 与 `HostBroadcast` 作为独立来源进入 D7 准入拒绝。自动捕获、派生回合及用户偏好均保留原来源隔离，显式主人确认继续走既有受治理的通道。 |
 
 ### 5.4 项目主人正式接受回执（2026-11-29）
 
