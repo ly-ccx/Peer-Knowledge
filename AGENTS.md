@@ -106,7 +106,7 @@ Browser Use 2.0 的 Rust CDP、三类目标、四线截图、Vault Origin 与量
 
 跨 Bot 异步邮箱、精准广播和宿主机资源租约见 [ADR 151](knowledge/decisions/151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md)（Accepted，Item #178 `e2573`）。rc.51 发版后在 rc.52 与 ADR 150 R1 并行启动 B1/B2，B3 待双端 1:1 设计审验。
 
-运行时退役全局 Evidence 账本、按进展持续执行、Bot 原生定时和总管 Peer 连续性见 [ADR 152](knowledge/decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md)（Accepted，Item #182 `e2738` / #181 `e2745`，纳入 rc.52）。
+运行时退役全局 Evidence 账本、按进展持续执行、Bot 原生定时和总管 Peer 连续性见 [ADR 152](knowledge/decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md)（Accepted，Item #181（`e2738`，方案 B）与 Item #182（`e2745`），纳入 rc.52）。
 
 ADR 目录见 [决策入口](knowledge/decisions/README.md)与 [ADR 文档图谱](knowledge/decisions/00-adr-map.md)。
 

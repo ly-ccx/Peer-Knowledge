@@ -32,7 +32,7 @@ Desktop/TUI/CLI/远程表达同一套本机 Runtime 事实；模型负责认知�
 | [ADR 149](../../knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | Browser Use 2.0 · Rust CDP、精简 AX、受限视觉证据与用户接管 | Item #154，Phase 0–3 纳入 rc.51，与 146/147/148 合批，候选门见 D8 |
 | [ADR 150](../../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) | 可插拔多 Runtime 与四层统一用量，Codex / Claude 原生协议优先 | Item #156 / #157，rc.51 发版后 rc.52 优先交付 R1 |
 | [ADR 151](../../knowledge/decisions/151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md) | 跨 Bot 异步邮箱、精准广播、宿主机资源租约 | Item #178 `e2573`，rc.52 的 B1/B2 与 ADR 150 R1 并行启动，B3 待双端 1:1 审验 |
-| [ADR 152](../../knowledge/decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md) | 运行时瘦身、进展驱动执行与 Bot 自治 | Item #182 `e2738`、#181 `e2745`，纳入 rc.52，候选另验 |
+| [ADR 152](../../knowledge/decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md) | 运行时瘦身、进展驱动执行与 Bot 自治 | Item #181（`e2738`，方案 B）与 Item #182（`e2745`），纳入 rc.52，候选另验 |
 
 新主题先检查是否强化正确签收、授权和证明；移动 A 级边界先写/更新对应 ADR；再排进路线图。`design/product/` 中的一篇历史设想不是当期任务授权。
 
