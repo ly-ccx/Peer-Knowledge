@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## RC52 Desktop 壳层精修（2026-12-05，Item #183）
+
+P32 与 Bot 壳顶部工具带。记录收起/展开和资源接管、导航可用性、录制/取消、冲突拒绝、单项与全量恢复默认、发送偏好、失焦和 IME 优先级。Electron 主进程的已提交快捷键快照驱动菜单和界面。MCP 已有动作及真实验证状态经清晰的菜单与圆点文本呈现。 [ADR 134](../../knowledge/decisions/134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md#2026-12-05--rc52-桌面窗口轨与快捷键item-183)
+
 ## ADR 151 跨 Bot 协调与宿主机租约（2026-12-04，待实施验收）
 
 P06/P07/P10/P17/P56–P59。B3 消费 Core 租约、排队、放行、静音、强释及审计回执。复用全局 Peer、状态栏及设置入口，保留焦点和读位。验证断线重连、租约超时、处置失败及派单独立授权。 [ADR 151](../../knowledge/decisions/151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md)

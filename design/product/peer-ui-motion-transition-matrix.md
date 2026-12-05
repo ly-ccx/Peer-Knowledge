@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## RC52 Desktop 壳层精修（2026-12-05，Item #183）
+
+外层 38px 拖动轨按侧栏可见性出现，交互按钮排除拖动。保留四角与原猫，原生全屏减去交通灯留位，减少动效时使用静态完整终态。设置按行分隔，键盘导航和浮层焦点仍循已有共享层。 [ADR 134](../../knowledge/decisions/134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md#2026-12-05--rc52-桌面窗口轨与快捷键item-183)
+
 ## ADR 151 跨 Bot 协调与宿主机租约（2026-12-04，待实施验收）
 
 T05/T07/T08。审计和租约详情沿既有层级与归焦接缝。倒计时只投影，强释、队列恢复和静音在 Core 回执后更新。重连及减少动效下保留读位、状态和用户操作。 [ADR 151](../../knowledge/decisions/151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md)
