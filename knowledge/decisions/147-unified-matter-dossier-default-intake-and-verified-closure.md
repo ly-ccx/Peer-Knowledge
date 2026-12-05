@@ -4,7 +4,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-03（衔接 ADR 149）
+最后更新：2026-12-05（ADR 152 修订 D2/D3/D5 的核对和交付物来源，保留 2026-12-03 的 ADR 149 衔接）
 
 状态：Accepted（项目主人在 Item #148 `e2040` 批准方案 B、D1–D7 与 `v0.1.0-rc.51` 三期计划。代码实现、候选验收与发布另行登记）
 
@@ -35,6 +35,8 @@ System Context 的通用角色指令及 Runner 最后工具轮提醒明确改为
 主 Bot 直接回合的权限、审批、Claim、未知效果与直做转委派安全点按 [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D2–D5 执行；写 Run 的目标、准备失败、隔离和并发按 [ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) D1–D5 执行。
 
 ## D2 · 可恢复的有据核对与关闭
+
+> **2026-12-05 修订。** [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本) 取代下文「已索引 Evidence」「Direct Tool Evidence」对独立或全局账本的依赖。D2 核对及 D3 活动来源按已绑定会话、Plan/Matter 的宿主结算、独立核验或合法豁免回执解析。存量引用按同一事实核查，缺失仍须补核。现有逐项结案、候选版本与独立核验门继续执行。
 
 审计报告 §5 的死锁链为 `criteria_from_brief` 生成 `model_review` → `dispatch_matter_run` 缺省无需独立核验 → 主 Bot 自然汇报后 Session 可被政策接受 → `authorize_delivery` 缺独立报告或有 Evidence 的逐项结论时返回 `DELIVERY_CRITERION_UNVERIFIED` → `reverify_session` 对已接受轮拒绝 `session_already_accepted`。目前 `result_ready → accepted` 也不会再次满足进入 settled 的唤醒条件，普通 Session 投递重读排除了已绑定轮。[criteria_from_brief](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-project-agent/src/matter/execution.rs#L637-L659) · [spawn_matter_session 的初始核对数组](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-project-agent/src/supervisor.rs#L2598-L2617) · [默认核验策略](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-project-agent/src/acceptance.rs#L147-L166) · [authorize_delivery](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-project-agent/src/matter/execution.rs#L79-L159) · [reverify_session 拒绝](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-project-agent/src/supervisor/verification.rs#L413-L455) · [Run 对账](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-project-agent/src/matter/host.rs#L313-L409) · [普通投递过滤](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-project-agent/src/host/delivery.rs#L33-L66)
 
@@ -86,6 +88,8 @@ Desktop 左栏 Bot 任务树、右侧工作现场及其「历史」、主聊天 
 只有手册顶部和活动行的 Run 胶囊等显式下钻使用完整 `(matterId,sessionId,followUpEpoch)` 打开 `TaskWorkspaceView` 或对应 TUI Run 子页，面包屑 `Bot > 任务书 #N > 子 Agent #k`。工具流、终端记录、Scope、工作计划、Worktree 和 Evidence 保有原权限。epoch 不匹配的旧轮显示原可证只读详情，原记录缺失则解释原因。退回手册恢复该胶囊的焦点及阅读锚。若胶囊撤权，回到当前可访问的标题或行。两处底部输入均标明收件人是主 Bot 的当前独立任务书线程。Run 身份仅作为上下文，由主 Bot 决定是否下发。 [Run 执行现场](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/task-workspace/TaskWorkspaceView.tsx#L246-L280)
 
 ## D5 · 可点击的类型化交付物
+
+> **2026-12-05 修订。** 会话和 Matter 的宿主记录承载产物归属、可用性与交付回链。视觉材料直接核对截图时效回执与当前验收目标。见 [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本)。
 
 以宿主 Evidence Index、Git Lineage、DeliveryBinding 或显式受准关联审计记录生成 `{deliverableId,kind,label,sourceRef,candidateVersion,runRef?,validity,reasonCode?}`。来源解析结果决定实际支持的动作。每次读和每次打开重新校验 scope、用户读取授权和对象身份。悬浮与预览不能触发权限、命令、写文件或 Git 改动。活动区留固定关联事实，结项区使用不可变快照。有效性另按当前可达性投影为「可打开」「来源失效」「身份已变化」「读取受限」或「待确认」并附可公开原因。撤权时隐藏受保护内容，仍获准的事实可保留诊断。
 

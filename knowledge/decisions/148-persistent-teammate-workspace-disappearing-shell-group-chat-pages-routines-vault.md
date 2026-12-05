@@ -4,7 +4,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-04（衔接 ADR 151；修订 D4 审批资料与按钮、D8 验收，补充 D5/D7 记忆来源准入）。上次登记：2026-12-03（衔接 ADR 149、150）
+最后更新：2026-12-05（ADR 152 补齐 D7 Bot Routine 工具与静默条件唤醒；前次为 2026-12-04 ADR 151、审批和记忆准入）
 
 状态：Accepted（项目主人在 Item #150 `e2073` 批准完整架构立项与 rc.51 合批范围。Item #166 `e2384` 批准知情审核及决定按钮修订纳入 `v0.1.0-rc.51`。实现、候选验收与发布另行登记）
 
@@ -135,6 +135,8 @@ Page/Matter 卡占对话正文宽度，含名称、类型、实际核验/修订�
 ## D7 · Routines 与 Vault
 
 ### Routines 调度唯一归属
+
+> **2026-12-05 修订。** [ADR 152 D3](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d3--bot-原生定时任务) 为 Bot 投影 `local.routine.list/create/update/toggle/delete/run_now`，复用本节的服务、持久槽位和 Daemon 调度。普通项目 Bot 限自身，全局 Peer 可管理自身或活跃项目 Bot。补齐间隔、每日、每周、Cron 与一次性输入，以及合法 NO_REPLY 的静默结束和实际对话投递。
 
 所有调度输入由宿主绑定 `MemorySourceOrigin::DaemonRoutine`。固定 Prompt、输出与衍生回合摘要禁止静默进入记忆时钟、候选或长期库。仅显式标记且有独立依据的监控结论变更可作所属项目的 fact 候选，等待用户审核；未知来源封闭采集。
 

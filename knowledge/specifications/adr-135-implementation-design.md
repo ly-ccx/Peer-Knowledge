@@ -1,7 +1,7 @@
 # ADR 135 工程实施文档：自然绘本猫形象、直观 Bot ↔ Worker 流转与可插拔 CLI 执行器
 
 > 创建时间：2026-11-25  
-> 最后更新：2026-12-03（§7 衔接 ADR 150）。上次登记：2026-12-02（Item #130 修订 M1 配色、配饰及兼容验收）\
+> 最后更新：2026-12-05（§7 衔接 ADR 152 的宿主结算来源）。前次为 §7 的 ADR 150 衔接\
 > 状态：可执行实施规范（供 Codex 直接按模块落地与验收）  
 > 对应决策：[ADR 135：自然绘本猫形象体系、主对话内联任务流与可插拔 CLI 执行器](../decisions/135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md)  
 > 关联代码仓：`/Users/yinliang/.codex/worktrees/native-rust-cli/Peer-Agent`（本地分支 `codex/native-rust-cli`）  
@@ -526,7 +526,7 @@ pub trait WorkerExecutor: Send + Sync {
 1. **抽出 `PeerNativeExecutor`**：将当前 `crates/peer-project-agent/src/supervisor.rs` 中直接调用 `peer_runtime::native_exec::execute_plan` / `recover_plan` 的逻辑封装为 `PeerNativeExecutor`，零行为变更通过全部既有 Rust 100+ 单测与 `ts_rust_parity` 测试。
 2. **注册表分发**：`SessionSupervisor` 持有 `Arc<ExecutorRegistry>`，依据 `session.executor.kind` 路由至对应 `WorkerExecutor`。
 3. **统一核验与收口（不信任外部 CLI 自报成功）**：
-   - `ExecutorEvent::Completed { final_report, .. }` 返回后，写入规范 `workerOutput` 与会话状态 `result_ready`，**强制触发同一条 `finish_verifier_run` + `EvidenceIndexStore` 核验链**；
+   - `ExecutorEvent::Completed { final_report, .. }` 返回后，写入规范 `workerOutput` 与会话状态 `result_ready`，**触发同一条 `finish_verifier_run` 核验链**，产物核对读取宿主记录，见 [ADR 152 D1](../decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本)；
    - 核验器读取 `GoalWorktreeAdapter` 内的真实 `git diff`、文件变更清单与校验命令结果，决定自动签收（`accepted`）、人工确认（`waiting_user`）还是核验未通过（`verification_failed` + 支持 1/3..3/3 重验）。
 
 ### 7.4 外部 CLI 适配协议矩阵（Phase 3–4 参考）

@@ -1,8 +1,10 @@
 # 03 命名读模型与索引算法
 
 创建时间：2026-11-11
-最后更新：2026-11-11
+最后更新：2026-12-05（标注全局 Evidence 派生索引方案停用）
 状态：详细设计候选。Query拥有派生数据，不能给命令/工具授权。
+
+> **2026-12-05 修订。** 本候选中的独立 `evidence` 数据源、`evidence.sqlite` 与 `evidence_records` 索引均从后续实施范围移除。验收、产物和截图查询按会话、Plan/Matter 的宿主记录及 PolicyStore 读取。见 [ADR 152 D1](../../decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本)。
 
 ## 1. 固定结果与来源
 

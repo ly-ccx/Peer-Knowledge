@@ -1,8 +1,10 @@
 # ADR 150 · 可插拔多 Runtime、外部 CLI / ACP Harness 与四层统一用量监控
 
+> **2026-12-05 修订。** [ADR 152 D2](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d2--默认按实际进展持续执行) 修订 D1 与 R01–R06，移除强制准入中的每轮采样硬上限 `pre_dispatch_round_limit`。Harness 统一接入停滞检测、实时 Stop、进程树收容、审批回调及真实用量归因。[ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本) 将执行和产物核验来源下沉到当前会话、Plan/Matter。
+
 创建时间：2026-12-03
 
-最后更新：2026-12-04（衔接 ADR 151 并行排期）
+最后更新：2026-12-05（ADR 152 修订 D1、R01–R06 和宿主执行回执来源；前次衔接 ADR 151）
 
 状态：Accepted。项目主人于 Item #156（`e2150`）与 Item #157（`e2152`）批准方案及优先级。ADR 146–149 随 `v0.1.0-rc.51` 收尾发版后，`v0.1.0-rc.52` 优先交付 Phase R1。代码实施、数据恢复、实机互操作与发布验收随各自代码候选登记。
 
@@ -20,17 +22,19 @@ Peer-Agent 审计基线为 `PeerAgent/rc-51-train @ 694b1e4d6554d0edbe4fb8d9e31c
 
 ## D1 · Peer 控制面与已准入回合的驱动边界
 
-Peer Rust Core 永远是 Control Plane。Project Host / Supervisor 持有 Workspace、会话、Run、lease、Worktree、Resource Claim、CancellationToken、ApprovalStore、Verifier 和 EvidenceIndexStore。Memory 提交与撤销、Matter 关单、Group 发言权、Routine 调度、Pages/Vault 对象与策略都由各自既有 Core 所有者控制。外部引擎只驱动获准回合，报告结构化观察和候选交付。全局 Peer 仍受跨项目只读及代建逐次审批约束。ADR 140 的原生 Worker 快照不自动交给外部 CLI；外部动作只能消费宿主明确投影的上下文，撤权后停止交付。内置 `kind: "peer"` 为默认，保有原生多模型自由路由、完整 Vault 规则、Browser Use 2.0，以及后续获准的 Computer Use 深度集成。
+Peer Rust Core 永远是 Control Plane。Project Host / Supervisor 持有 Workspace、会话、Run、lease、Worktree、Resource Claim、CancellationToken、ApprovalStore、Verifier 及所属会话和 Plan/Matter 的宿主结算记录。Memory 提交与撤销、Matter 关单、Group 发言权、Routine 调度、Pages/Vault 对象与策略都由各自既有 Core 所有者控制。外部引擎只驱动获准回合，报告结构化观察和候选交付。全局 Peer 仍受跨项目只读及代建逐次审批约束。ADR 140 的原生 Worker 快照不自动交给外部 CLI；外部动作只能消费宿主明确投影的上下文，撤权后停止交付。内置 `kind: "peer"` 为默认，保有原生多模型自由路由、完整 Vault 规则、Browser Use 2.0，以及后续获准的 Computer Use 深度集成。
 
 | 新 Rust 零 `unsafe` 的 `HarnessRuntime` 位于何处 | 宿主在驱动调用前后承担的工作 |
 |---|---|
 | Bot 直聊。Host 准入并进入 `ProjectAgentRunner::run_turn_with_verifier`，准备 direct-turn 工具宿主后选择驱动 | 消息、上下文、权限投影、唤醒、预算、恢复点和结算归 Host。群聊按 speaker 依次进入此处。Bot Routine 带 capability ceiling、Page revision 与 quiet 策略，群 Routine 仍按 speaker 准入。 |
-| Worker episode。Supervisor 冻结契约并重验 lease、并发与资源，Worker 宿主成功取得 checkout claim 后选择驱动 | Matter 派发和子 Worker 共用此链。清理、独立核验、Evidence、终态转移在驱动返回后完成。Native Bot shell 与 RPC 使用相同 Host 入口。 |
+| Worker episode。Supervisor 冻结契约并重验 lease、并发与资源，Worker 宿主成功取得 checkout claim 后选择驱动 | Matter 派发和子 Worker 共用此链。清理、独立核验、宿主工具与产物结算、终态转移在驱动返回后完成。Native Bot shell 与 RPC 使用相同 Host 入口。 |
 | 旧计划恢复 | 已有 `coordinationBinding` 按原冻结模型和 `native_exec::execute_plan` 恢复。Verifier 保有独立角色选择与只读验收会话，Worker 改绑不会更换核验驱动。 |
 
 契约接收冻结的 run/turn/attempt、工作目录与作用域、能力上限、宿主动作/审批端口、预算和取消令牌。输出有界增量、结构化工具请求、用量、候选结果和有类型的退出原因。进展通知不能提交终态。装配先解析实际绑定，仅为需要原生模型的角色加载 `NativeModel`；未配置 Peer 推理渠道也能进入已准入的外部驱动。
 
 每个实例按二进制版本、协议与探针公布 `RuntimeCapabilities`。包括 `supports_direct_chat`、`supports_persistent_thread`、`supports_mid_turn_steer`、`supports_approval_bridge`（原生回调／受管沙箱映射／只读）、`supports_mcp_passthrough`、`supports_browser_native` 和 `quota_source`（订阅窗口／API 账本／日志／组合）。模型、强度、恢复与取消能力一并返回。直聊要求支持直聊及连续会话。按角色、运行时实测能力、当前授权和实际作用域取交集；无法落实硬预算或隔离的组合带原因禁用。
+
+**现行运行时准入。** Peer、Codex CLI、Claude Code 和后续 Harness 无须实现 `pre_dispatch_round_limit` 或其他按轮数截断的钩子。宿主以可观察的真实结果驱动统一停滞策略，并通过适配器落实实时 Stop、整棵进程树收容、权限审批回调与真实用量归因。能力无法证明安全覆盖时按实际作用域禁用并给出原因。见 [ADR 152 D2](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d2--默认按实际进展持续执行)。
 
 ## D2 · 三类驱动与执行、审批及凭据所有权
 
@@ -46,9 +50,9 @@ Catalog 从获准 PATH 探测本机版本。用户选择安装时，从受信 AC
 
 **受管写入。** 直聊、群和 Routine 的现有目录不足以准入外部写操作。转交受管 Worker，或由等效宿主完成同样的隔离准入。先按 ADR 144 核对仓库、基线和独立 Worktree，取得写范围 Claim，再以受控工具代理或可验证的沙箱限制路径、命令、网络和扩展。仅设置 cwd 不构成隔离。按 LocalAccessLevel 映射最小权限；严禁透传绕过审批或跳过沙箱的标志。无法证明拦截覆盖的动作禁用。
 
-**审批与效果。** 每次调用沿 Provider → Manifest → Projection → Tool Call → PermissionGrant → Evidence。私有桥限当前进程、run、attempt、lease、scope、参数摘要和一次性请求 ID。三按钮沿 ADR 148 的 `allow_once`、合资格的 `allow_always`、`deny`。重放、过期、改参、超时、断连或撤权一律关闭准入。每个动作只有一个执行 owner：Peer 代理执行，或受约束的 CLI 在许可后执行。后一路须可独立确认效果，严禁两边各执行一次。反向 Peer CLI Skill / MCP 仅能提交已投影的进展、提问、产物引用或受管动作请求。
+**审批与效果。** 每次调用沿 Provider → Manifest → Projection → Tool Call → PermissionGrant → 宿主执行结算。私有桥限当前进程、run、attempt、lease、scope、参数摘要和一次性请求 ID。三按钮沿 ADR 148 的 `allow_once`、合资格的 `allow_always`、`deny`。重放、过期、改参、超时、断连或撤权一律关闭准入。每个动作只有一个执行 owner：Peer 代理执行，或受约束的 CLI 在许可后执行。后一路须可独立确认效果，严禁两边各执行一次。反向 Peer CLI Skill / MCP 仅能提交已投影的进展、提问、产物引用或受管动作请求。
 
-**凭据与回收。** BYOS 由 CLI 自行使用本机登录态。Peer 不读、复制或转发其 OAuth token、Cookie；子进程按环境允许清单启动，零无关 Peer Vault 密钥。先登记受管进程再开放会话。正常退出、取消、超时、断管或宿主崩溃时撤销待审请求，先协作中断，再按有界宽限回收 Unix Process Group（PG）／Windows Job Object 全树。恢复时复核真实停稳再释放 Claim；效果未知按原身份保全。受管写 Run 必经独立 Verifier，以实际 worktree diff、测试、产物和 EvidenceIndexStore 引用核验。缺核验器则阻塞，退出码和模型自述都不能关单。
+**凭据与回收。** BYOS 由 CLI 自行使用本机登录态。Peer 不读、复制或转发其 OAuth token、Cookie；子进程按环境允许清单启动，零无关 Peer Vault 密钥。先登记受管进程再开放会话。正常退出、取消、超时、断管或宿主崩溃时撤销待审请求，先协作中断，再按有界宽限回收 Unix Process Group（PG）／Windows Job Object 全树。恢复时复核真实停稳再释放 Claim；效果未知按原身份保全。受管写 Run 必经独立 Verifier，以实际 worktree diff、测试、产物和所属会话、Plan/Matter 的宿主权威引用核验。缺核验器则阻塞，退出码和模型自述都不能关单。
 
 ## D3 · BotProfile.runtimeBinding 与 Run 冻结身份
 
@@ -104,11 +108,13 @@ Item #150（`e2134`）约束主壳和原版小猫。以下改动限既有挂点�
 
 ADR 135 §4 及其 Phase 2–4 由 D1–D6 全面细化：驱动覆盖直聊与 Worker，Codex 首选 App-Server；Phase 1 头像及壳约束继续适用。ADR 76 的 `peer acp` Server 继续面向编辑器，R2 新 Client 面向外部 agent。ADR 25 的 request/turn/lifetime 与恢复契约在 L1/L2 延续，ADR 142 的费用、隔离校准、月预算和 429 归因进入 L4。账号观察的聚合责任收敛到 Rust Core。
 
-R1 之后紧接 Computer Use 混合架构、OS 级执行沙箱与确定性 Hooks 预研。后续正式立项从 `152+` 的下一空号顺延，不预占编号或指定后续 RC。R1 私有审批回调只覆盖受管外部调用。
+R1 之后紧接 Computer Use 混合架构、OS 级执行沙箱与确定性 Hooks 预研。后续正式立项按 ADR 图谱的下一空号顺延，不预占编号或指定后续 RC。R1 私有审批回调只覆盖受管外部调用。
 
 [ADR 151](151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md) 的 B1/B2 与本 ADR R1 在 rc.51 发版后于 rc.52 并行启动。跨 Bot 邮箱、广播、租约与执行准入由 Core 管理，外部 Runtime 通过已获准的能力投影接入。
 
 ## D7 · 分层验证与量化硬门
+
+> **R01–R06 准入修订。** 新增的 [ADR 152 D2](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d2--默认按实际进展持续执行) 门覆盖宿主对正常长任务继续、停滞终止及诊断的验证。R02 核验使用 [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本) 的宿主事实。R03–R05 按真实 Stop、审批拒绝和进程树停稳验证，R06 按实际用量验证。测试夹具移除对 `pre_dispatch_round_limit` 和有限采样轮数的要求。下面各门的安全、时延及用量断言继续执行。
 
 - **L0。** 快速 Rust 契约套件目标 <45 s。覆盖直聊与 Worker 驱动选择、旧计划恢复、并发 PATCH、协议交错/错误/版本回落、能力裁剪、防提权、跨语言 v1/v2 读写与崩溃恢复、L1/L2 去重、坏行/轮换和多币种。用同一 fixture 比对三端的计数、窗口、零、unknown、缺价与账号代次。涉及 UI 的子项另附隔离数据下 Paper/Obsidian 真实 Electron 截图、DOM 与计算样式断言。
 - **L1。** 临时 Git 仓和 Worktree、真实子进程、合成 Fake CLI / Fake ACP Server 和私有 Hook helper，全部离线且零扣费。复演拒绝、撤权、伪造 diff、重复回调、候选已退出但子进程存活、换号迟到、受限重试与限流接棒。验证主目录、进程、证据与旧档字节。在真实宿主入口覆盖直聊、Matter、子 Worker、群及两种 Routine。

@@ -2,7 +2,7 @@
 
 创建时间：2026-06-25
 
-最后更新：2026-12-04（登记 ADR 151 跨 Bot 协调与宿主机租约）。上次登记：2026-12-03（登记 ADR 150 多 Runtime 与统一用量）
+最后更新：2026-12-05（登记 ADR 152 运行时瘦身与 Bot 自治；前次 ADR 151 跨 Bot 协调与宿主机租约）
 
 Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构决策、设计规范、开发经验和运维流程。
 
@@ -105,6 +105,8 @@ Browser Use 2.0 的 Rust CDP、三类目标、四线截图、Vault Origin 与量
 可插拔多 Runtime 与四层统一用量监控见 [ADR 150](knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)（Accepted，Item #156 / #157）。rc.51 发版后优先在 rc.52 落地 Phase R1，随后预研 Computer Use 混合架构、OS 执行沙箱与确定性 Hooks。
 
 跨 Bot 异步邮箱、精准广播和宿主机资源租约见 [ADR 151](knowledge/decisions/151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md)（Accepted，Item #178 `e2573`）。rc.51 发版后在 rc.52 与 ADR 150 R1 并行启动 B1/B2，B3 待双端 1:1 设计审验。
+
+运行时退役全局 Evidence 账本、按进展持续执行、Bot 原生定时和总管 Peer 连续性见 [ADR 152](knowledge/decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md)（Accepted，Item #182 `e2738` / #181 `e2745`，纳入 rc.52）。
 
 ADR 目录见 [决策入口](knowledge/decisions/README.md)与 [ADR 文档图谱](knowledge/decisions/00-adr-map.md)。
 

@@ -1,9 +1,11 @@
 # ADR 95：以实际进展驱动持续执行
 
+> **2026-12-05 修订。** [ADR 152 D2](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d2--默认按实际进展持续执行) 将无默认累计硬上限落实到 Rust 主 Bot、Wake、Worker、Verifier 以及外部 Harness。§2 的 12 轮 / 128 工具仅为历史调度切片描述，现行接续以可恢复检查点和实际进展为准。停滞软提醒及 `execution_stalled` 由宿主负责。用户显式预算、真实用量、单次超时和未知结果门禁继续适用。§2–3 的结算来源按 [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本) 读取会话或 Plan/Matter 的权威记录。
+
 > 2026-11-01 实施衔接：[ADR 117](117-intent-driven-coordination-and-goal-closure.md) 在隔离交付分支以 progress-policy 共用 observed/admitted/advanced 事实及稳定错误类别，分别治理 work、Provider 和宿主故障。查询/失败只采用宿主实际返回的对象身份；reason、随机回执、请求参数里的新 ID、时间、重启或换执行者不刷新失败。保留本文无默认累计硬上限、显式预算、真实用量与 unknown 保护，不增加 maxIntentSteps 或自动换模型。DecisionFrame 是事实投影，不签发权限；接口见 ADR 117 §14，[实施回执](../../playbook/v0.1.0/intent-driven-coordination-self-test.md) 保留语义质量与真实模型验证边界。
 
 创建时间：2026-10-18
-最后更新：2026-11-06（消息终态、稳定输入排序与恢复事实补充）
+最后更新：2026-12-05（ADR 152 承接 Rust 生产入口、统一停滞策略与宿主结算事实）
 状态：Accepted（用户确认六项方案并要求执行）
 级别：A（执行预算、持久恢复及投影契约），B（协调与核验运行时）
 关联：ADR88、91、93、94。本决策取代 ADR88 §8 的系统默认工作总额、ADR93 的核验累计次数和总截止硬停止；用户明确预算及单次调用超时仍有效。
