@@ -4,7 +4,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-05（ADR 152 修订 D1、R01–R06 和宿主执行回执来源；前次衔接 ADR 151）
+最后更新：2026-12-05（补充 rc.52 Desktop 额度与用量及按日投影；ADR 152 修订 D1、R01–R06 和宿主执行回执来源；前次衔接 ADR 151）
 
 状态：Accepted。项目主人于 Item #156（`e2150`）与 Item #157（`e2152`）批准方案及优先级。ADR 146–149 随 `v0.1.0-rc.51` 收尾发版后，`v0.1.0-rc.52` 优先交付 Phase R1。代码实施、数据恢复、实机互操作与发布验收随各自代码候选登记。
 
@@ -97,6 +97,14 @@ Item #150（`e2134`）约束主壳和原版小猫。以下改动限既有挂点�
 | 群聊、Matter 与 Routine | 同一 2–6 位同事群可由 Peer 总管、Claude 规划、Codex 构建等异构成员协作。群仍依 speaker 独立上下文串行发言，Routine 仍由 Core 调度，Matter 时间轴沿原调用展示步骤、审批、真实 diff、证据与逐条核验。遇 Browser 等仅内置支持的能力，提示显式交给 Peer 或已获准的受控 MCP，依原目标／授权重新准入。 |
 | 设置与对话用量 | `UsageStatsPanel` 提供按引擎、Bot、项目/Matter、provider 与周期筛选。`AccountUsageDetails` 及聊天的 `ContextAccountUsage` 同源呈现订阅窗口、reset 与 API 账单／预算，显示来源、覆盖和缺失原因。`ContextUsagePanel` 的上下文容量仍由单次容量观测提供。 |
 | Native CLI / TUI 2.0 | `peer runtime list [--json]`、`peer runtime probe <id>`、`peer runtime install <acp-registry-id>`，以及 `peer usage [--by runtime\|bot\|provider] [--window 5h\|daily\|weekly\|monthly] [--json]`。以真实 usage 子命令替换现有 `Command::Usage` 的用量占位，保留参数错误提示。TUI 状态行与 Ctrl+P 提供会话覆盖、Bot 默认绑定和额度查看，说明切换作用域。与 Desktop 使用同一 Core 服务、修订与可用性。 |
+
+### 2026-12-05 · rc.52 Desktop 额度与用量
+
+项目主人批准 Desktop 从侧栏底部无边框入口打开 Frost v2 双栏弹窗。设置页与弹窗共享显式的本机日志选择，初次默认关闭。读取由打开、切换周期或引擎、切换日志授权、手动刷新触发。退出时废弃未完成的读取，恢复触发器焦点。渠道按账号代次复核，并发最多四路。保留原版头像和既有设置路由。
+
+`usage.snapshot` v1 可选 `includeDaily`，响应仅在请求时返回 `daily`。增加 IANA 本地自然日滚动窗口 `7d` 与 `30d`，含当天且上界为当前时间。按日投影复用现有索引及明细查询的去重、过滤和半开时间区间；每次最多返回最近 90 个连续日期，显式范围最多 366 日。缺省时间范围回退至 30 个本地自然日。价格只累加有价事实，全部缺价时返回 null；会话按来源及日去重。此扩展沿用现有只读查询、扫描权限和存储设施。
+
+每日活动的费用来自账本与已定价日志。官方余额、账期消费与本地月预算各自标记口径和币种，按独立数轴呈现多币种日费用，禁止无来源换汇或将余额计入所选周期费用。L4 只有余额而无额度上限时显示原币金额，省略环百分比。
 
 ## D6 · 实施列车与既有条款承接
 
