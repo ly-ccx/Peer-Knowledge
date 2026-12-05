@@ -1,7 +1,7 @@
 # Agent UI 产物自主验收架构
 
 创建时间：2026-09-15
-最后更新：2026-12-04（§37 衔接 Browser Use 2.0 的受治理截图）
+最后更新：2026-12-05（§38 记录 ADR 152 对旧审计索引的取代；前次 §37 衔接受治理截图）
 状态：已确认目标下的实施边界草案；实现与真实验收尚未完成
 
 ## 1. 目标与诊断
@@ -1184,6 +1184,8 @@ Browser Use 2.0 的 `browser_observe(screenshot=true, planId?)` 与旧截图别�
 验证：第 33.7 节（网页 live）与 35.4 节（桌面主动性 live）均为真实证据。
 
 ## 38. 矩阵真实状态（按磁盘审计）
+
+> **2026-12-05 修订。** 本节为历史磁盘审计。现行验收使用计划和会话的宿主事实及截图时效回执，旧 `evidence-index.jsonl` 退出运行时。见 [ADR 152 D1](../decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本)。
 
 ### 38.0 为什么要先做审计
 

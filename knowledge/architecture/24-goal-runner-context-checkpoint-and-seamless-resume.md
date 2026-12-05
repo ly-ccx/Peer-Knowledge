@@ -1,7 +1,7 @@
 # Goal Runner 上下文检查点与无限续航技术实现
 
 创建时间：2026-07-28
-最后更新：2026-07-28
+最后更新：2026-12-05（§12.1 标注 ADR 152 退役旧全局账本）
 状态：完整技术实现方案 / 待分期落地
 关联代码仓：`peer_agent`（本地 `/Users/liangyin/Documents/DEV/github/peer_agent`）
 
@@ -1056,6 +1056,8 @@ Checkpoint source 必须在组装前测 token：
 ## 十二、持久化与崩溃恢复
 
 ### 12.1 持久化布局
+
+> **2026-12-05 修订。** 下图的 `evidence-index.jsonl` 为旧布局。计划与会话宿主记录承接验收引用，实施依 [ADR 152 D1](../decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本)。
 
 沿用现有 Goal Store 的逻辑布局；实际根目录由 `createGoalPlanStore({ storeDir })` 注入，默认来自宿主 `pathOf('goalPlans')`，不能在协议中硬编码成某个 home 目录：
 

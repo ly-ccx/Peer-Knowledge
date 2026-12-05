@@ -4,7 +4,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-04（衔接 ADR 151；D5 衔接 Memory 2.0；前次衔接 ADR 149）。原记录 2026-12-03（增补与 ADR 147 的衔接）
+最后更新：2026-12-05（ADR 152 修订 D3/D5 的当前活动、跨项目结果与自身对话连续性）
 
 状态：Accepted（项目主人在 Item #138 `e1906` 接受定位、名称与形象、默认权限和侧栏策略。实现与发布验收另记）
 
@@ -39,6 +39,8 @@
 
 ## D3 · 首发三个原生总控工具
 
+> **2026-12-05 修订。** [ADR 152 D4](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d4--全局-peer-的跨项目观察与对话连续性) 补充实时活动阶段和有界安全摘要。获准的 `list_project_bots`、`inspect_project_bot` 与 ADR 151 的 `local.bus.list_bots` 结果在无记忆模式和 PolicyGate 无记忆重试中保留当轮工具配对。代建的实际结算来源依 [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本)。
+
 **投影与边界。** 仅已完成引导的本机全局主 Bot 直做回合（包括其获准的原生 Matter 对话）可见。装配和执行都按可信 Core 侧 profile、当前回合、宿主和投影代次检查，模型参数、挂载和历史恢复均无权扩大作用域。普通项目 Bot、全部后台 Worker（含全局 Bot 派生的 Worker、Verifier 和外部执行器）、远程入口及兼容宿主均无此投影。使用 `RuntimeProjection` 和原生 provider/直接执行接缝。两个读工具仅调用这些受管只读视图，不能借普通文件权限扩权。写必须通过一次性审批和 Claim。保留 ADR 145 的显式拒绝、动态投影、缓存预算与重放门槛。[主回合装配](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-project-agent/src/runner.rs#L3468-L3595) · [直接投影](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-project-agent/src/runner/direct_projection.rs#L43-L97) · [RuntimeProjection](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-runtime/src/providers.rs#L221-L231) · [直接执行器](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-runtime/src/conversation_host/direct_turn.rs#L48-L91) · [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md)
 
 下列为新增工具 wire。所有对象拒绝未知键及错误类型。带 `?` 为可省略，`null` 表示缺失或无法核实的可选事实。失败体 `{ok:false,code}` 可带下述专属字段。通用入参错误为 `INVALID_INPUT`，当前主体或投影不许可为 `NOT_ALLOWED`；取消、拒绝、超时和未知执行沿既有宿主回执。UUID 按 v4 校验。时间为 UTC RFC 3339。数值计数为非负整数。`agentStatus` 只接受现有 `idle | thinking | waiting_provider | error` 或 `null`，缺现场时不推断 idle。基线 `BotDirectory` 令该字段为 `None`，活跃宿主的 `agentStatuses` 提供实况，`project.bot.get` 用 `is_dir()` 导出 `pathExists`。总控工具只从 Core 的已核实源组合此投影。所有模型面字符串按 UTF-8 边界规整，元信息去控制符，文本先走宿主脱敏（重用 `runner/tool_preview.rs` 的既有秘密过滤；无法安全确定时省略）再截断。单工具 JSON 最多 64 KiB，按定义减少条目并显式反馈截断，不输出破损 JSON。
@@ -63,6 +65,8 @@
 全局非 Git 根在调度观察前判定，仅检查专用根自身的 `.git` 元数据，不向父目录探测。对话、工作现场和 Native 页脚不挂 Git 轮询、命令或分支胶囊。不得因该根触发 ADR 144 多仓选择或 `git_path_not_found`。普通写作、调研、脚本产出和用户明确委派可在已核验的非 Git 根按同一权限与 Claim 创建 Matter 或 Worker，并在 Work Panel 显示真实任务。要求 Git 隔离的工作继续走 ADR 144 准入，缺适用目标时须受阻，不隐式转入其他项目目录。[Desktop Git 查询入口](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/apps/desktop/renderer/src/project-agent/conversation/BotBranchPill.tsx#L25-L90) · [Work Panel Git 读](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/apps/desktop/renderer/src/project-agent/state/useBotWorkPanelGitStatus.ts#L15-L66) · [Runner Git 原因码](https://github.com/ly-ccx/Peer-Agent/blob/12612ab652c65aaab3bfcd89b2ac35109286864b/crates/peer-project-agent/src/runner.rs#L5327-L5342) · [ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md)
 
 ## D5 · 全局记忆与项目隔离
+
+> **2026-12-05 修订。** [ADR 152 D4](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d4--全局-peer-的跨项目观察与对话连续性) 保留全局 Peer 已脱敏并发送到自身主对话的总结及来源标记，使下轮可接续对话。D3 的观察原文、源正文和派生文本继续受下述长期 Memory 采集隔离。
 
 **2026-12-04 修订。** 全局 Peer 接收用户直接陈述的通用工作背景（`user_profile`）、通用偏好及经用户明确确认的 `cross_project_rule`。Peer 汇总项目 Bot 主动提交且符合来源准入的跨项目候选，显示适用范围和冲突，由用户选择生效范围。项目私有来源只在原域核对，D3 的临时观测及其派生回复继续排除于学习入口。治理动作和读写仍受当前策略与撤销代次约束。[Memory 2.0 演进契约](./140-bot-layered-readable-memory-and-long-term-governance.md#6-memory-20-架构演进契约)
 

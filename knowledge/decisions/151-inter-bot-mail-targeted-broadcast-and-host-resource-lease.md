@@ -2,7 +2,7 @@
 
 创建时间：2026-12-04
 
-最后更新：2026-12-04
+最后更新：2026-12-05（ADR 152 修订 §3、§5 的产物校验来源与全局 Peer 观察衔接）
 
 状态：Accepted。项目主人于 2026-12-04 在 Item #178（`e2573`）批准架构及默认通信权限、宿主机清场策略、实施排期。先登记 Peer-Knowledge 决策，待 `v0.1.0-rc.51` 发版后，在 `v0.1.0-rc.52` 与 [ADR 150 Phase R1](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md#d6--实施列车与既有条款承接) 并行启动 Phase B1/B2。实现、恢复和发布验收随代码候选登记。
 
@@ -105,7 +105,7 @@ Phase B1 将在 `crates/peer-protocol/src/bot_bus.rs` 新增协议类型。Rust 
 | `title` | `String` | 必填 | 是 | `1..=120` 字符（单行，剥离控制符/bidi） | 发送 Bot | UI 折叠条与通知摘要标题（如 `申请独占 M4 Pro GPU 10 分钟`） |
 | `summary` | `String` | 必填 | 是 | `1..=2048` 字节 UTF-8 | 发送 Bot | 给收件 Bot 看的精炼背景说明（如当前压测目标、为何需避让） |
 | `structured_payload` | `Option<serde_json::Value>` | 可选 | 否 | 深度 `<= 6`，序列化后 `<= 16 KiB` | 发送 Bot | 供程序化消费的结构化参数（如 `{ "estimatedDurationSec": 600, "conflictProcessHints": ["cargo", "electron"] }`） |
-| `artifact_refs` | `Vec<String>` | 可选 | 否 | 最多 `8` 条既有 `evidence://` 或受控产物引用 | 发送 Bot | 大报告/日志一律传引用，绝不内联大段文本或二进制 |
+| `artifact_refs` | `Vec<String>` | 可选 | 否 | 最多 `8` 条可按宿主记录验证的受控产物引用 | 发送 Bot | 大报告/日志一律传引用，绝不内联大段文本或二进制 |
 | `expects_reply` | `bool` | 必填 | 是 | `advisory` 强制为 `false` | 发送 Bot + Core 校验 | 是否要求命中 Bot 回传结构化 `ack/reply` |
 | `reply_deadline_ms` | `Option<i64>` | 可选 | 否 | 距 `created_at_ms` 介于 `5s..=15m` | 发送 Bot | 协商等待截止时间，`expects_reply=true` 时必须解析出有效截止时间；从创建时起计且不得晚于投递有效期，Core 到时生成超时汇总 |
 | `ttl_ms` | `u64` | 可选 | 是 | `10_000..=3_600_000`（10s–60m，默认 10m） | 发送 Bot | 广播有效期，过期后未消费的投递自动标 `expired`，绝不延迟误唤醒 |
@@ -192,7 +192,7 @@ Core 将 Topic 的默认候选约束与调用方过滤求交。活动态列表�
 | `fencing_token_acked` | `Option<u64>` | 明确签收对应的租约 Fencing Token |
 | `summary` | `String` | `1..=4096` 字节 UTF-8 人类可读说明（给发起方 Bot 与审计日志看） |
 | `structured_payload` | `Option<serde_json::Value>` | 可选结构化回传数据（`<= 16 KiB`） |
-| `artifact_refs` | `Vec<String>` | 可选交付物/证据引用（最多 8 条） |
+| `artifact_refs` | `Vec<String>` | 可选的宿主可验证交付物引用（最多 8 条） |
 
 回执整包须满足 `reply_contract.max_reply_bytes = 16384`。表内字段上限与整包上限同时生效。仅匹配原投递的有效回执才能推进协商；同一回执重试按 `delivery_id` 去重，过期或旧代次回执可审计，不能修改活跃租约。
 
@@ -269,6 +269,8 @@ sequenceDiagram
 申请在 `Draining` 即建立预留和准入闸门，Core 在同一资源的准入同步边界内串行处理租约状态与 Worker 启动，防止清场核验与新 Worker 并发穿透。申请方等 `Active` 与 `lease_granted` 回执再使用独占窗口。其他 Bot 的冲突工作交给调度器排队，放行时复核现行权限、资源 Claim 与请求有效性。已运行 Worker 由其归属 Bot 自己处置，保留中断及未决效果供恢复和对账。超时、释放或回收解除对应闸门，恢复通知针对受该租约影响的 Bot。宿主机独占结论覆盖受管资源，外部进程的限制按故障矩阵披露。
 
 ## 5. 稳定性、安全与故障处置
+
+> **2026-12-05 修订。** 发信、回复及广播的 `artifactRefs` 按 [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本) 从当前发送方会话或已授权绑定 Plan/Matter 的宿主结算事实验证，取代 rc.52 基线的 `EvidenceIndexStore` 查询。未知引用拒绝，接收方读取仍按自己的授权。原 hop 与 6 轮防环继续生效。全局 Peer 的连续只读观察及实时活动摘要见 [ADR 152 D4](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d4--全局-peer-的跨项目观察与对话连续性)。
 
 ### 5.1 稳定性与安全护栏
 

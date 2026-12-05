@@ -1,9 +1,11 @@
 # ADR 135：自然绘本猫形象体系、主对话内联任务流与可插拔 CLI 执行器架构
 
+> **2026-12-05 修订。** §4 的独立核验引用改用会话与 Plan/Matter 的宿主结算记录。 文中 `EvidenceIndexStore` 为旧实现接缝，由 [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本) 取代。
+
 > **2026-11-29 ADR 140 契约对齐。** §3 的 Bot 抽屉内接入记忆四区和 ReplyContext 定位。§4 的可插拔执行器保持各自授权和事实边界，ADR 140 的 `DelegatedWorkContext` 快照只覆盖原生 Worker。外部 CLI 记忆交接须单独定案。[ADR 140 §3.4](./140-bot-layered-readable-memory-and-long-term-governance.md#34-原生-worker-快照消费与撤销穿透) · [§3.6](./140-bot-layered-readable-memory-and-long-term-governance.md#36-desktop-治理定位与真实可观测性)
 
 创建时间：2026-11-25  
-最后更新：2026-12-03（衔接 ADR 150）。上次登记：2026-12-03（关联 ADR 146）。原记录 2026-12-02（关联 ADR 145 主 Bot 直接工具过程与原生执行，§4.2 关联 ADR 144。2026-12-01 §2.1 同步已合入的方案 A 探头猫）
+最后更新：2026-12-05（ADR 152 修订执行事实来源；既有实施与验收见正文）
 状态：Accepted（阶段 1 桌面端视觉、侧栏与内联任务流体验授权立即实施；阶段 2–4 多 CLI 执行器适配按本 ADR 架构边界分期落地，代码实施与发布验收另记）  
 级别：A（产品核心视觉身份、Bot ↔ Worker 跨区域流转契约、Rust Core Control Plane 与外部 Coding Agent CLI 执行器隔离与核验边界）  
 关联：

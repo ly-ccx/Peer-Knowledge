@@ -2,7 +2,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-04（更新后续立项编号；细化 Phase 1–3 在 D2、D4–D6 的主体、审批、截图交付、签名续发与宿主归属契约）
+最后更新：2026-12-05（更新后续立项编号并衔接 ADR 152 截图时效回执；Phase 1–3 契约见正文）
 
 状态：Accepted。主人于 Item #154（`e2143`）批准完整方案、既有认证桥、测试基准及列车排期。Phase 0–3 纳入 `PeerAgent/rc-51-train`，随 ADR 146/147/148 合批，目标 `v0.1.0-rc.51`。代码实施、实机结果和发布回执按候选另记。
 
@@ -12,7 +12,7 @@
 
 Amend：38 的动态页面关联、46 的目标身份、85 决策 5、145 D1/D3/D5 的浏览器投影、148 D4/D7 的 Vault 持久许可资格。逐篇条款与文件见 D7。
 
-关联：[ADR 63](63-user-artifact-evidence-boundary.md)、[ADR 109](109-resource-reference-preview-and-artifact-collaboration.md)、[ADR 125](125-resource-window-directory-tabs.md)、[ADR 126](126-execution-resource-claim-closure-and-unknown-retention.md)、[ADR 127](127-unknown-outcome-reconciliation-and-delegated-resolution.md)、[ADR 131](131-native-cli-contract-storage-and-recovery.md)、[ADR 132](132-mcp-vault-and-native-oauth.md)、[ADR 133 双宿主终局](133-unified-rust-core-and-dual-host-architecture.md)、[ADR 137](137-web-research-verifier-floor-and-preparation-recovery.md)、[ADR 142](142-channel-local-monthly-spend-budget-and-isolated-sync.md)、[ADR 146](146-builtin-global-peer-bot-and-cross-project-concierge.md)、[ADR 147](147-unified-matter-dossier-default-intake-and-verified-closure.md)，以及 148 的工作台、Pages、群聊与调度契约。Computer Use 混合架构是后续预研方向，待 152+ 另行立项。
+关联：[ADR 63](63-user-artifact-evidence-boundary.md)、[ADR 109](109-resource-reference-preview-and-artifact-collaboration.md)、[ADR 125](125-resource-window-directory-tabs.md)、[ADR 126](126-execution-resource-claim-closure-and-unknown-retention.md)、[ADR 127](127-unknown-outcome-reconciliation-and-delegated-resolution.md)、[ADR 131](131-native-cli-contract-storage-and-recovery.md)、[ADR 132](132-mcp-vault-and-native-oauth.md)、[ADR 133 双宿主终局](133-unified-rust-core-and-dual-host-architecture.md)、[ADR 137](137-web-research-verifier-floor-and-preparation-recovery.md)、[ADR 142](142-channel-local-monthly-spend-budget-and-isolated-sync.md)、[ADR 146](146-builtin-global-peer-bot-and-cross-project-concierge.md)、[ADR 147](147-unified-matter-dossier-default-intake-and-verified-closure.md)，以及 148 的工作台、Pages、群聊与调度契约。Computer Use 混合架构是后续预研方向，后续按 ADR 图谱另行立项。Plan/Matter 视觉核对直接解析宿主截图时效回执。见 [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本)。
 
 > **2026-12-03 · 多 Runtime**　D1/D2/D6 衔接。原生 Browser、目标、Vault Origin、交还与截图 Evidence 归 Peer；外部 Runtime 只能申请已投影的受控动作。 [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
 
