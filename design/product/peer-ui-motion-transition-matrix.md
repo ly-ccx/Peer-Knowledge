@@ -16,6 +16,10 @@ T05/T07/T08。审计和租约详情沿既有层级与归焦接缝。倒计时只
 
 T02/T03/T04/T07。沿原抽屉、菜单和审批焦点域选择引擎与强度，关闭归焦；额度刷新保持读位，切引擎接棒等旧进程停稳和新 attempt 回执后更新。验收键盘、减动效与双主题。 [ADR 150](../../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
 
+### RC.54 额度与用量（2026-12-06，Item #213 B 线）
+
+T02/T04/T05、E15。以相同渠道和窗口键保留卡片，后台读取保留图表及当前滚动位置。首次读取保留占位，超过视口显示渐隐与向下提示。刷新旋转沿共享动效，减少动效下仍保留状态。详情通过原生 disclosure 展开，单渠道重试期间保留焦点，成功撤下行后只在焦点丢失时归到摘要或刷新按钮。 候选验证见代码 PR，最终列车验收另记。
+
 ## ADR 149 Browser Use 2.0（2026-12-03，rc.51 待实施验收）
 
 T05/T09 / E09。Tier 2/3 共用原对象、分栏与归焦接缝，退出回原锚，窄屏无横溢；减动效下可见性与停稳仍取宿主回执。双主题检验快速反向、关闭及手动介入后的焦点。 [ADR 149](../../knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)
