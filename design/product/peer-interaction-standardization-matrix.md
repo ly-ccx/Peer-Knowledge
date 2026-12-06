@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## RC.54 执行引擎管理（Item #192 Phase 4）
+
+P28、P06、C137、C161。设置的执行引擎页从 Core 的 Manifest、实例目录与池快照投影。详情分总览、权限和诊断。添加、克隆、编辑、默认及删除等操作等待 CAS 结果。冲突显式重载，删除默认后的 Peer 回落显示 Core 回执。对话选择写入本轮草稿，项目 Bot 可保存具体实例或继承全局默认。全局 Peer 的本机原生作用域沿现有准入规则。实例切换清空旧引擎模型选择，已经入队的输入保留原身份。最终列车仍按 E13 验收。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)
+
 ## RC.54 主回复准入和切片恢复（2026-12-06，Item #213 A）
 
 P06/P58、C137/C155/C202。用户发出消息后，以原 inputId 保留接收事实。Core 区分模型配置锁、账户数据库争用、账户版本变化和一般账户读取失败。短争用由宿主有界重试，持续阻塞保留一条暂挂回执，按原消息恢复。同一工作的已结算切片与活跃切片按 turnId 衔接，保留累计步骤、异常、耗时与原过程。停止卡依据同工作后续尝试或新用户回合更新动作，重试回到原输入。[ADR 87](../../knowledge/decisions/87-user-turn-live-process-presentation.md) · [ADR 95](../../knowledge/decisions/95-progress-driven-execution-policy.md) · [ADR 152](../../knowledge/decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md)

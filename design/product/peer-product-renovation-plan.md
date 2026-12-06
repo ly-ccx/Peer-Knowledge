@@ -1,5 +1,9 @@
 # Peer 当前产品改造计划
 
+## RC.54 执行引擎管理（Item #192 Phase 4）
+
+E08/E15/E17 承接运行时目录、三页签详情、实例 CAS、池释放回执和对话与项目 Bot 选择器。L0 核对真实 Core 下的 Finder 发现、并发保存、旧默认回落、空闲及忙碌回合、草稿与双主题。E13 在组合候选核对发行包、三端 L2 及标准视觉包。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)
+
 ## ADR 151 跨 Bot 协调与宿主机租约（2026-12-04，待实施验收）
 
 B1/B2 与 ADR 150 R1 并行。B3 在主理人批准双端 1:1 设计后由 E04/E08/E11/E15/E17 承接控制、权限、同源回执及过渡，E13 按实际候选验收。遵守 `e2134` 不改壳、不动原版小猫。 [ADR 151](../../knowledge/decisions/151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md)
