@@ -1,7 +1,7 @@
 # ADR 文档图谱
 
 创建时间：2026-11-06
-最后更新：2026-12-06（登记 ADR 154 / 155；同日修订 ADR 150 的 rc.53 准入；2026-12-05 登记 ADR 152 及关联修订；前次登记 ADR 151 和 rc.51 契约）
+最后更新：2026-12-06（登记 ADR 157 / 154 / 155；同日修订 ADR 150 的 rc.53 准入；2026-12-05 登记 ADR 152 及关联修订；前次登记 ADR 151 和 rc.51 契约）
 
 > 这是 `knowledge/decisions/` 的索引，不是一条新的架构决定。
 > 2026-11-15 全量跨 ADR 对齐以 `7600b00` / `923fb71` 为历史基线；原生 CLI 与现行双宿主决策已纳入下列目录。
@@ -45,6 +45,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 - 2026-12-04 登记 ADR 151：图谱之外有 **139 个决策文件、134 个独立编号**，目录覆盖 **139/139**。按目录「读取」栏首项计，**Accepted 118 篇、Proposed 6 篇、其他状态 15 篇**。五组既有同号双篇照旧。
 - 2026-12-05 登记 ADR 152：图谱之外有 **140 个决策文件、135 个独立编号**，目录覆盖 **140/140**。按目录「读取」栏首项计，**Accepted 119 篇、Proposed 6 篇、其他状态 15 篇**。
 - 2026-12-06 登记 ADR 154 / 155（含已在目录的 ADR 153）：图谱之外有 **143 个决策文件、138 个独立编号**，目录覆盖 **143/143**。按目录「读取」栏首项计，**Accepted 121 篇、Proposed 6 篇、其他状态 16 篇**。
+- 2026-12-06 登记 ADR 157：图谱之外有 **144 个决策文件、139 个独立编号**，目录覆盖 **144/144**。按目录「读取」栏首项计，**Accepted 122 篇、Proposed 6 篇、其他状态 16 篇**。
 
 同一个编号有两篇时，引用必须带文件名或如下约定简名：
 
@@ -64,7 +65,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 ### 在途远端分支占号与重编规则（2026-12-06 复核）
 
 - ADR 128–136、138、139 已合入 `main`。本次将 [ADR 137](./137-web-research-verifier-floor-and-preparation-recovery.md) 合入后，ADR 128–139 全部在 `main` 落盘。ADR 128 仍为 Proposed，范围限于 Desktop Shell ↔ Rust Core 进程边界及有界查询契约。
-- `137` 正式归属联网只读任务独立核验下限与核验准备失败回执。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 占用 `140`，Memory 2.0 v3 已接受，保留 Markdown-First v2 历史。实现由后续候选验收。[ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md) 占用 `141`，任务书、工作现场与逻辑线程为 Accepted。[ADR 142](./142-channel-local-monthly-spend-budget-and-isolated-sync.md) 占用 `142`，渠道本地月度支出预算、生产计费与隔离校准为 Accepted。[ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md) 占用 `143`，子 Agent 主动汇报、结构化问询与主 Bot 自主升级为 Accepted。[ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 占用 `144`，平台托管 Git worktree 隔离与多仓绑定为 Accepted。[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) 占用 `145`，主 Bot 全量工具权限与自主分流为 Accepted。[ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) 占用 `146`，内置全局 Peer Bot 与跨项目总控为 Accepted。[ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 占用 `147`，统一任务手册为 Accepted。[ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 占用 `148`，持久化 AI 同事工作台为 Accepted。[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 占用 `149`，Browser Use 2.0 为 Accepted。[ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) 占用 `150`，可插拔多 Runtime 与统一用量监控为 Accepted。[ADR 151](151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md) 占用 `151`，跨 Bot 邮箱、精准广播和宿主机资源租约为 Accepted。[ADR 152](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md) 占用 `152`，运行时瘦身与 Bot 自治为 Accepted。[ADR 153](153-unified-model-pricing-catalog-and-ledger.md) 占用 `153`，[ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) 占用 `154`，[ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) 占用 `155`，均为 Accepted。Computer Use 混合架构、OS 级执行沙箱与确定性 Hooks 为后续预研方向，正式立项前不预占编号。新立 ADR 从 **`156+`** 的下一未占用编号顺延。原拟议「Peer ACP 社区标准对齐与会话级 MCP / Skill 扩展契约」仍待起草，若后续定案也使用 `156+`，[ADR 76](./76-peer-acp-agent.md) 继续提供现行 ACP 基线。[ADR 104-visibility](./104-bot-capability-visibility.md) 提及的 Bot 专属自定义指令若单独定案，沿用同一编号规则。
+- `137` 正式归属联网只读任务独立核验下限与核验准备失败回执。[ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 占用 `140`，Memory 2.0 v3 已接受，保留 Markdown-First v2 历史。实现由后续候选验收。[ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md) 占用 `141`，任务书、工作现场与逻辑线程为 Accepted。[ADR 142](./142-channel-local-monthly-spend-budget-and-isolated-sync.md) 占用 `142`，渠道本地月度支出预算、生产计费与隔离校准为 Accepted。[ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md) 占用 `143`，子 Agent 主动汇报、结构化问询与主 Bot 自主升级为 Accepted。[ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 占用 `144`，平台托管 Git worktree 隔离与多仓绑定为 Accepted。[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) 占用 `145`，主 Bot 全量工具权限与自主分流为 Accepted。[ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) 占用 `146`，内置全局 Peer Bot 与跨项目总控为 Accepted。[ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) 占用 `147`，统一任务手册为 Accepted。[ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 占用 `148`，持久化 AI 同事工作台为 Accepted。[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 占用 `149`，Browser Use 2.0 为 Accepted。[ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) 占用 `150`，可插拔多 Runtime 与统一用量监控为 Accepted。[ADR 151](151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md) 占用 `151`，跨 Bot 邮箱、精准广播和宿主机资源租约为 Accepted。[ADR 152](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md) 占用 `152`，运行时瘦身与 Bot 自治为 Accepted。[ADR 153](153-unified-model-pricing-catalog-and-ledger.md) 占用 `153`，[ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) 占用 `154`，[ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) 占用 `155`，均为 Accepted。[ADR 157](157-computer-use-hybrid-cua-driver-and-peer-control-plane.md) 按 Item #155 指定占用 `157`，Computer Use 混合架构纳入 rc.54。OS 级执行沙箱与确定性 Hooks 继续预研。此后新立 ADR 从 **`158+`** 的下一未占用编号顺延。原拟议「Peer ACP 社区标准对齐与会话级 MCP / Skill 扩展契约」仍待起草，若后续定案也使用 `158+`，[ADR 76](./76-peer-acp-agent.md) 继续提供现行 ACP 基线。[ADR 104-visibility](./104-bot-capability-visibility.md) 提及的 Bot 专属自定义指令若单独定案，沿用同一编号规则。
 - `origin/docs/persistent-shell-session` 的 `66-persistent-shell-session.md`、`67-read-file-line-range.md`，以及 `origin/docs/adr-123-tool-result-spill` 的 `123-oversized-tool-result-local-spill.md` 均与现行 ADR 重号，合入前须用下一未占用编号重编。
 - 持久化 / 格式兼容门槛代次 `6`–`11` 已被主线历史与 ADR 124 占用（未接受的 ADR 119 拟占 `10` 已作废且不得复用）；包括 [ADR 140](./140-bot-layered-readable-memory-and-long-term-governance.md) 的迁移及 [ADR 113](./113-checkpoint-content-addressed-storage-and-retention.md)、[ADR 123](./123-main-bot-unnoticed-memory.md)、[ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md) 在内的后续特性门槛统一使用 `> 11`（即 `12+`）的下一个未占用整数。
 
@@ -166,7 +167,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 
 ## 修订记录
 
-列出历次已登记修订、页头更新日期晚于创建日的 ADR，以及 2026-11-16 及以后新增或同日定案的条目（共 129 条）。摘要按页头及对应修订节核对。
+列出历次已登记修订、页头更新日期晚于创建日的 ADR，以及 2026-11-16 及以后新增或同日定案的条目（共 132 条）。摘要按页头及对应修订节核对。
 
 | 文件 | 创建 | 最后更新 | 修订摘要 |
 | --- | --- | --- | --- |
@@ -301,6 +302,7 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | [`152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md`](./152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md) | 2026-12-05 | 2026-12-05 | Accepted。Item #181（`e2738`，方案 B）与 Item #182（`e2745`）；rc.52 运行时瘦身、进展驱动执行与 Bot 自治。 |
 | [ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) | 2026-12-06 | 2026-12-06 | Accepted。Item #191 `e2906` 批准 D1–D6（M1–M3），承接 [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) 的平权多 Runtime 演进，rc.53 起实施五道真包防线。 |
 | [ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) | 2026-12-06 | 2026-12-06 | Accepted。Item #191 `e2906` 批准 D1–D5（M4–M5），依赖 [ADR 148](148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) / [ADR 153](153-unified-model-pricing-catalog-and-ledger.md) / [ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)，登记原生双端、共享 Rust 内核、零信任多宿主机及双端真机验收。 |
+| [ADR 157](157-computer-use-hybrid-cua-driver-and-peer-control-plane.md) | 2026-12-06 | 2026-12-06 | Item #155 接受混合架构及 rc.54 排期。登记 MIT 驱动与 Peer 控制面、Browser 优先路由、前台租约、停滞和双主题验收。实现及发布另验。 |
 
 ## 过时引用
 
@@ -487,12 +489,13 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 153 | [ADR 153：统一模型定价目录与多币种账本](./153-unified-model-pricing-catalog-and-ledger.md) | 2026-12-05 | 2026-12-05 | Accepted（A 级，Item #185，rc.52。离线目录、Rust 结算、币种和折算口径，衔接 ADR 25 / 142 / 150。） |
 | 154 | [ADR 154：全平权多 Runtime、异构 Worker 与五道零泄漏发版防线](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) | 2026-12-06 | 2026-12-06 | Accepted（A 级，Item #191 `e2906`，M1–M3。[ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) → ADR 154，承接已批准的执行准入，增加 Manifest、多实例、四驱动、异构派发、上下文接棒及五道真包门禁。实现与发布另验。） |
 | 155 | [ADR 155：原生双端、共享 Rust 客户端内核与零信任多宿主机](./155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) | 2026-12-06 | 2026-12-06 | Accepted（A 级，Item #191 `e2906`，M4–M5。[ADR 148](148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) / [ADR 153](153-unified-model-pricing-catalog-and-ledger.md) / [ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) → ADR 155。SwiftUI、Compose、UniFFI、E2EE 与双端真机验收，禁止 Mobile PWA/WebView 套壳。实现与发布另验。） |
+| 157 | [ADR 157：Computer Use 混合架构](157-computer-use-hybrid-cua-driver-and-peer-control-plane.md) | 2026-12-06 | 2026-12-06 | Accepted（A 级，Item #155，rc.54。MIT Cua Driver 私有助手、Peer 权限/硬黑名单/熔断、ADR 149 双轨路由、ADR 151 前台租约与 ADR 152 四态进展回执，分两单实施。按候选验收。） |
 
 ## 维护
 
 2026-11-06 起，修改和新增功能先过本页，再写代码。细则见 [change-intake.md](../../playbook/change-intake.md)。
 
-新增一篇 ADR 时，使用还没有被占用的编号（当前从 `156+` 顺延），并在同一天给本页目录加一行。修订一篇 ADR 时，改那篇的「最后更新」，写明新增、删减、修复或优化了什么，以及哪一条款被替代，同时改本页对应行。禁止复用已有编号或回填历史缺号。不要因为本页写了「页头已接受 / Accepted」，就把它说成发布验收已经通过。
+新增一篇 ADR 时，使用还没有被占用的编号（当前从 `158+` 顺延），并在同一天给本页目录加一行。修订一篇 ADR 时，改那篇的「最后更新」，写明新增、删减、修复或优化了什么，以及哪一条款被替代，同时改本页对应行。禁止复用已有编号或回填历史缺号。不要因为本页写了「页头已接受 / Accepted」，就把它说成发布验收已经通过。
 
 2026-11-06 本轮落实既有 ADR 95 / 96 / 120 的输入排序、有序持久化及统一恢复事实；各原文新增日期补充，未新增编号，既有权限、Evidence、存储所有权边界保持。实施与逐项验收见 [persisted-turn-recovery.md](../../playbook/v0.1.0/persisted-turn-recovery.md)。
 
