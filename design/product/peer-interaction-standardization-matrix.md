@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## 2026-12-06 · Item #187 桌面经典壳层退役
+
+旧设置的壳层偏好在 Desktop 启动时被忽略。Bot 壳、全局搜索、历史与设置仍沿现有宿主数据与动作入口。复核启动、设置往返与焦点恢复。 [ADR 85](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-06-退役桌面经典壳层)
+
 ## RC52 Desktop 壳层精修（2026-12-05，Item #183）
 
 P32 与 Bot 壳顶部工具带。记录收起/展开和资源接管、导航可用性、录制/取消、冲突拒绝、单项与全量恢复默认、发送偏好、失焦和 IME 优先级。Electron 主进程的已提交快捷键快照驱动菜单和界面。MCP 已有动作及真实验证状态经清晰的菜单与圆点文本呈现。 [ADR 134](../../knowledge/decisions/134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md#2026-12-05--rc52-桌面窗口轨与快捷键item-183)

@@ -3,7 +3,7 @@
 > **2026-11-29 ADR 140 契约对齐。** 决策 5 中的「记忆」仍归 Bot 详情抽屉，分为核心索引、主题笔记、全部条目及待审/冲突/健康四区。⌘K 和 ReplyContext 依真实条目或主题 ID 定位。任务导航继续沿 ADR 134/135。[ADR 140 §3.6](./140-bot-layered-readable-memory-and-long-term-governance.md#36-desktop-治理定位与真实可观测性)
 
 创建时间：2026-09-26
-最后更新：2026-12-03（关联 ADR 146）。原记录 2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-15 记录：补充 [ADR 109](109-resource-reference-preview-and-artifact-collaboration.md) 与 [ADR 125](125-resource-window-directory-tabs.md) 新增第 4 栏可展开资源工作区与独立资源窗口 `NativeResourceWindow`；原 2026-09-30 角色更新保留）
+最后更新：2026-12-06（Item #187 桌面经典壳层退役）。原记录 2026-12-03（关联 ADR 146）。原记录 2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-15 记录：补充 [ADR 109](109-resource-reference-preview-and-artifact-collaboration.md) 与 [ADR 125](125-resource-window-directory-tabs.md) 新增第 4 栏可展开资源工作区与独立资源窗口 `NativeResourceWindow`；原 2026-09-30 角色更新保留）
 
 **内置全局 Bot。** [ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) D1–D2 / D6 补充专用沙箱、首屏选择与侧栏置顶/混排/隐藏。项目 Bot 的排序与绑定继续沿本 ADR 和 ADR 85。
 
@@ -11,7 +11,7 @@
 
 Accepted（2026-09-26，P0-2）。实现未开工。四项选择维持：没有文件夹时自动建受管文件夹；档案默认收起、按需滑出；列表按最近活动排序；不做市场。
 
-落地修订见 ADR 85：机器人档案存 `projects/<workspaceId>/profile.json`，不写进工作区条目（决策 7）；机器人模式首启不再自动建 `~/PeerAgent`，老的 `~/PeerAgent` 迁为普通绑定机器人，旧会话迁为历史对话，经典界面开关保留到 0.1.x（决策 10）。宽窗口上档案抽屉把对话区推开，窄窗口上覆盖。
+落地修订见 ADR 85：机器人档案存 `projects/<workspaceId>/profile.json`，不写进工作区条目（决策 7）；机器人模式首启不再自动建 `~/PeerAgent`，老的 `~/PeerAgent` 迁为普通绑定机器人，旧会话迁为历史对话，桌面经典界面开关按 [ADR 85 Item #187](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-06-退役桌面经典壳层) 退役。宽窗口上档案抽屉把对话区推开，窄窗口上覆盖。
 
 ## 级别
 
@@ -69,7 +69,7 @@ ADR 80 的壳是「左栏项目列表 + 中间代理对话 + 常驻右栏（任�
 - 用户的日常动线变成即时通讯的习惯：看列表 → 点有角标的机器人 → 在对话里处理。没有「去工作台看看」这一步。
 - 远程 / 手机入口（路线图 #4 / #4b）天然对应：机器人列表 + 对话，是手机上最熟悉的形态。
 - 非代码的事（研究、写作、个人事务）也能有一个项目：受管文件夹。产品人群仍以本机工作委托为主，不因此转向消费级助手。
-- 界面实现：新建机器人列表与档案组件（`apps/desktop/renderer/src/project-agent/`）；旧 `Sidebar.tsx`（工作区 + 任务树）与工作台页面在开关打开时隐藏，关闭时照旧；第 5 阶段默认开启后退场。
+- 界面实现：新建机器人列表与档案组件（`apps/desktop/renderer/src/project-agent/`）；旧侧栏、工作台页面及切换项在 rc.54 按 ADR 85 Item #187 退役。
 - 数据：按 ADR 85 决策 7，名字、头像和 `managed` 存在 `projects/<workspaceId>/profile.json`；头像为生成参数或用户上传的图片引用。受管文件夹根目录 `~/Peer/` 需要登记（可配置位置）。
 
 ## 不做什么

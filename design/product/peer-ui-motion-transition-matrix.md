@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## 2026-12-06 · Item #187 桌面经典壳层退役
+
+Desktop 主窗口仅使用 Bot 壳；复用原启动动效、设置切换和焦点恢复。候选需以隐藏生产 Electron 核对 Paper 与 Obsidian 下主界面和设置，记录窗体尺寸、轨道及 CSS 装载。 [ADR 85](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-06-退役桌面经典壳层)
+
 ## RC52 Desktop 壳层精修（2026-12-05，Item #183）
 
 外层 38px 拖动轨按侧栏可见性出现，交互按钮排除拖动。保留四角与原猫，原生全屏减去交通灯留位，减少动效时使用静态完整终态。设置按行分隔，键盘导航和浮层焦点仍循已有共享层。 [ADR 134](../../knowledge/decisions/134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md#2026-12-05--rc52-桌面窗口轨与快捷键item-183)
