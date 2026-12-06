@@ -819,7 +819,7 @@ IME 已有 isComposing/Process 保护，不宣告“中文必然误发”。Over
 | P36 设置·用量/账号明细 | Q/V；UsageStatsPanel/AccountUsageDetails、用量/订阅 quota | V 空/过期/请求失败/未知单位、图表键盘替代 | P1 · E08/E15 |
 | P37 设置·Git | F；GitPanel、当前 workspace 配置 | E08 当前宿主前缀/显式保存/IME/dirty 保留已审阅；V 无项目/非法值/未知回执/离开 | P1 · E08/E17 |
 | P38 设置·开发/宿主调试 | F/H；DeveloperPanel/BotHostDeveloperControl | V 无 bot/租约冲突/接管失败；不把调试能力当默认授权 | P1 · E08/E12 |
-| P39 设置·远程访问/配对 | F/O/Q；RemoteAccessPanel/Pairing、gateway/controller 投影 | V 绑定/过期码/离线/撤回/作用域/复制失败 | P1 · E08/E11 |
+| P39 设置·远程访问/配对 | F/Q；MobileRemoteAccess 读取 Core 的配置、局域网和中继状态、配对、设备和吊销回执。网页网关沿原入口披露。 | 默认关闭、一次性二维码、只在握手后核对六位指纹、真实设备在线状态。CAS 冲突重读，吊销后刷新，轮询在离开时释放。真机和中继仍待验。 | P1 · E08/E11 |
 | P40 设置·更新与关于/版本徽标 | V/O/A；UpdatesPanel/UpdateModal/VersionBadge、updater phase | V 请求与真实下载分开、失败/重试/关闭/目标消失；T10 | P1 · E12/E17 |
 | P41 设置·已归档 | Q/A；ArchivedConversationsPanel、持久 archive/restore/delete | V 空/失败/删除确认/恢复回原对象/焦点 | P1 · E06/E11 |
 | P42 能力总览/Skills/MCP 标签 | Q/V；CapabilitiesPanel/CapabilityWorkbench/CapabilityTabs | E15 读失败/数量未确认/重读与共享 tabs 已审阅；V scope/迟到/读屏与未知值；Manifest 不等于 Projection | P1 · E06/E08/E15/E17 |
@@ -859,6 +859,7 @@ IME 已有 isComposing/Process 保护，不宣告“中文必然误发”。Over
 | P76 远程任务内联详情 | V/O；S loading/error/retry，独立 task ticket、关闭/换 bot/退出使旧请求失效，关闭/Escape 归焦 | E11 实现已审阅；V 源消失/缺报告/恢复/读屏；预览不替代核验/签收 | P1 · E04/E11/E17 |
 | P77 远程发消息 | I；S composition/229，Enter 换行/Ctrl或⌘Enter 发送；原目标/inputId/body 锁、匹配 requestId+ok+received 才清空，不自动重发 | E11 实现已审阅；V 离线/未知/迟到/页面恢复/真实 IME；重载仍清内存，4000字/无附件，批准回电脑 | P1 · E02/E11/E15 |
 | P78 隐藏/兼容/诊断性组件 | R/H；AppshotsPanel 不在设置导航；CapabilityInventory 等旧源保留 | V 维持隐藏与合法 deep-link 回退；未来开放先立卡，不算当前公开页 | P2 · E00/E11 |
+| P79 设置·授权与权限 / 聊天·电脑操控急停 | F/A/V；ComputerUseSettings、SandboxDiagnostics 和 Bot 主聊天状态条读取 Core 投影。Desktop 负责注册系统级急停热键。 | 助手或热键未就绪时禁用；权限预检手动触发；白名单冲突保编辑并重读；沙箱和出口按探测报告。状态条空闲无占位，停稳由回执确认。活动事实接入和真实助手待验。 | P0 停止及授权 / P1 桌面诊断 · E04/E08/E11 |
 
 ## 5. 逐组件源码登记与状态责任
 

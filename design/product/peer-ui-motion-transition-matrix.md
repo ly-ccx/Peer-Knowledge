@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## RC.54 桌面安全与连接（Items #155、#158、#194）
+
+P06/P39/P79、T04/T07/T08。两页沿单层 Frost 纸面和水平细线分组，状态用圆点和文字，控件用中性焦点，保存冲突时保留输入并重读。验证码倒计时只投影有效期。设备确认和吊销取 Core 回执。停稳成功反馈有界，清理待确认时保留急停入口，减少动效时状态与操作一致。双主题截图按实际设置和隔离 Core 取证，运行中急停条的活动事实由测试注入。生产执行助手、活跃会话投影、真机与已配置中继的覆盖独立验收。 隔离桌面候选通过六景像素、对比度、键盘焦点和本机扫码解码检查。 [桌面 PR #572](https://github.com/ly-ccx/Peer-Agent/pull/572) [ADR 155](../../knowledge/decisions/155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) · [ADR 156](../../knowledge/decisions/156-os-level-execution-sandbox-and-deterministic-hooks.md) · [ADR 157](../../knowledge/decisions/157-computer-use-hybrid-cua-driver-and-peer-control-plane.md)
+
 ## RC.54 执行引擎管理（Item #192 Phase 4）
 
 P28、P06、C137、C161。设置的详情与扩展目录采用单层 Frost 纸面和发丝分隔。克隆、接入和删除确认复用 Overlay，执行引擎列表复用 Dropdown，联动模型使用共享 ModelPicker。关闭后释放设置页的池订阅，探测和后台回执保留对话草稿与阅读位置。仅外部实例点亮 14px ExecutorIcon，复用原版头像与输入底栏。全界面发布验收仍以列车候选为准。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)
