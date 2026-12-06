@@ -1,5 +1,11 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## RC53 Desktop 额度与用量（2026-12-06，Item #198）
+
+Bot 壳底栏与 P36 的快捷入口。用户可按周期和引擎查看订阅窗口、渠道月预算与余额、Prompt 缓存命中率及每日活动。官方窗口和预算取 Core 的账号快照，缓存率按当前范围的缓存读取与输入计数推导，实付、订阅参考和币种分列。无额度读数时显示灰环；无预算时保留缓存率与设置入口。部分覆盖和缺价经「口径说明」可达，旧快照可显式刷新。沿既有本机日志选择和设置路由。 [ADR 150](../../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) · [ADR 153](../../knowledge/decisions/153-unified-model-pricing-catalog-and-ledger.md)
+
+候选 L0 使用隐藏 Electron 和隔离用量快照。实现者自审四张 Paper / Obsidian 实拍，最低文字对比度 5.39:1。回归覆盖无预算、读取失败后重试、账号换代、在途退出及 Esc 归焦。真实账号、安装包及读屏验收待列车阶段。 [代码 PR 534](https://github.com/ly-ccx/Peer-Agent/pull/534)
+
 ## RC52 Desktop 壳层精修（2026-12-05，Item #183）
 
 P32 与 Bot 壳顶部工具带。记录收起/展开和资源接管、导航可用性、录制/取消、冲突拒绝、单项与全量恢复默认、发送偏好、失焦和 IME 优先级。Electron 主进程的已提交快捷键快照驱动菜单和界面。MCP 已有动作及真实验证状态经清晰的菜单与圆点文本呈现。 [ADR 134](../../knowledge/decisions/134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md#2026-12-05--rc52-桌面窗口轨与快捷键item-183)

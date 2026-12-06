@@ -1,5 +1,11 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## RC53 Desktop 额度与用量（2026-12-06，Item #198）
+
+U08、T02/T03/T04。Paper / Obsidian 双栏弹窗沿共享 Overlay 入退场、焦点令牌与减动效路径。周期选择使用原生选择器，图表同一日的指针和方向键读数取同一份快照。「口径说明」复用 Tooltip。刷新保留用户焦点，退出废弃迟到读取并恢复侧栏触发器，设置入口沿既有 Overlay 交接。配额环与倒计时直接投影已观察事实。 [ADR 150](../../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
+
+候选 L0 使用隐藏 Electron 和隔离用量快照。实现者自审四张 Paper / Obsidian 实拍，最低文字对比度 5.39:1。回归覆盖无预算、读取失败后重试、账号换代、在途退出及 Esc 归焦。真实账号、安装包及读屏验收待列车阶段。 [代码 PR 534](https://github.com/ly-ccx/Peer-Agent/pull/534)
+
 ## RC52 Desktop 壳层精修（2026-12-05，Item #183）
 
 外层 38px 拖动轨按侧栏可见性出现，交互按钮排除拖动。保留四角与原猫，原生全屏减去交通灯留位，减少动效时使用静态完整终态。设置按行分隔，键盘导航和浮层焦点仍循已有共享层。 [ADR 134](../../knowledge/decisions/134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md#2026-12-05--rc52-桌面窗口轨与快捷键item-183)
