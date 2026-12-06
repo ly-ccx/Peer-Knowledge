@@ -11,6 +11,8 @@
 
 2026-12-04：[ADR 148](148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#2026-12-04--rc51-desktop-导航收敛) 局部替代 D1 与 D8 Phase 2 的桌面入口。工作与设置分别承接 Pages/Routines 和 Vault 的原有功能。
 
+2026-12-06：[ADR 148 Item #212](148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#2026-12-06--rc54-desktop-设置中心重组) 替代 rc.51 的全局 Vault 入口归属。授权账本转入「授权与权限」，全局规则和用户记忆转入「个性化」，共享模板退出桌面设置。
+
 ## 知识库分层
 
 ADR 是知识库五层中的决策层。产品方向和架构治理各自保留权威；2026-10-23 起，体验冲突以规范层为准。同一篇 ADR 里，后写的「后续」只改它点名的条款。

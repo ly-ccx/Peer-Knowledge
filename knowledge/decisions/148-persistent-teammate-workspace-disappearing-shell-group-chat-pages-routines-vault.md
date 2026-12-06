@@ -205,6 +205,15 @@ Vault 聚合管理入口。 `<data_home>/vault/GLOBAL_RULES.md` 和 `vault/templ
 - 全局「设置 → 规则与授权」承接全局规则、长期批准、浏览器连接及授权、共享模板与全局记忆。Bot 顶栏进入「机器人设置」，其中按工作区查看和撤销该 Bot 的长期规则及浏览器授权，管理所属 Profile，并可直达全局总览。批准回执深链定位全局账本的同一规则。
 - 目录、自动化、浏览器与授权的事实及写入回执继续由现行 Core 接缝提供。D4/D6/D7 的策略、RPC、IPC、存储及 Native CLI/TUI 契约沿原决策。
 
+## 2026-12-06 · RC.54 Desktop 设置中心重组
+
+项目主人批准 Item #212（`e3134`）的四组十二项设置布局。本节替代 2026-12-04 修订中「全局设置 → 规则与授权」的桌面入口归属，保留按规则 ID 定位账本的审批回链。
+
+- 「设置 → 安全与连接 → 授权与权限」承接长期授权账本。当前 Bot 的权限档位、浏览器连接和 Profile 继续在该 Bot 的「权限与授权」管理。
+- 「设置 → 个人 → 个性化」承接非空的历史 Vault 全局规则与个人长期记忆。显式保存仍使用原 Vault 修订契约，个人偏好与 Vault 文件各有独立真源。共享模板退出桌面设置，Core 和 Native CLI/TUI 延续原入口。
+- 「设置 → 应用 → 已归档与历史」承接归档管理和未归属历史；「更新与关于」承接原生保存对话框的脱敏诊断导出。历史承接、诊断准入与脱敏沿 [ADR 85](85-project-agent-hosts-inputs-and-surfaces.md)。模型提供商和执行引擎按 [ADR 154 D3](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#d3--agent-运行时管理中心与-runtimepool) 分设入口。
+- 上述变动只修订桌面导航和可见入口。D4/D6/D7 的权限、RPC、IPC、System Context 和存储契约保持原决策。
+
 ## 源码基线
 
 以下锚点来自上述不可变 RC 源码。Daemon、client 分属 `peer-core-rpc` 模块。Native 由 `peer-cli` 和 `peer-tui` 承担。工作区另有 `peer-protocol`、`peer-store`、`peer-project-agent`、`peer-runtime`、`peer-credential-helper`，合计八 crate。
