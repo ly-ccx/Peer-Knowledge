@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## RC.54 执行引擎管理（Item #192 Phase 4）
+
+P28、P06、C137、C161。设置的详情与扩展目录采用单层 Frost 纸面和发丝分隔。克隆、接入和删除确认复用 Overlay，执行引擎列表复用 Dropdown，联动模型使用共享 ModelPicker。关闭后释放设置页的池订阅，探测和后台回执保留对话草稿与阅读位置。仅外部实例点亮 14px ExecutorIcon，复用原版头像与输入底栏。全界面发布验收仍以列车候选为准。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)
+
 ## RC.54 主回复准入和切片恢复（2026-12-06，Item #213 A）
 
 P06、U06/U12、T01/T06/T08。主回复以同一输入锚点交接进度与最终摘要，保留当前读位和草稿。准入阻塞和停止使用宿主回执更新现有反馈。可重试的停止卡沿原位按钮与焦点样式，Paper 和 Obsidian 隐藏 Electron 专项核对键盘可达、原输入重排及草稿保留。减少动效使用同一静态文案和动作。[ADR 87](../../knowledge/decisions/87-user-turn-live-process-presentation.md) · [人机交互契约](../../knowledge/specifications/peer-human-agent-interaction-contract.md)
