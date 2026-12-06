@@ -777,7 +777,7 @@ IME 已有 isComposing/Process 保护，不宣告“中文必然误发”。Over
 | P10 档案·任务 | Q/A；TasksTab、sessions、生命周期 cancelable | V 空/加载/过期报告、取消失败、历史与当前分组 | P0 · E04/E12 |
 | P11 任务详情/原任务现场 | O/V；SessionDetail/ConversationSceneDrawer、useTaskReport 与 ChatSurface；流程查看隐藏输入区，见 2026-10-28 补记 | E09 报告 Evidence 引用可直接受控预览并返回；E05/E06 现场阅读沿用；V 旧 turn/报告/嵌套关闭与草稿；无输入区布局待发布验证 | P0 · E04/E05/E09 |
 | P12 核验/签收/CompletionReview | V/A；S 核验 outcome/历史 attempt 独立；未知历史不写失败；签收依实际事实 | E04 事实分离及 E09 核验 checks/outputs 的 Evidence 入口已审阅；V 历史 attempt/旧来源、签收/Git边界 | P0 · E04/E09 |
-| P13 回复过程/协调/记忆上下文 | O/V；ReplyDetails/AgentProcessView/CoordinationDetails/ReplyContext | E05/E06 继承阅读与层级基础；V 用户收起/后台更新、详情读失败/返回锚点 | P1 · E05/E06/E10 |
+| P13 回复过程/协调/记忆上下文 | O/V；ReplyDetails 中的 BotProcess 从既有活动与历史回合显示时间轴、步骤和按需参数/结果；ReplyDetailsContext 独立展示依据和通知方式；协调/记忆沿用原投影 | RC 54 移除回复详情中的重复「完整调用记录」；V 用户收起/后台更新、详情读失败/返回锚点 | P1 · E05/E06/E10 |
 | P14 Evidence 明细/文件/失效引用 | V/O；EvidenceView/EvidenceList、projectAgentReadEvidence | E09 读/重读、正文与元信息/缺失状态、100 条元数据窗口已审阅；V 权限/截断/旧来源/嵌套返回 | P1 · E09 |
 | P15 档案·目标 | F/Q；ObjectivesTab、objectives/automation 投影 | E10 逐对象动作、会话 draft/版本冲突、触发来源与 observation Evidence 已审阅；V 外部变化/重开/暂停/终态 | P1 · E10/E17 |
 | P16 档案·记忆 | F/Q；MemoryTab、memory CRUD 与 switches | G09/E10 读失败保快照、逐项回执/刷新、修订新 ID/草稿/导出恢复已审阅；`2fdaf1b1` 已保存正文接主题主文字色，V 候选对比度/冲突/来源/外部变化/取消/归焦 | P1 · E10/E15 |
