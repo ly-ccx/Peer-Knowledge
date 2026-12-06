@@ -796,7 +796,7 @@ IME 已有 isComposing/Process 保护，不宣告“中文必然误发”。Over
 | P33 设置·服务商/渠道/模型 | F/Q/O；LlmSettingsPanel、ConfiguredModelRow、目录与模型弹层 | E07/E08 表单/目录/手动模型与错误/离开已审阅；V OAuth/凭据/配额/部分写入与多窗口 | P1 · E07/E08 |
 | P34 模型/强度/请求通道弹层 | F/Q/G；ModelSelectionPanel/BotModelControls、角色模型解析；含 PR197；E08-F2 保存忙态归模型按钮，错误/待恢复在原浮层，收起后入口留提示 | E07/E08 复用 PR197并补浏览/受控值/层级、失败恢复与当前/下轮分离；V 慢保存/失败关开/首读失败、真实快照/继承/长值/窄窗与读屏 | P1 · E01/E07/E08 |
 | P35 设置·模型分工/视觉兜底 | F；ModelRoutingPanel/FallbackVisionSetting、router preview/update | 本轮补独立角色强度/单模型/候选能力约束、已保存预览；E08 routing patch/预算与 vision fallback 回执/保留已审阅；V 解析失败/范围/缺渠道/保存与当轮快照 | P1 · E08 |
-| P36 设置·用量/账号明细 | Q/V；UsageStatsPanel/AccountUsageDetails、用量/订阅 quota | V 空/过期/请求失败/未知单位、图表键盘替代 | P1 · E08/E15 |
+| P36 设置·用量/账号明细 | Q/V。UsageStatsPanel/AccountUsageDetails。所选期间的 API 花销与订阅参考分别显示，官方额度与本月预算各按账期观察。 | C176 / Item #195。统一总览、图表与归因。日明细从趋势读数打开。 | P1 · E08/E15 |
 | P37 设置·Git | F；GitPanel、当前 workspace 配置 | E08 当前宿主前缀/显式保存/IME/dirty 保留已审阅；V 无项目/非法值/未知回执/离开 | P1 · E08/E17 |
 | P38 设置·开发/宿主调试 | F/H；DeveloperPanel/BotHostDeveloperControl | V 无 bot/租约冲突/接管失败；不把调试能力当默认授权 | P1 · E08/E12 |
 | P39 设置·远程访问/配对 | F/O/Q；RemoteAccessPanel/Pairing、gateway/controller 投影 | V 绑定/过期码/离线/撤回/作用域/复制失败 | P1 · E08/E11 |
@@ -886,7 +886,7 @@ IME 已有 isComposing/Process 保护，不宣告“中文必然误发”。Over
 | C038 · `app/components/RemoteAccessPanel.tsx`<br>`RemoteAccessPanel` | F/Q · S gateway/controller 状态、加载/错误/重试；事实：受控 props / 所属 hook（装配模块由子树承接） | 待核断联/撤回/授权范围、无 bot 与真实失败区分 | P1 · E08/E11 |
 | C039 · `app/components/RuntimeFacts.tsx`<br>`FactCard`, `RuntimeFacts` | R/V · S FactCard 汇总运行时事实；事实：受控 props / 所属 hook（装配模块由子树承接） | 待核未知/过期事实、有来源入口，不从文本推导成功 | P1 · E04/E12 |
 | C040 · `app/components/SettingsDisclosureContent.tsx`<br>`SettingsDisclosureContent` | O · S 保留退场 DOM、立即 inert/aria-hidden，收起时交回真实控制按钮 | E06/E16/E17 收起 inert/归焦与 shared watcher 已审阅；V 快速反向/卸载/无 trigger/背景中断 | P1 · E06/E16/E17 |
-| C041 · `app/components/SettingsPage.tsx`<br>`SettingsPage` | Q/F · S E08 分区/返回/deep-link 与全局页面 guard；重挂载前明确编辑责任；S F5：12 个公开分区沿 key=section，仅当前内容一次 fade；移除整页与所有子项叠加 rise，后台数据刷新不重播 | G04/E08 实现已审阅；V 快速导航/保存中/继续编辑/焦点、多实例 | P1 · E08/E17 |
+| C041 · `app/components/SettingsPage.tsx`<br>`SettingsPage` | Q/F · S E08 分区/返回/deep-link 与全局页面 guard。重挂载前明确编辑责任。S F5：12 个公开分区沿 key=section，仅当前内容一次 fade。移除整页与所有子项叠加 rise，后台数据刷新不重播 | G04/E08 实现已审阅。Item #195 设置搜索和导航均保持 34 px，短窗滚动，清除后焦点回输入框。V 快速导航/保存中/继续编辑/焦点、多实例 | P1 · E08/E17 |
 | C042 · `app/components/ShortcutsPanel.tsx`<br>`ShortcutRow`, `ShortcutsPanel` | F · S 录制/注册状态、更新/恢复热键、aria-live；接口：`getShortcutStatus`, `resetShortcut`, `updateShortcut` | 待核 IME/冲突/系统拒绝/取消录制、合理广播频率 | P1 · E03/E06/E08 |
 | C043 · `app/components/SourceCheckoutPanel.tsx`<br>`SourceCheckoutPanel` | F/V/A · S 源头检查/文件、提交/拒绝/重试 handoff、busy/error；接口：`goalPlansCommitSourceCheckout`, `goalPlansDeclineSourceHandoffs`, `goalPlansInspectSourceCheckout` 等 | 待核真实 Git 事实与按钮回执、未知提交不盲重试、冲突恢复 | P0 · E04/E09 |
 | C044 · `app/components/SystemInstructionsPanel.tsx`<br>`SystemInstructionsPanel` | F · S E08 shared saved/draft、读取/保存错误/重试/还原、会话内保留 | G04 实现已审阅；V host 变化/未知回执/离开；Context Source 未变 | P1 · E08/E17 |
@@ -1021,7 +1021,7 @@ IME 已有 isComposing/Process 保护，不宣告“中文必然误发”。Over
 | C173 · `project-agent/onboarding/ClassicShellNotice.tsx`<br>`ClassicShellNotice` | R/A · S 经典模式迁移提示；事实：受控 props / 所属 hook（装配模块由子树承接） | 待核切换取消/恢复入口、提示不改原数据/权限 | P1 · E08/E11 |
 | C174 · `project-agent/onboarding/UpgradeBanner.tsx`<br>`UpgradeBanner` | A/V · S 读取/更新 shell 设置、pending；接口：`getSettings`, `updateSettings` | 待核写失败/重复点击/关闭重开，不称未完成迁移已完成 | P1 · E08/E11 |
 | C175 · `project-agent/state/TaskCancellation.tsx`<br>`TaskCancellationProvider`, `TaskCancelButton` | A/H · S 共享 cancel pending/failed、宿主 cancelable 与焦点收尾；接口：`projectAgentCancelSession` | 待核慢取消/失败/跨 bot、停止回复与取消任务明确分开 | P0 · E04 |
-| C176 · `settings/UsageStatsPanel.tsx`<br>`GroupTable`, `TokenHeatmap`, `HeatmapDayStrip`, `TokenTrendChart`, `DayDetailPanel`, `UsageStatsPanel` | Q/V/G · S 分组表、热图/趋势、日期详情与 loading/error；接口：`usageGetDaily`, `usageGetDay`, `usageGetStats` | 待核空/过期/失败、图表键盘文字替代、单位与长值 | P1 · E08/E15 |
+| C176 · `settings/UsageStatsPanel.tsx`<br>`UsageStatsPanel`, `UsageAttribution`, `UsageTrend` | Q/V/G · 同一组窗口、引擎、同事和渠道过滤驱动总览、趋势、按模型／同事／引擎／渠道／角色归因及当日明细。由 Core `usage.snapshot` 的可选用量投影提供。官方窗口、渠道余额和预算保留真实账期及原币种，按需刷新。本机日志默认关闭，诊断在页尾展开。 | rc.53 Item #195。覆盖不足、读取失败、账户更新、日志开关和日明细重试保留局部反馈。安装版与发布验收另记。 | P1 · E08/E15 |
 | C177 · `ui/boolean-controls/Checkbox.tsx`<br>`Checkbox` | F · S 原生 checkbox 语义与 SVG 勾选；事实：受控 props / 所属 hook（装配模块由子树承接） | 待核 disabled/focus/indeterminate 需求、外层 label/forced colors | P1 · E06/E15 |
 | C178 · `ui/boolean-controls/Switch.tsx`<br>`Switch` | F/A · S button role=switch/aria-checked、受控值与 disabled；事实：受控 props / 所属 hook（装配模块由子树承接） | 待核忙态/保存失败不谎报已生效、名称和键盘 | P1 · E06/E15 |
 | C179 · `ui/icons/PeerIcon.tsx`<br>`PeerIcon` | R · S 共享 SVG 图标注册；事实：受控 props / 所属 hook（装配模块由子树承接） | 装饰交互态 N/A；待核新图标来源/外层 aria-label 一致 | P1 · E15 |
