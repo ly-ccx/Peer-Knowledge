@@ -6,7 +6,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-06（Item #188 `e2889`，补充 `v0.1.0-rc.53` Unix 实用收容与 Codex CLI 直聊准入；2026-12-05 补充 rc.52 Desktop 额度与用量及按日投影，ADR 152 修订 D1、R01–R06 和宿主执行回执来源，前次衔接 ADR 151）
+最后更新：2026-12-07（Item #218 `e3269`，D3 对齐方案 B；2026-12-06 Item #188 `e2889`，补充 `v0.1.0-rc.53` Unix 实用收容与 Codex CLI 直聊准入；2026-12-05 补充 rc.52 Desktop 额度与用量及按日投影，ADR 152 修订 D1、R01–R06 和宿主执行回执来源，前次衔接 ADR 151）
 
 状态：Accepted。项目主人于 Item #156（`e2150`）与 Item #157（`e2152`）批准方案及优先级。ADR 146–149 随 `v0.1.0-rc.51` 收尾发版后，`v0.1.0-rc.52` 优先交付 Phase R1。代码实施、数据恢复、实机互操作与发布验收随各自代码候选登记。
 
@@ -77,7 +77,9 @@ Rust 与 TS 的 `BotProfile.runtimeBinding` 为可选对象，含 `kind`、`mode
 
 旧 `profile.json` 缺字段时按 `peer` 和原角色策略解释，缺省字段序列化省略，仅读取后原文件逐字节稳定。显式未知 kind、损坏或不可用引擎返回诊断，禁止隐式改跑其他引擎。Desktop 从抽屉经 typed preload、IPC、Main application service 到 Core 完整传递 PATCH。区分省略、显式恢复默认和更新。Core 在档案锁内重读并合并，或以 revision 做比较交换，原子校验引擎、模型、强度组合；与头像、记忆、角色并发更新时保留双方数据。旧宿主无法保存时报告不可配置。
 
-新回合/attempt 准入时，单次覆盖优先于实际 Bot（群中为 speaker）的档案绑定，再按引擎能力解析缺省值。随 Run 冻结 `runRuntimeKind`、实例、实际 model/effort、档案修订、accountScope 与准入时的 accountUsageRevision、工作树与 run/turn/attempt 身份。历史、在途、恢复、回执、账本与任务徽标都读这份快照；改 Bot 默认值仅影响下一次准入。接棒另建有来源链接的 attempt 并冻结新身份。
+2026-12-07 Item #218（`e3269`）修订本节，原单轮引擎覆盖条款由 [ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) D1、D3、D4 取代。档案绑定是新对话与缺省派单的引擎默认值。新建或空对话可选择已准入实例，Core 首个有效输入持久接收后锁定会话的引擎、实例和账号代次。同实例下按能力逐轮校验模型和强度。已开始会话跨引擎续聊经统一 Core 显式「交接上下文」新开线程，复用最多 8 KB UTF-8 的 `ContextHandoffPack` 与宿主回执。
+
+每个 Run 继续冻结 `runRuntimeKind`、实例、实际 model/effort、档案修订、`accountScope` 与准入时的 `accountUsageRevision`、工作树与 run/turn/attempt 身份。历史、在途、恢复、回执、账本与任务徽标都读这份快照。Matter 跨引擎续跑另建有来源链接的 Attempt 并冻结新身份。
 
 ## D4 · 四层统一用量与订阅配额监控
 

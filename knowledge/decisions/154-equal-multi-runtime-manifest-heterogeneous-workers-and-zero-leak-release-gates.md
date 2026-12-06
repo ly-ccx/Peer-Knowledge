@@ -2,11 +2,13 @@
 
 创建时间：2026-12-06
 
-最后更新：2026-12-06
+最后更新：2026-12-07（Item #218 `e3269`，方案 B 与 P0 修复，纳入 `v0.1.0-rc.54`）
 
 状态：Accepted。项目主人于 2026-12-06 在 Item #191（`e2906`）批准 M1–M5 全局定案。本篇登记 D1–D6 与 M1–M3，[ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) 承接 M4–M5。实现、存量恢复、实机与发布验收随实际候选登记。
 
 级别：A。涉及运行时发现与执行、权限、实例持久化、进程生命周期及发版准入。
+
+项目主人于 2026-12-07 在 Item #218（`e3269`）批准方案 B 和 P0 修复。D1、D3、D4 的新条款取代原「对话中途切换目标」和单轮覆盖，明确线程与 Run 冻结及显式交接。
 
 ## 决策兼容面
 
@@ -22,10 +24,16 @@
 Peer Rust Core 持有 Bot、Workspace、会话、Matter、记忆、权限、调度、验收与结算。驱动只执行经 Core 准入的回合并上报结构化事实。用户的 Bot、历史与规则归属保持独立于引擎，群聊继续按成员实际绑定和发言权进入 Host，Routine 继续由 Core 调度。
 
 - **内置即用。** `PeerNative` 只需接入一个模型服务商即可使用直聊、Worker、Matter、Memory 2.0、Browser Use 2.0 和 Routines，零外部 CLI 或 ACP 依赖。首启同时后台探测本机 CLI/ACP，展示实测安装、认证与握手结果。
-- **外部平权。** Codex、Claude Code 等 CLI，以及 OpenCode、Gemini CLI、Qwen、Kimi、Kiro、Pi 等 ACP 实例，和 Peer 内置实例同为一等公民。任一已准入实例可设为全局默认、单 Bot 默认、对话中途切换目标或子 Worker 指派目标。无 Peer 模型配置时，已准入的外部引擎可独立执行其支持的回合。
-- **按能力准入。** 实际可用项取 Manifest 声明、具体版本探针、当前 Bot 权限及作用域的交集。引擎、模型、强度与账号按实例联动，禁止把旧引擎的模型或凭据带给不兼容的实例。单实例失效只标记该实例和修复原因，用户可显式切换。已派发回合保留冻结身份和恢复点。
+- **外部平权。** Codex、Claude Code 等 CLI，以及 OpenCode、Gemini CLI、Qwen、Kimi、Kiro、Pi 等 ACP 实例，和 Peer 内置实例同为一等公民。已准入实例可配置为新对话默认引擎、由空线程显式选择或用于 Worker 指派，具体执行以作用域准入为准。内置全局 Peer Bot 只允许内置引擎，Core 在绑定 PATCH 任何字段落档前拒绝外部绑定。无 Peer 模型配置时，已准入的外部引擎可独立执行其支持的回合。
+- **按能力准入。** 实际可用项取 Manifest 声明、具体版本探针、当前 Bot 权限及作用域的交集。引擎、模型、强度与账号按实例联动，禁止把旧引擎的模型或凭据带给不兼容的实例。实例失效时保留冻结身份并呈现原因，由用户修复实例或显式交接。已派发回合保留冻结身份和恢复点。
 
-显式对话选择优先于 Bot 默认绑定，未绑定的新对话使用全局 `defaultInstanceId`，初始为 `peer-builtin`。旧档继续按 ADR 150 读写和恢复，保留原角色模型策略与冻结的 `coordinationBinding`。D4 单独约定旧派单缺省行为。
+**L1 全局默认与 L2 Bot 默认**统一称为「新对话默认引擎」。只在初始化新建对话或派单缺省解析时应用，已有线程及 Run 的冻结身份保持原值。新建对话选路为显式选择、Bot 默认、全局 `defaultInstanceId`，全局初始值为 `peer-builtin`。D4 单独约定旧派单缺省行为。项目仍由一位长期 Bot 服务，Workspace、`SOUL.md`、记忆、Matter 与群成员身份归该 Bot。
+
+**L3 对话线程（Conversation / Thread）**在新建和空线程时可选择已准入实例。Core 首次持久接收有效输入时，在同一受锁事务或 CAS 中写入输入及冻结的 `(kind, instanceId, instanceGeneration / accountScope)`。冻结对该线程永久有效。同驱动、同实例及兼容账号代次内可按能力换模型和推理强度，每轮重新校验。废除会话中途在原线程上使用 `runtimeOverride` 的单轮路由。旧客户端向冻结线程请求异引擎时，Core 返回结构化拒绝码和显式交接指引。
+
+**L4 Run / Attempt**继续冻结实际模型、强度、实例、账号代次、授权、执行及资源身份。实例更换账号时须重新准入，旧线程无法在新账号下静默恢复。
+
+**存量迁移。** 单运行时且可证唯一账号归属的旧线程可惰性补锁，继续沿原身份恢复。混用、多账号或证据不足的旧线程保留原 ID 和完整可读历史，转为只读并经 D4 显式交接新开线程。已入队输入及未结算 Run 沿原记录核对，保留原角色模型策略与冻结的 `coordinationBinding`。
 
 ## D2 · 统一 RuntimeManifest、多实例与四个协议驱动
 
@@ -51,23 +59,27 @@ Rust Core 在 `<data_home>/runtime-instances.json` 保存实例（默认数据�
 
 ## D3 · Agent 运行时管理中心与 RuntimePool
 
-桌面「设置 → Agent 运行时」为独立一级入口。参照 T3 Code 的实例管理、Orca 的引擎接入和 Paseo 的进程观察，沿用 [Frost v2](../specifications/peer-product-experience-standard.md) 单层纸面、发丝分隔、朴素去框、双主题和渐进披露。对话底栏可直接到达管理中心并独立提供切换，持续复用原版 19° 小猫和外部 `ExecutorIcon`。选择器复用既有模型选择、焦点恢复和减动效规则。内置、已安装和 ACP 扩展目录同屏可达，呈现实测认证态、能力和失败原因。
+桌面「设置 → Agent 运行时」为独立一级入口。参照 T3 Code 的实例管理、Orca 的引擎接入和 Paseo 的进程观察，沿用 [Frost v2](../specifications/peer-product-experience-standard.md) 单层纸面、发丝分隔、朴素去框、双主题和渐进披露。设置与 Bot 抽屉统一呈现「新对话默认引擎」。对话底栏在空线程提供引擎选择，首个有效输入持久接收后显示固定引擎及同引擎模型/强度选择，并提供显式「交接上下文…」。持续复用原版 19° 小猫和外部 `ExecutorIcon`。选择器复用既有模型选择、焦点恢复和减动效规则。内置、已安装和 ACP 扩展目录同屏可达，呈现实测认证态、能力和失败原因。
 
 | 详情页签 | 设置与可观察事实 |
 |---|---|
-| 总览与模型 | 版本、认证和健康态、实例与账号、默认引擎、可用模型/强度及额度来源。 |
+| 总览与模型 | 版本、认证和健康态、实例与账号、新对话默认引擎、可用模型/强度及额度来源。 |
 | 权限与目录 | 实例目录、作用域及实测权限档位，精确展示需要审批或已禁用的能力。 |
-| 协议与诊断 | 握手和版本诊断、安装/登录指引、受检启动配置和脱敏回执。 |
+| 协议与诊断 | 精确阶段与诊断码、安装/登录指引、受检启动配置和脱敏回执。 |
 
 `RuntimePool` 在 Rust daemon 按实例管理受管子进程和并发，与 ADR 151 的宿主机资源租约共同准入。`runtime.pool.status` 提供活跃实例、PID、RSS 与最近活跃时间，供实时 daemon 状态条及「释放空闲进程」使用。仅有受管子进程时启动空闲计时，零子进程零唤醒。默认空闲 60 分钟后优雅回收，保留 `external_thread_id` / `session_id`，下次发送透明冷启动并 `resume`。执行、待审和未决效果按原生命周期保护。释放前核对真实停稳，Unix 按 ADR 150 的进程组、标记和祖先树实用收容，Windows 用 Job Object。
+
+**P0 探针可靠性。** Core 合并同一实例、同一配置指纹的在途探针。结束即释放，显式重新检测重新取证。准入和拒绝回执保留原有顶层兼容码、精确失败阶段、底层诊断码及能力阻断项。仅发布脱敏诊断，排除标准输出、标准错误、凭据与敏感工作目录。探针预算独立于执行 Stop，只有确认旧树已停稳且尚未派发任何回合时，才允许最多一次有界重试。
 
 **`LoopbackGatewayBridge`。** 用户显式选择「复用 Peer 模型网关」后，Core 在 `127.0.0.1:<ephemeral_port>` 提供 OpenAI/Anthropic 兼容代理。按外部驱动实际协议注入 `OPENAI_BASE_URL` / `ANTHROPIC_BASE_URL` 和该次受管启动专属的随机 bearer token。真 API Key 只由 Core 从 Vault 读取并对上游使用，子进程参数、环境、协议和诊断零明文 Key。代理按当前实例、执行和已获准模型校验范围，随执行结束或撤权回收，并统一执行限流、脱敏日志与准确计量。
 
 ## D4 · 异构 Worker、对话接棒与 Peer 控制面 MCP
 
-1. **派发。** `DelegatedTaskContract` 增加可选 `runtime_spec: Option<WorkerRuntimeSpec>`（`instance_id`、可选 `model` / `effort`）。`dispatch_worker` 可选 Peer 内置及指定模型、外部 CLI 或任意已准入 ACP。缺省沿目标 Bot 默认 `runtimeBinding`，未绑定沿 `peer-builtin`，旧契约继续可读可恢复。
+1. **派发。** `DelegatedTaskContract` 增加可选 `runtime_spec: Option<WorkerRuntimeSpec>`（`instance_id`、可选 `model` / `effort`）。`dispatch_worker` 可选 Peer 内置及指定模型、外部 CLI 或任意已准入 ACP。缺省使用目标 Bot 的新对话默认 `runtimeBinding`，再按 D1 解析全局默认；旧派单契约缺省仍沿 `peer-builtin`，保留旧数据与冻结 Run 的读取和恢复语义。
 2. **执行与核验。** `SessionSupervisor` 统一冻结身份与实际仓库基线，按 [ADR 144](144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 建独立 Git Worktree 并取得写范围 Claim，复核宿主机租约。外部驱动的文本、工具进展及审批经同一 `WorkerEvent` 进入 [Matter 2.0](147-unified-matter-dossier-default-intake-and-verified-closure.md)，执行器标识来自冻结的 `runRuntimeKind`。独立 Verifier 使用实际 diff、定向测试及宿主结算事实逐项核验，退出码、自述和候选产物只供核对。真实用量按 `bot_id + matter_id + runtime_instance_id`、Run/attempt 与账号归因到 `UsageLedger`，保留原币种、来源与费用性质，订阅参考、预算和厂商实账分别呈现。经网关及驱动重复观察同一调用须可证去重。进展、显式预算、权限和停滞决定执行边界，禁对子 Agent 设置累计回合、步数或工具调用硬顶。
-3. **中途切换。** `ContextHandoffPack` 由 Core 根据获准历史与当前 Matter 生成，序列化最多 8 KB，包括 `currentGoal`、`decisions`、`touchedFiles`、`recentTurnsSummary`、`openQuestions`。新引擎首轮接收有来源标签的前置上下文，保持目标、决策及未决事项连续，原始记录留在 Peer。切换前先核对旧进程及已派发动作的停稳和结算，再以重新准入的新 attempt 承接，保留来源链接。换引擎重新核对持久规则与新 attempt 的 Grant，禁止转移旧回合 Grant、原生记忆快照或密钥。接棒成功后在时间轴用轻量分隔线呈现实际引擎与接续结果。断连或效果未知沿原 attempt 保全现场、Claim 与工作树，按 [ADR 126](126-execution-resource-claim-closure-and-unknown-retention.md) / [ADR 127](127-unknown-outcome-reconciliation-and-delegated-resolution.md) 对账，禁止静默换引擎重跑。
+3. **显式交接上下文。** 跨引擎续聊统一经版本化 Core RPC `project.conversation.handoff.preview` 和 `project.conversation.handoff.commit`。预览核验来源读取权限、来源修订与目标准入，列出会携带及省略的信息。提交携带幂等 `operationId` 与待核对的来源/目标修订，重新核对权限、旧进程树和已派发动作已停稳且无 `unknown_outcome`，目标首次执行前持久记录结果并返回宿主回执。成功后在同一 Bot 下新开线程，持久化可双向访问的来源链接，原线程保留完整记录并转为只读。Matter 跨引擎续跑在同一 Matter 下创建重新准入、重新 Claim 的 Attempt，并保留旧 Attempt 的执行事实。断连后按 `operationId` 查询或重放同一提交；未知效果保持原身份、Claim 和 Worktree，按 [ADR 126](126-execution-resource-claim-closure-and-unknown-retention.md) / [ADR 127](127-unknown-outcome-reconciliation-and-delegated-resolution.md) 对账。
+
+   Core 将获准的 `currentGoal`、`decisions`、`touchedFiles`（工作区相对引用与实际 revision）、`recentTurnsSummary`、`openQuestions` 序列化为最多 8 KB UTF-8 的 `ContextHandoffPack`，标明来源和截断情况。目标首轮将包作为带来源的上下文，沿当前权限重读项目规则与记忆。包排除密钥、凭据、旧 Grant、审批票、隐藏推理、原生工具/会话快照和未获准内容。回执展示真实目标线程及其来源，后台结果保留当前焦点、草稿和阅读位置。
 4. **受控反哺。** `PeerControlMcpServer` 仅为支持 MCP 的受管实例按需挂载，按 Bot、回合、能力上限与资源范围裁剪 `memory_read/propose`、`matter_update`、`inter_bot_mail`、`browser_use`、`routine_manage`；外部 Agent 可获准协作、读有限状态或调用宿主能力。所有动作走各自的 Core 权限、准入和验收入口。按 [ADR 140](140-bot-layered-readable-memory-and-long-term-governance.md) 隔离外部进程、网页、工具输出和同伴正文来源，禁止外部内容改写 `SOUL.md`、自动进入长期记忆、自批权限或绕过 Vault。撤权立即撤去相应能力。
 
 ## D5 · 全驱动权限透传与三按钮审批桥
@@ -100,7 +112,7 @@ Rust Core 在 `<data_home>/runtime-instances.json` 保存实例（默认数据�
 | 里程碑 | 交付顺序与放行回执 |
 |---|---|
 | M1 · `rc.53` | 收口 #188/#189/#190 与真实 Codex 直聊；五道门禁及统一脚本先于合流与打 tag。记录 Finder 环境、非空用量开合、60 秒空闲以及本机 Codex 0.174.0 真实对话。 |
-| M2 · `rc.54` | 先交付 Manifest 与实例 CAS，再接 `RuntimePool`、通用 ACP、Claude 和权限矩阵，最后接设置中心、ACP 目录及平权选择入口。验证 Rust/TS 契约互通、克隆/编辑/删除不打断旧回合、旧档无损、回收后透明 resume、全驱动四档与审批失败路径。首个 ACP 实机用本机 OpenCode v2.4.4 在极简 PATH 下完成对话、中断及零孤儿回执；Claude 以实测版本完成真实回合。前端新增 ACP Manifest 零改代码，管理中心三页签及操作双主题像素终审。 |
-| M3 · `rc.55` | 交付异构 Worker、跨引擎接棒、`PeerControlMcpServer` 和 `LoopbackGatewayBridge` 闭环。在隔离 Worktree 实证派单→独立 Verifier→多币种账本，实测切换后续写及撤权，审计子进程环境零明文 Key。旧 Classic Shell 退役（#187）及 [ADR 113](113-checkpoint-content-addressed-storage-and-retention.md) 磁盘治理沿各自候选验收。 |
+| M2 · `rc.54` | 先交付 Manifest 与实例 CAS，再接 `RuntimePool`、通用 ACP、Claude 和权限矩阵，最后接设置中心、ACP 目录及平权选择入口。Item #218 在 rc.54 落地 P0、线程锁定与显式对话交接。验证 Rust/TS 契约互通、克隆/编辑/删除不打断旧回合、旧档无损、回收后透明 resume、全驱动四档与审批失败路径。首个 ACP 实机用本机 OpenCode v2.4.4 在极简 PATH 下完成对话、中断及零孤儿回执；Claude 以实测版本完成真实回合。前端新增 ACP Manifest 零改代码，管理中心三页签及操作双主题像素终审。 |
+| M3 · `rc.55` | 交付异构 Worker、Matter 跨引擎接棒、`PeerControlMcpServer` 和 `LoopbackGatewayBridge` 闭环。在隔离 Worktree 实证派单→独立 Verifier→多币种账本，实测切换后续写及撤权，审计子进程环境零明文 Key。旧 Classic Shell 退役（#187）及 [ADR 113](113-checkpoint-content-addressed-storage-and-retention.md) 磁盘治理沿各自候选验收。 |
 
 Computer Use（#155）、OS 级沙箱（#158）及后续 Hooks 按各自 ADR 实施。各阶段保留实际候选 SHA/文件树、平台、驱动和 wire 版本、数据夹具及版本、检查输出、阈值、截图和恢复证据，沿 ADR 150 的候选回执要求登记。
