@@ -4,7 +4,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-05（补充 rc.52 Desktop 额度与用量及按日投影；ADR 152 修订 D1、R01–R06 和宿主执行回执来源；前次衔接 ADR 151）
+最后更新：2026-12-06（Item #188 `e2889`，修订 D1、D2 与 R02–R05 的 Codex 直聊沙箱、审批与进程树收容准入；保留 2026-12-05 用量投影及 ADR 152 衔接）
 
 状态：Accepted。项目主人于 Item #156（`e2150`）与 Item #157（`e2152`）批准方案及优先级。ADR 146–149 随 `v0.1.0-rc.51` 收尾发版后，`v0.1.0-rc.52` 优先交付 Phase R1。代码实施、数据恢复、实机互操作与发布验收随各自代码候选登记。
 
@@ -48,11 +48,19 @@ Peer Rust Core 永远是 Control Plane。Project Host / Supervisor 持有 Worksp
 
 Catalog 从获准 PATH 探测本机版本。用户选择安装时，从受信 ACP Registry 取得固定版本及 SHA-256，校验来源、包摘要、路径和解包边界后原子发布到 `<data_home>/runtimes/<id>/<version>/`。哈希不符或包不完整即拒绝激活，保留上次可用版本。安装权、登录态、握手成功与工具执行权各有独立回执。
 
-**受管写入。** 直聊、群和 Routine 的现有目录不足以准入外部写操作。转交受管 Worker，或由等效宿主完成同样的隔离准入。先按 ADR 144 核对仓库、基线和独立 Worktree，取得写范围 Claim，再以受控工具代理或可验证的沙箱限制路径、命令、网络和扩展。仅设置 cwd 不构成隔离。按 LocalAccessLevel 映射最小权限；严禁透传绕过审批或跳过沙箱的标志。无法证明拦截覆盖的动作禁用。
+**受管写入。** 除下述 2026-12-06 Codex 直聊准入外，直聊、群和 Routine 的现有目录不足以准入外部写操作。转交受管 Worker，或由等效宿主完成同样的隔离准入。先按 ADR 144 核对仓库、基线和独立 Worktree，取得写范围 Claim，再以受控工具代理或可验证的沙箱限制路径、命令、网络和扩展。仅设置 cwd 不构成隔离。按 LocalAccessLevel 映射最小权限；严禁透传绕过审批或跳过沙箱的标志。无法证明拦截覆盖的动作禁用。
 
 **审批与效果。** 每次调用沿 Provider → Manifest → Projection → Tool Call → PermissionGrant → 宿主执行结算。私有桥限当前进程、run、attempt、lease、scope、参数摘要和一次性请求 ID。三按钮沿 ADR 148 的 `allow_once`、合资格的 `allow_always`、`deny`。重放、过期、改参、超时、断连或撤权一律关闭准入。每个动作只有一个执行 owner：Peer 代理执行，或受约束的 CLI 在许可后执行。后一路须可独立确认效果，严禁两边各执行一次。反向 Peer CLI Skill / MCP 仅能提交已投影的进展、提问、产物引用或受管动作请求。
 
 **凭据与回收。** BYOS 由 CLI 自行使用本机登录态。Peer 不读、复制或转发其 OAuth token、Cookie；子进程按环境允许清单启动，零无关 Peer Vault 密钥。先登记受管进程再开放会话。正常退出、取消、超时、断管或宿主崩溃时撤销待审请求，先协作中断，再按有界宽限回收 Unix Process Group（PG）／Windows Job Object 全树。恢复时复核真实停稳再释放 Claim；效果未知按原身份保全。受管写 Run 必经独立 Verifier，以实际 worktree diff、测试、产物和所属会话、Plan/Matter 的宿主权威引用核验。缺核验器则阻塞，退出码和模型自述都不能关单。
+
+### 2026-12-06 · rc.53 Codex 直聊及实用收容准入
+
+项目主人于 Item #188（`e2889`）批准 Codex App-Server 用于 Bot 直聊、单轮覆盖及 Bot 默认绑定，探针必须同时核实版本、握手、schema 和受管收容能力。Claude Code 和 ACP 维持未准入。此修订替代 D1、D2 中 Codex 直聊一律需要 Worktree 等效隔离的要求，并限定 R02 对直聊沙箱的适用方式。Worker、群和 Routine 的外部写入沿用既有规则。
+
+直聊按冻结的 BotAccessPolicy 选择 Codex 沙箱。只读锁定 `read-only`，可写限定 `workspace-write`。固定 `approvalPolicy: "on-request"` 与 `approvalsReviewer: "user"`，校验 thread/start 和 thread/resume 回执的 cwd、沙箱和审批设置。每个服务端审批请求经 Peer 审批通道裁决，三按钮沿 D2，取消、超时和断连默认拒绝。探针使用临时凭据根，生产回合使用 Codex 本机凭据与宿主允许列表环境。显式模型和强度必须经 Codex 能力目录核对，缺省使用 Codex 自己的配置。Peer 按对话保存可恢复的 Codex thread 引用，仅在明确缺失 rollout 时重建，结构化回合、历史和用量仍由 Peer 所有。可确认的单轮 token 用量按 runtime、Bot、会话和回合身份写入 D4 账本，订阅费用口径按 [ADR 153](153-unified-model-pricing-catalog-and-ledger.md)。
+
+R03–R05 的 Unix R1 收容证明覆盖协作 `turn/interrupt`、独立进程组终止、递归后代回收，以及同 UID 唯一 `PEER_RUNTIME_CONTAINMENT_ID` 标记扫尾。实测须在 500 ms 内确认主进程、普通子进程及保留标记的 setsid 脱组孙进程退出。Windows 沿用 Job Object。对抗性 setsid + double-fork + env -i 主动抹除环境后逃逸归入 Item #158 的 OS 级沙箱，超出本次实用收容证明范围。实现验证和发布验收仍须按 D7、D8 登记。
 
 ## D3 · BotProfile.runtimeBinding 与 Run 冻结身份
 
