@@ -133,3 +133,10 @@ Phase 2A/2B 已合入 `PeerAgent/dev/0.1.0` `fdeb9e6a097c91716f476eff71c0f4dec3c
 ## 2026-12-03 · 持久化同事工作台衔接
 
 D2 接续原工作现场和底栏展开方式。原 Matter 与 Run 归属、活动和历史读模进入同一按需工作台。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)
+
+<a id="thin-ledger-desktop-2026-12-06"></a>
+## 2026-12-06 · RC.54 Desktop 工作现场与归档
+
+Item #215（`e3191`）批准薄账本设计。本节替代 2026-12-02 增补的桌面统一清单首屏和默认展开已关闭预览。桌面始终显示任务书标题与活跃计数，零活跃显示空态。未结算的旧派发决定仍需有入口。已关闭任务书与旧历史进入默认折叠的归档区，支持搜索及继续载入。
+
+同一旧派发的尝试按宿主 `supersedes / supersededBy` 或已核实的同委派 Work 关系收拢，保留逐次记录、来源、状态和完整会话入口。同名不构成关系，缺链和分页范围须保留真实可读状态。恢复入口仅在宿主投影确认实际暂停时显示，执行仍经原准入。此补订应用于 Desktop 读投影，不修改历史事实、Matter 编号、派发准入或 Native 的默认呈现。

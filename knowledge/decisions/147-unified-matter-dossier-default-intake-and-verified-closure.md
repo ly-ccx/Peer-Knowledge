@@ -154,3 +154,10 @@ CLI 保留既有作用域、JSON 和操作 ID 规则。`send/answer` 首次省�
 Phase 1 Core 与协议已随 [Peer-Agent #464](https://github.com/ly-ccx/Peer-Agent/pull/464) 合入 rc.51 列车。最终组合候选的验收仍按 D7 执行。
 
 D2/D6 用 Tier 2 / Tier 3 和 Pages 承载同一任务手册，Run 沿原 epoch 下钻。D5 增加群来源与双向深链。Phase 1 为前驱，后两期从统一壳交付，保留本 ADR 的逐条有据关闭和 12 项硬门。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)
+
+<a id="thin-ledger-desktop-2026-12-06"></a>
+## 2026-12-06 · RC.54 Desktop 薄账本
+
+Item #215（`e3191`）批准完成标准、原位决定与状态反馈、关联执行与外链、关键进展四区。D3 的宿主因果 seq 与决定身份仍为依据，回答保留在原问题位置，回灌按宿主已观察到的状态呈现。D4 的工作现场和联动入口传递决定锚点；运行链接以原 epoch 下钻，返回恢复触发点与读位。工具过程留在执行视图。
+
+逐项验收、结项门禁、冻结交付快照和 Worktree 生命周期仍消费原宿主事实。尚无宿主事实的 PR 状态、外部等待、回收、执行结果及关闭资格不由界面推断。输入沿 D6，普通发送只进入指定任务书线程，静默备注不触发执行。
