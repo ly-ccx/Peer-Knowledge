@@ -4,6 +4,10 @@
 
 P06/P58、C137/C155/C202。用户发出消息后，以原 inputId 保留接收事实。Core 区分模型配置锁、账户数据库争用、账户版本变化和一般账户读取失败。短争用由宿主有界重试，持续阻塞保留一条暂挂回执，按原消息恢复。同一工作的已结算切片与活跃切片按 turnId 衔接，保留累计步骤、异常、耗时与原过程。停止卡依据同工作后续尝试或新用户回合更新动作，重试回到原输入。[ADR 87](../../knowledge/decisions/87-user-turn-live-process-presentation.md) · [ADR 95](../../knowledge/decisions/95-progress-driven-execution-policy.md) · [ADR 152](../../knowledge/decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md)
 
+## 2026-12-06 · RC.54 设置中心（Item #212）
+
+P33 / C002，E08。设置按个人、AI、安全与连接、应用四组导航。既有设置、Vault、记忆、引擎探针、诊断及会话宿主提供真实状态和回执。核对长授权查找及撤销、全局规则非空承接与清空、Git 未保存拦截、历史继续及原生诊断保存、取消和失败。
+
 ## 2026-12-06 · Item #187 桌面经典壳层退役
 
 旧设置的壳层偏好在 Desktop 启动时被忽略。Bot 壳、全局搜索、历史与设置仍沿现有宿主数据与动作入口。复核启动、设置往返与焦点恢复。 [ADR 85](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-06-退役桌面经典壳层)
