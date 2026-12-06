@@ -16,6 +16,10 @@ P06/P07/P10/P17/P56–P59。B3 消费 Core 租约、排队、放行、静音、�
 
 P04/P06/P07/P17/P33/P34/P36。引擎探测、原子绑定和用量刷新以 Core 回执呈现；Bot 名册与冻结 Run 身份分开取值。候选验证旧档、换号、拒绝、限流与双主题 14px 外部微标。 [ADR 150](../../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
 
+### RC.54 额度与用量（2026-12-06，Item #213 B 线）
+
+P36、E15。打开侧栏「额度与用量」应立即看到同代次的上次读数；冷读区分未知与确认无活动。Core 提供 L1/L2 统计、各渠道 L3/L4 观测、刷新状态、安全失败原因和账号代次。渠道按配置顺序独立出现，计划窗口、现金余额和预算保留各自口径；换号或改凭据废弃迟到结果。支持整体强刷、展开失败原因及单渠道重试。关闭沿共享 Overlay 归焦。 候选验证见代码 PR，最终列车验收另记。
+
 ## ADR 149 Browser Use 2.0（2026-12-03，rc.51 待实施验收）
 
 P52 / E09。Tier 2 分列实际目标、可见性、截图与实时页；Tier 3 核验停稳、人工控制、交还、强制重观测及撤权。拾取只入原 Bot 草稿。Paper/Obsidian 真实 guest、DOM 和 PTY 回执随候选登记。 [ADR 149](../../knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)
