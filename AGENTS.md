@@ -2,7 +2,7 @@
 
 创建时间：2026-06-25
 
-最后更新：2026-12-05（登记 ADR 152 运行时瘦身与 Bot 自治；前次 ADR 151 跨 Bot 协调与宿主机租约）
+最后更新：2026-12-06（登记 ADR 154、ADR 155 和真包发布门禁）
 
 Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构决策、设计规范、开发经验和运维流程。
 
@@ -85,6 +85,12 @@ Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构�
 - **独立紧急热修与 L1** 独立紧急热修仍可直接向 `PeerAgent/dev/0.1.0` 提 PR，按单 PR 门禁执行，确认三端全绿后合入。L1 按整个 PR diff 分流文档、Native、JS 和 Desktop 检查。纯文档的内容检查由 `docs-check` 执行，`ci-macos-14` 与 `ci-ubuntu-latest` 仍为必过汇总检查。
 - **Nightly** 每日 18:00 UTC（北京时间次日 02:00）对 `PeerAgent/dev/0.1.0` 运行 L2 并严格执行 200-Bot 列表与搜索 p50 预算。GitHub 在调度文件进入默认分支 `main` 后启用定时触发。
 
+## 五道零泄漏发版防线与原生移动交付（2026-12-06）
+
+Item #191（`e2906`）自 `v0.1.0-rc.53` 起为每次 RC 和正式发布增加 [Gate 1–5](playbook/release-process.md#五道零泄漏发版防线)。最终组合候选须通过三端 L2、标准视觉验收和 `pnpm release:precheck:realworld`。真包五门依次为真实打包态与真实 daemon（No-Mock-For-Ship）、Finder 极简 PATH、重度老用户脏数据与 60 秒热空闲、生产 CSS 非空数据双主题及开合态像素验收、10 项黄金路径真包冒烟。任一失败、未执行或证据与候选文件树不符，阻断合流和推 tag。日常子 PR 继续按影响范围执行 L0。
+
+移动端采用原生 iOS Swift 6 / SwiftUI 和原生 Android Kotlin 2 / Jetpack Compose，共享零 `unsafe` Rust 客户端内核与 UniFFI，禁止 Mobile PWA 或 WebView 套壳。M4（`rc.56` Beta）起移动分发另过双端真机弱网、加密推送/生物识别审批、远程 Stop 和双主题像素终审门禁。M5（`rc.57+`）带 E2EE 中继、正式加密离线推送及系统深集成上架。见[移动端原生发布门禁](playbook/release-process.md#移动端原生发布门禁)。
+
 ## 其他产品与交付入口
 
 当前改造总纲见 `design/product/peer-transformation-charter.md`（任务壳 + 工作台雷达；阶段 A–E 已交付；阶段 F 项目代理壳已落地并进入 0.1.0 RC 收敛，见 ADR 80；记忆体系见 ADR 81；项目目标与定时 / 事件驱动见 ADR 82；模型分工见 ADR 83；机器人列表壳见 ADR 84；宿主、输入与多入口见 ADR 85）。
@@ -107,6 +113,10 @@ Browser Use 2.0 的 Rust CDP、三类目标、四线截图、Vault Origin 与量
 跨 Bot 异步邮箱、精准广播和宿主机资源租约见 [ADR 151](knowledge/decisions/151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md)（Accepted，Item #178 `e2573`）。rc.51 发版后在 rc.52 与 ADR 150 R1 并行启动 B1/B2，B3 待双端 1:1 设计审验。
 
 运行时退役全局 Evidence 账本、按进展持续执行、Bot 原生定时和总管 Peer 连续性见 [ADR 152](knowledge/decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md)（Accepted，Item #181（`e2738`，方案 B）与 Item #182（`e2745`），纳入 rc.52）。
+
+平权 Runtime Manifest、多实例、统一管理、异构 Worker 与五道发版防线见 [ADR 154](knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)（Accepted，Item #191 `e2906`，M1–M3）。
+
+原生双端 App、共享 Rust 客户端内核与零信任多宿主机远程连接见 [ADR 155](knowledge/decisions/155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md)（Accepted，Item #191 `e2906`，M4–M5）。
 
 ADR 目录见 [决策入口](knowledge/decisions/README.md)与 [ADR 文档图谱](knowledge/decisions/00-adr-map.md)。
 

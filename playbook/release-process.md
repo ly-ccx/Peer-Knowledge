@@ -2,9 +2,9 @@
 
 创建时间：2026-07-27
 
-最后更新：2026-12-02
+最后更新：2026-12-06（Item #191 `e2906`，新增真包防线与原生移动端发布门禁）
 
-本文用于发布 Peer Agent Desktop、原生 CLI/TUI 与同版本 npm 包。负责人于 2026-12-02 批准「方案 1 · RC 集成分支合批」。沿用 L0/L1/L2 分层验证，RC 子需求的 PR 目标与 CI 门禁以本流程为准。
+本文用于发布 Peer Agent Desktop、原生 CLI/TUI 与同版本 npm 包，并规定原生 iOS/Android 从 M4 开始的发布验收。负责人于 2026-12-02 批准「方案 1 · RC 集成分支合批」。L0/L1/L2 继续执行，自 `v0.1.0-rc.53` 起，最终候选额外执行 [ADR 154 的五道零泄漏真包防线](../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#d6--五道零泄漏发版防线)。
 
 ## 一、发布事实源
 
@@ -26,7 +26,7 @@
 1. 从 `PeerAgent/dev/0.1.0` 最新远端提交创建并推送临时列车 `PeerAgent/rc-<N>-train`。首轮为 `PeerAgent/rc-50-train`。列车分支不受保护，指向它的 PR 和推送到它的提交均不自动触发 GitHub Actions CI。
 2. 日常子需求从当前列车切分支，PR 统一指向列车。本机 L0 通过且 PR 无冲突后，Worker 即可提交证据报审，无需逐单等待 GitHub Actions 三端云端 CI。主理人完成代码与适用的 1:1 视觉终审后，直接 Squash Merge 到列车分支，每单保留一个独立提交供 `git bisect` 定位。独立紧急热修仍可直接向 `PeerAgent/dev/0.1.0` 提 PR，走单 PR 门禁。
 3. 固定本班纳入的 PR 清单，确认各项已合入列车。无关 Draft 与未完成工作顺延，回执记录顺延项和原因。纳入项的未解决冲突或门禁失败会阻断本班。用 `git log` 和 `git diff` 核对上一发布 tag 到列车候选的实际变化，汇总用户可见的新功能、优化、修复、破坏性变更和已知问题。将发布说明和版本准备一并纳入列车。
-4. 本轮合齐后，由 `PeerAgent/rc-<N>-train` 向 `PeerAgent/dev/0.1.0` 提唯一一个汇总 PR。最终组合候选在此 PR 集中执行一次完整三端全量 CI（macOS L2、Ubuntu L2、Windows MSVC）及标准视觉验收。将 CI、视觉证据和合入范围绑定到实际候选。正式版的发版准备 PR 仍可从 `release/**` 指向 `main`，按受保护分支门禁触发 L2。
+4. 本轮合齐后，由 `PeerAgent/rc-<N>-train` 向 `PeerAgent/dev/0.1.0` 提唯一一个汇总 PR。最终组合候选在此 PR 集中执行一次完整三端全量 CI（macOS L2、Ubuntu L2、Windows MSVC）、标准视觉验收与 [Gate 1–5](#五道零泄漏发版防线)。将证据和合入范围绑定到实际候选。正式版的发版准备 PR 仍可从 `release/**` 指向 `main`，按受保护分支门禁触发 L2，并对同一候选执行真包门禁。
 5. 汇总 PR 的自动 CI 已执行完整 L2 时，采用该次结果。自动 CI 若只执行 L1，先将最新开发线同步到列车 PR 的源分支，再在该分支手动触发完整 L2，例如 `gh workflow run ci.yml --ref PeerAgent/rc-50-train -f mode=l2`。在同一汇总 PR 记录运行链接与受测 SHA，确认受测文件树与待合并候选一致且 PR 必过检查通过。候选验证失败时在列车上定位和修复，推送后在同一个汇总 PR 上重验。
 
 多阶段需求可先在特性分支按范围执行 L0，收敛后以一个子需求 PR 进入当前列车。
@@ -60,6 +60,39 @@ RC 汇总 PR 走三端全量门禁。`release/**` 源分支的 PR、触发 CI �
 
 对最终组合候选集中执行一次标准视觉验收。在仓库外的临时目录运行 `pnpm qa:product:capture --output <evidence-dir>`，逐张审阅必查截图，在 `review.json` 记录具体观察，再运行 `pnpm qa:product:verify --output <evidence-dir>`。按[产品回归手册](product-regression.md#2-发布前的一次完整执行)执行 Capture、审阅和 Verify。记录审阅是否独立以及真实模型、安装包、平台和无障碍覆盖范围。保留失败和待验项。候选源码变化时，将所需检查和证据重新绑定到新候选。
 
+### 五道零泄漏发版防线
+
+每次 RC 和正式发版均须以最终组合候选执行 Gate 1–5，五门一票否决。门禁独立于 L2 和标准视觉审阅，日常子 PR 仍按 L0。合流前执行并登记 `pnpm release:precheck:realworld`（代码仓入口 `scripts/release/pre-release-realworld-gate.mjs`），合流后核对目标提交与受测文件树相同，再请求发版和推 tag。
+
+| 门禁 | 执行与阻断条件 |
+|---|---|
+| Gate 1 · No-Mock-For-Ship | 在隔离数据根，用候选生产构建的 `electron-builder --dir` 打包目录启动真实 Electron、生产 preload/IPC 和真实 `peer-native core --daemon`。隐藏窗口无打扰执行，截图时由真实 Electron 渲染目标窗口。禁用 Vite 开发态、模拟 IPC/daemon 和协议替身作为发版通过证据。 |
+| Gate 2 · Finder 极简 PATH | macOS 用 `env -i HOME=<隔离目录> SHELL=/bin/zsh PATH=/usr/bin:/bin:/usr/sbin:/sbin` 的等价环境启动真包，禁沿用测试终端的 Node/npm PATH。验收 Core 的真实 CLI 发现、`#!/usr/bin/env node` 包装器启动及握手。可用隔离 `$HOME/.local/bin` 的包装器覆盖发现与 PATH 解析，真实 Codex 对话仍须独立通过。其他平台沿 ADR 150 与三端 L2 验证各自的解析及启动链。 |
+| Gate 3 · 重度老用户与 60 秒空闲 | 固定种子和版本的合成夹具包含 ≥1,800 个 Plan（含至少一个 20 MB 离群文件）、≥200 个会话（含至少一个 20 MB JSONL）、至少 8 MB 协调日志与真实行形态的非空 usage DB。测冷启动及连续 200 次按键，Main event-loop P95 `< 16 ms`，无 `>= 100 ms` 阻塞，键入 P95 `< 16 ms`。热空闲 60 秒内 daemon 单核 CPU `< 1%`、RSS `< 200 MiB`、协调日志重放 `0 B`、空诊断日志新增 `0` 行。保留样本、计时区间、采样口径和计数差值。 |
+| Gate 4 · 非空、全交互态双主题 | 使用生产 Vite CSS 分块，保持 `cssCodeSplit` 开启。真实 Electron 使用非空生产形态数据，Paper/Obsidian 两套分别覆盖折叠、展开、弹窗、窄视口。保留截图、DOM 与计算样式的行高、对齐、零溢出、零套娃边框和文字对比度 ≥ 4.5:1 断言。用量明细须实际点击开合，逐张主理人像素终审。涉及 UI 的 L0 同时覆盖受影响场景。 |
+| Gate 5 · 黄金路径 | 在同一候选真包上结合 Gate 2 环境与 Gate 3 夹具跑下列 10 项，结果须全部通过。 |
+
+#### Gate 5 的 10 项黄金路径
+
+1. **冷启动。** 记录启动耗时与 Main event-loop，满足 Gate 3，`>= 100 ms` 冻结、未捕获异常与 console error 各为 0。
+2. **侧栏。** 实际展开/收起，核对 38 px 顶轨与置顶区几何零退化。
+3. **设置全页签。** 巡检通用、外观、快捷键、Agent 运行时、模型服务商、使用统计及候选已有页签，每页给足可见真实形态数据。点击用量明细展开，断言行高 ≤156 px，点击收起，断言恢复 ≤68 px。M1 巡检候选中实际提供的运行时入口，M2 起必验 Agent 运行时独立入口。
+4. **额度与用量。** 从左下角打开双栏弹窗，切换 `7d/30d`，悬停柱图，按 Esc 关闭并检查焦点恢复。
+5. **Finder PATH。** 通过真实 daemon 探测本机 CLI 与 Node 包装器、实测握手，`runtime_not_installed` 误报数为 0。M1 使用本机 Codex 0.174.0 实测对话，后续记录候选获准版本及生产回合。
+6. **引擎与模型联动。** 从输入框切换到已准入引擎，验证模型目录和实际请求同步切换，例如 Peer 的 MiniMax 选择不随请求错传给不兼容的外部 Runtime。
+7. **键入与中文 IME。** 连续 200 次键入及中文 IME 组合输入，P95 `< 16 ms`，无全树重渲染，草稿防抖正常。
+8. **审批拒绝与实时 Stop。** 实触发一次拒绝、一次运行中 Stop，核对拒绝无副作用，并按 ADR 150 平台收容范围验证发出 Stop 后 ≤500 ms 内受管进程树停稳且零残留。
+9. **热空闲。** 连续 60 秒满足 Gate 3，另核对 `slow-timer.log` 新增 0 行、`obligation.log` 空轮询新增 0 行。
+10. **优雅退出。** 关闭应用后验证本次候选启动的 Main、Renderer、GPU、`peer-native` 和外部子进程全部退出，孤儿进程为 0。
+
+在发版 PR 保留候选提交与文件树、真实包标识、平台/OS、引擎及协议版本、隔离环境、夹具版本、脚本输出、指标、截图/视觉终审与每项回执。任一项失败或缺证据时阻断合流和推 tag，在同一 PR 修复并复验。候选文件树变化后为新候选重新取证。
+
+### 移动端原生发布门禁
+
+[ADR 155](../knowledge/decisions/155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) 规定 App 仅通过原生 iOS（Swift 6 + SwiftUI）与原生 Android（Kotlin 2 + Jetpack Compose）交付，共用零 `unsafe` 的 Rust `peer-client-core` 和 UniFFI。禁止使用 Mobile PWA 或 WebView 套壳作为移动交付。M4（`rc.56`）为 TestFlight、直装 APK / Internal Testing Beta，M5（`rc.57+`）为双端正式上架。
+
+自 M4 起，移动 Beta 与正式候选均依据 [ADR 155 D5](../knowledge/decisions/155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md#d5--移动端发版门禁与分期) 核对同源 `.xcframework` / `.aar`、Rust 协议/加密/重连/并发审批、iOS 扩展峰值内存 `< 12 MB`、双端非空双主题快照及主理人逐张像素终审。两端真机均完成扫码、切网续流、锁屏加密推送与高危滑动生物识别、后台 ≤500 ms Stop、杀后台及飞行模式离线审阅。Android 同时验证 FCM 与无 GMS 直连；M4 可用隔离测试通道验锁屏和推送，M5 验证实际托管/自托管中继及正式推送通道。记录版本、受测设备与 OS、网络和推送通道、制品标识、测量数据、截图与回执。缺项或失败阻断分发与上架。
+
 ### Nightly · 性能预算
 
 `ci-nightly.yml` 每日 18:00 UTC（北京时间次日 02:00）调用 `PeerAgent/dev/0.1.0` 上的 L2，并传入 `enforce_catalog_performance: true`。只有 `.github/workflows/ci-nightly.yml` 同步到默认分支 `main` 后，GitHub 才会激活定时触发。
@@ -76,7 +109,7 @@ RC 汇总 PR 走三端全量门禁。`release/**` 源分支的 PR、触发 CI �
 
 ## 五、合流、打附注 tag 与流水线
 
-发版回执包含本班已合入的子需求 PR、RC 汇总 PR、顺延项及原因、目标分支精确提交、最终候选的受测 SHA 与 L2 运行链接、视觉验收结果，以及未覆盖或尚未通过的项。RC 汇总 PR 三端全绿且发版验收通过后，使用 merge commit 合入开发线，保留列车上的子需求独立提交。合入后删除临时列车分支。L2 或文档、版本、来源门禁失败时暂停打 tag。终审人确认发版后，从合流后的目标分支上与已验证候选文件树相同的精确提交创建附注 tag。RC 使用 `v0.1.0-rc.<N>`，`alpha` 和 `beta` 使用约定的目标分支，正式版要求提交已包含在 `origin/main`。
+发版回执包含本班已合入的子需求 PR、RC 汇总 PR、顺延项及原因、目标分支精确提交、最终候选的受测 SHA 与 L2 运行链接、视觉验收及 Gate 1–5 结果、适用的原生移动制品和真机门禁结果，以及未覆盖或尚未通过的项。RC 汇总 PR 三端全绿且发版验收通过后，使用 merge commit 合入开发线，保留列车上的子需求独立提交。合入后删除临时列车分支。任一适用门禁失败或缺证据时暂停打 tag。终审人确认发版后，从合流后的目标分支上与已验证候选文件树相同的精确提交创建附注 tag。RC 使用 `v0.1.0-rc.<N>`，`alpha` 和 `beta` 使用约定的目标分支，正式版要求提交已包含在 `origin/main`。
 
 在隔离工作区取回目标分支与 tags，切到终审确认的候选提交并复核 `git rev-parse HEAD`。以下变量对应本次已确认的版本，无 `v` 前缀。
 
