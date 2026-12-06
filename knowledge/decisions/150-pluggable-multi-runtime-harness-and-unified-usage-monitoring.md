@@ -1,10 +1,12 @@
 # ADR 150 · 可插拔多 Runtime、外部 CLI / ACP Harness 与四层统一用量监控
 
+> **2026-12-06 修订。** 项目主人于 Item #188（`e2889`）批准在 `v0.1.0-rc.53` 落地 Codex CLI 真实直聊。D1/D2 明确 Unix 实用进程树收容、审批桥及沙箱准入。D7 的回收与隔离门按相同作用域执行。
+
 > **2026-12-05 修订。** [ADR 152 D2](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d2--默认按实际进展持续执行) 修订 D1 与 R01–R06，移除强制准入中的每轮采样硬上限 `pre_dispatch_round_limit`。Harness 统一接入停滞检测、实时 Stop、进程树收容、审批回调及真实用量归因。[ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本) 将执行和产物核验来源下沉到当前会话、Plan/Matter。
 
 创建时间：2026-12-03
 
-最后更新：2026-12-05（补充 rc.52 Desktop 额度与用量及按日投影；ADR 152 修订 D1、R01–R06 和宿主执行回执来源；前次衔接 ADR 151）
+最后更新：2026-12-06（Item #188 `e2889`，补充 `v0.1.0-rc.53` Unix 实用收容与 Codex CLI 直聊准入；2026-12-05 补充 rc.52 Desktop 额度与用量及按日投影，ADR 152 修订 D1、R01–R06 和宿主执行回执来源，前次衔接 ADR 151）
 
 状态：Accepted。项目主人于 Item #156（`e2150`）与 Item #157（`e2152`）批准方案及优先级。ADR 146–149 随 `v0.1.0-rc.51` 收尾发版后，`v0.1.0-rc.52` 优先交付 Phase R1。代码实施、数据恢复、实机互操作与发布验收随各自代码候选登记。
 
@@ -34,7 +36,7 @@ Peer Rust Core 永远是 Control Plane。Project Host / Supervisor 持有 Worksp
 
 每个实例按二进制版本、协议与探针公布 `RuntimeCapabilities`。包括 `supports_direct_chat`、`supports_persistent_thread`、`supports_mid_turn_steer`、`supports_approval_bridge`（原生回调／受管沙箱映射／只读）、`supports_mcp_passthrough`、`supports_browser_native` 和 `quota_source`（订阅窗口／API 账本／日志／组合）。模型、强度、恢复与取消能力一并返回。直聊要求支持直聊及连续会话。按角色、运行时实测能力、当前授权和实际作用域取交集；无法落实硬预算或隔离的组合带原因禁用。
 
-**现行运行时准入。** Peer、Codex CLI、Claude Code 和后续 Harness 无须实现 `pre_dispatch_round_limit` 或其他按轮数截断的钩子。宿主以可观察的真实结果驱动统一停滞策略，并通过适配器落实实时 Stop、整棵进程树收容、权限审批回调与真实用量归因。能力无法证明安全覆盖时按实际作用域禁用并给出原因。见 [ADR 152 D2](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d2--默认按实际进展持续执行)。
+**现行运行时准入。** Peer、Codex CLI、Claude Code 和后续 Harness 无须实现 `pre_dispatch_round_limit` 或其他按轮数截断的钩子。宿主以可观察的真实结果驱动统一停滞策略，并通过适配器落实实时 Stop、进程树收容、权限审批回调与真实用量归因。能力无法证明安全覆盖时按实际作用域禁用并给出原因。R1 在 rc.53 的平台收容与 Codex CLI 直聊按本篇 D2 增补执行。见 [ADR 152 D2](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d2--默认按实际进展持续执行) 与 [2026-12-06 修订](#2026-12-06--unix-实用收容准入与-codex-cli-直聊执行边界)。
 
 ## D2 · 三类驱动与执行、审批及凭据所有权
 
@@ -48,11 +50,26 @@ Peer Rust Core 永远是 Control Plane。Project Host / Supervisor 持有 Worksp
 
 Catalog 从获准 PATH 探测本机版本。用户选择安装时，从受信 ACP Registry 取得固定版本及 SHA-256，校验来源、包摘要、路径和解包边界后原子发布到 `<data_home>/runtimes/<id>/<version>/`。哈希不符或包不完整即拒绝激活，保留上次可用版本。安装权、登录态、握手成功与工具执行权各有独立回执。
 
-**受管写入。** 直聊、群和 Routine 的现有目录不足以准入外部写操作。转交受管 Worker，或由等效宿主完成同样的隔离准入。先按 ADR 144 核对仓库、基线和独立 Worktree，取得写范围 Claim，再以受控工具代理或可验证的沙箱限制路径、命令、网络和扩展。仅设置 cwd 不构成隔离。按 LocalAccessLevel 映射最小权限；严禁透传绕过审批或跳过沙箱的标志。无法证明拦截覆盖的动作禁用。
+**受管写入。** 直聊、群和 Routine 的现有目录不足以准入外部写操作。R1 Codex CLI 直聊的受控执行范围见本节增补。涉及代码仓多步自主改造和隔离验证时，转交受管 Worker，或由等效宿主完成同样的隔离准入。先按 ADR 144 核对仓库、基线和独立 Worktree，取得写范围 Claim，再以受控工具代理或可验证的沙箱限制路径、命令、网络和扩展。仅设置 cwd 不构成隔离。按 LocalAccessLevel 映射最小权限；严禁透传绕过审批或跳过沙箱的标志。无法证明拦截覆盖的动作禁用。
 
 **审批与效果。** 每次调用沿 Provider → Manifest → Projection → Tool Call → PermissionGrant → 宿主执行结算。私有桥限当前进程、run、attempt、lease、scope、参数摘要和一次性请求 ID。三按钮沿 ADR 148 的 `allow_once`、合资格的 `allow_always`、`deny`。重放、过期、改参、超时、断连或撤权一律关闭准入。每个动作只有一个执行 owner：Peer 代理执行，或受约束的 CLI 在许可后执行。后一路须可独立确认效果，严禁两边各执行一次。反向 Peer CLI Skill / MCP 仅能提交已投影的进展、提问、产物引用或受管动作请求。
 
-**凭据与回收。** BYOS 由 CLI 自行使用本机登录态。Peer 不读、复制或转发其 OAuth token、Cookie；子进程按环境允许清单启动，零无关 Peer Vault 密钥。先登记受管进程再开放会话。正常退出、取消、超时、断管或宿主崩溃时撤销待审请求，先协作中断，再按有界宽限回收 Unix Process Group（PG）／Windows Job Object 全树。恢复时复核真实停稳再释放 Claim；效果未知按原身份保全。受管写 Run 必经独立 Verifier，以实际 worktree diff、测试、产物和所属会话、Plan/Matter 的宿主权威引用核验。缺核验器则阻塞，退出码和模型自述都不能关单。
+**凭据与回收。** BYOS 由 CLI 自行使用本机登录态。Peer 不读、复制或转发其 OAuth token、Cookie；子进程按环境允许清单启动，零无关 Peer Vault 密钥。先登记受管进程再开放会话。正常退出、取消、超时、断管或宿主崩溃时撤销待审请求，先协作中断，再按有界宽限执行平台进程树回收，R1 的收容范围见本节增补。恢复时复核真实停稳再释放 Claim；效果未知按原身份保全。受管写 Run 必经独立 Verifier，以实际 worktree diff、测试、产物和所属会话、Plan/Matter 的宿主权威引用核验。缺核验器则阻塞，退出码和模型自述都不能关单。
+
+### 2026-12-06 · Unix 实用收容准入与 Codex CLI 直聊执行边界
+
+**三端 CLI 发现与启动。** Rust Core 是 macOS、Linux、Windows 的唯一 CLI 解析所有者，按受信继承 `PATH`、确定性静态安装目录、Unix 上有界且短超时的登录 Shell 补充的顺序解析 `ResolvedLaunch`。版本、握手及 schema 探测复用解析结果，`ManagedCli` 将受检有序 `PATH` 透传给子进程。此路径解决 macOS Finder 和 Linux Desktop Entry 的极简 `PATH` 导致 npm/nvm 包装器 `#!/usr/bin/env node` 无法启动的问题。检测使用临时隔离的 `HOME`，零凭据读取。生产回合依最小环境白名单继承宿主 `HOME`、已配置的 `CODEX_HOME` 和获准代理变量，零无关 Peer Vault 密钥。CLI 发现和受管启动 `PATH` 已随 [Peer-Agent PR #528](https://github.com/ly-ccx/Peer-Agent/pull/528) 落地。
+
+**R1 / rc.53 平台收容。** macOS 的非特权进程没有等同于 Windows Job Object 的内核强制终止原语。本机 macOS 27.2.1 实测记录了 `setsid + double-fork + env -i` 的边界，逃逸后代在清理前被 PID 1 接管，环境标记已丢失。R1 在 macOS/Linux 的准入采用协作中断（Codex 为 `turn/interrupt`）、终止独立进程组（`-pgid`）、按唯一 `PEER_RUNTIME_CONTAINMENT_ID` 标记扫尾及按祖先树递归回收。候选须实测自发出 Cancel 起 `<= 500 ms` 内主进程、普通子进程和经 `setsid` 脱组但仍带标记的孙进程全部停稳。此标准至少达到 Peer 原生 Shell 的实用收容基线，并显式覆盖带标记脱组后代。对抗性清空环境并脱离祖先树的内核强制容器归后续 OS 级执行沙箱（Item #158）专项；R1 的 Codex CLI 按本段实用收容标准准入。Windows 继续使用 Job Object（`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`）。
+
+**R1 / rc.53 Codex CLI 直聊准入。** 具体版本通过版本检查、App Server 协议握手、`model/list` 与 schema 校验，以及对应平台的收容验证后，Core 返回 `admitted: true`。Bot 直聊和 Bot 默认绑定可使用该实例运行真实对话回合，并执行以下约束。
+
+1. 按 `BotAccessPolicy` 映射最小权限沙箱与审批策略。`readonly` 强制锁定 `sandbox: "read-only"`；`workspace_write` 和 `full_access` 按授权档位映射沙箱，并显式使用 `approvalPolicy: "on-request"` 和 `approvalsReviewer: "user"`。严禁透传绕过审批或跳过沙箱的标志。
+2. 所有服务端发起的命令执行与文件修改审批均经 Peer 既有三按钮审批桥交用户决定。超时、取消或断连默认拒绝。
+3. 涉及代码仓多步自主改造和隔离验证的受管写入按 [ADR 144](144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 交由受管 Worker，使用独立 Worktree、写范围 Claim 和独立 Verifier。
+4. 每轮通过 `thread/start` 或 `thread/resume` 保持对话连续。仅在上游明确报告 rollout 缺失时安全重建线程，沿原 attempt 保全已派发回合的未知效果。真实 token 用量写入统一 `UsageLedger`，归属 `codex` runtime，费用采用 [ADR 153](153-unified-model-pricing-catalog-and-ledger.md) 的订阅制参考计价。
+
+`Claude Code` 与通用 `ACP Client` 在完成各自协议驱动及收容核验前均返回 `admitted: false`。
 
 ## D3 · BotProfile.runtimeBinding 与 Run 冻结身份
 
@@ -120,6 +137,8 @@ R1 之后紧接 Computer Use 混合架构、OS 级执行沙箱与确定性 Hooks
 
 [ADR 151](151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md) 的 B1/B2 与本 ADR R1 在 rc.51 发版后于 rc.52 并行启动。跨 Bot 邮箱、广播、租约与执行准入由 Core 管理，外部 Runtime 通过已获准的能力投影接入。
 
+Item #188 将 R1 的 Codex CLI 真实直聊准入纳入 `v0.1.0-rc.53`，按 [D2 的 2026-12-06 修订](#2026-12-06--unix-实用收容准入与-codex-cli-直聊执行边界) 执行，候选证据按 D8 登记。
+
 ## D7 · 分层验证与量化硬门
 
 > **R01–R06 准入修订。** 新增的 [ADR 152 D2](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d2--默认按实际进展持续执行) 门覆盖宿主对正常长任务继续、停滞终止及诊断的验证。R02 核验使用 [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本) 的宿主事实。R03–R05 按真实 Stop、审批拒绝和进程树停稳验证，R06 按实际用量验证。测试夹具移除对 `pre_dispatch_round_limit` 和有限采样轮数的要求。下面各门的安全、时延及用量断言继续执行。
@@ -137,6 +156,8 @@ R1 之后紧接 Computer Use 混合架构、OS 级执行沙箱与确定性 Hooks
 | R05 · 响应延迟 | 从发出 Cancel 到子进程树实际停稳 P95 ≤500 ms，本机 CLI 探测总耗时 P95 ≤800 ms。记录平台、版本、样本数及计时起止。 |
 | R06 · 用量 | 100 MB 本地 CLI 日志的增量扫描 P95 ≤150 ms，扫描推理次数 = 0，换号后命中旧账号缓存 = 0。分别记录初次全扫、持久游标、增量字节数、冷／热缓存与重建场景，核对独立期望合计。 |
 | R07 · 视觉与 Rust | 主壳几何与原版小猫像素基线退化 = 0，新 Rust `unsafe` = 0。冻结同主题、视口、DPR 与动效帧，分别比对猫本体及 14px 外部角标，补键盘可达与焦点回归。 |
+
+**2026-12-06 · R1 / rc.53 验收作用域。** R02 的主工作区污染和独立核验门适用于受管写任务，Codex CLI 直聊按 D2 的策略、沙箱与审批桥验证。R03 的 Unix 零残留与 R05 的收容时延按 [D2 的实用收容范围](#2026-12-06--unix-实用收容准入与-codex-cli-直聊执行边界) 实测，另核对恢复后的 Claim。R03 的 Windows 全树断言由 Job Object 验证。
 
 ## D8 · 候选回执与恢复证据
 
