@@ -1542,3 +1542,8 @@ P13 / ReplyContext、ReplyDetails、BotProcess（RC 51）：默认单行活动�
 ## RC.54 Item #215 · 薄账本与工作现场
 
 P06/P10、C216–C218：首屏以任务书和活跃计数开场，零事项空态不受旧历史干扰。宿主替代链驱动可展开归档。真实任务书的决定、验收、运行与交付来源保持可追溯。顶部三动作各有归属，机器人设置始终选择四个页签之一。验证范围登记于实际代码候选。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#thin-ledger-desktop-2026-12-06)。
+
+
+## RC.54 Item #193 Phase 5B
+
+P06/C216。工作现场读取 Core 的 Waiting 原因、外链、最近尝试与工作树。结案预览读取当前阻塞，强制结案校验六字理由并随阻塞快照留档。外链由主进程校验 HTTP(S) 打开。旧版无对话 ID 的资源反馈仍绑定原 Bot 对话，由 Core 原子首发事务接收。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)

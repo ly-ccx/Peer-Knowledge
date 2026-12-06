@@ -2,7 +2,7 @@
 
 创建时间：2026-12-06
 
-最后更新：2026-12-07（Item #218 `e3269`，方案 B 与 P0 修复，纳入 `v0.1.0-rc.54`）
+最后更新：2026-12-07（Item #218 方案 B 与 P0 修复，Item #193 Phase 5B 提前至 `v0.1.0-rc.54`）
 
 状态：Accepted。项目主人于 2026-12-06 在 Item #191（`e2906`）批准 M1–M5 全局定案。本篇登记 D1–D6 与 M1–M3，[ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) 承接 M4–M5。实现、存量恢复、实机与发布验收随实际候选登记。
 
@@ -73,6 +73,8 @@ Rust Core 在 `<data_home>/runtime-instances.json` 保存实例（默认数据�
 
 **`LoopbackGatewayBridge`。** 用户显式选择「复用 Peer 模型网关」后，Core 在 `127.0.0.1:<ephemeral_port>` 提供 OpenAI/Anthropic 兼容代理。按外部驱动实际协议注入 `OPENAI_BASE_URL` / `ANTHROPIC_BASE_URL` 和该次受管启动专属的随机 bearer token。真 API Key 只由 Core 从 Vault 读取并对上游使用，子进程参数、环境、协议和诊断零明文 Key。代理按当前实例、执行和已获准模型校验范围，随执行结束或撤权回收，并统一执行限流、脱敏日志与准确计量。
 
+**受管用量的请求身份。** PeerGateway 按真实上游请求 ID 记账并保留 USD / CNY 分币种。外部驱动原生回合或累计汇总缺少可验证的请求 ID 时，仅作诊断。BYOS 继续按原生回执记账，并保留订阅制参考口径。网关和驱动都能提供可验证的同一 ID 时按请求幂等合并，顺序不影响入账数量。
+
 ## D4 · 异构 Worker、对话接棒与 Peer 控制面 MCP
 
 1. **派发。** `DelegatedTaskContract` 增加可选 `runtime_spec: Option<WorkerRuntimeSpec>`（`instance_id`、可选 `model` / `effort`）。`dispatch_worker` 可选 Peer 内置及指定模型、外部 CLI 或任意已准入 ACP。缺省使用目标 Bot 的新对话默认 `runtimeBinding`，再按 D1 解析全局默认；旧派单契约缺省仍沿 `peer-builtin`，保留旧数据与冻结 Run 的读取和恢复语义。
@@ -113,6 +115,8 @@ Rust Core 在 `<data_home>/runtime-instances.json` 保存实例（默认数据�
 |---|---|
 | M1 · `rc.53` | 收口 #188/#189/#190 与真实 Codex 直聊；五道门禁及统一脚本先于合流与打 tag。记录 Finder 环境、非空用量开合、60 秒空闲以及本机 Codex 0.174.0 真实对话。 |
 | M2 · `rc.54` | 先交付 Manifest 与实例 CAS，再接 `RuntimePool`、通用 ACP、Claude 和权限矩阵，最后接设置中心、ACP 目录及平权选择入口。Item #218 在 rc.54 落地 P0、线程锁定与显式对话交接。验证 Rust/TS 契约互通、克隆/编辑/删除不打断旧回合、旧档无损、回收后透明 resume、全驱动四档与审批失败路径。首个 ACP 实机用本机 OpenCode v2.4.4 在极简 PATH 下完成对话、中断及零孤儿回执；Claude 以实测版本完成真实回合。前端新增 ACP Manifest 零改代码，管理中心三页签及操作双主题像素终审。 |
-| M3 · `rc.55` | 交付异构 Worker、Matter 跨引擎接棒、`PeerControlMcpServer` 和 `LoopbackGatewayBridge` 闭环。在隔离 Worktree 实证派单→独立 Verifier→多币种账本，实测切换后续写及撤权，审计子进程环境零明文 Key。旧 Classic Shell 退役（#187）及 [ADR 113](113-checkpoint-content-addressed-storage-and-retention.md) 磁盘治理沿各自候选验收。 |
+| M3 · `rc.54` | 交付异构 Worker、Matter 跨引擎接棒、`PeerControlMcpServer` 和 `LoopbackGatewayBridge` 闭环。在隔离 Worktree 实证派单→独立 Verifier→多币种账本，实测切换后续写及撤权，审计子进程环境零明文 Key。旧 Classic Shell 退役（#187）及 [ADR 113](113-checkpoint-content-addressed-storage-and-retention.md) 磁盘治理沿各自候选验收。 |
+
+Item #193 Phase 5B 的协调回执确认项目主人将 M3 从 rc.55 提前到 rc.54，取代本表原 M3 排期。按同一候选验证网关、受控 MCP 和 Matter 接棒，发布门禁保持有效。Claude 原生 Bash / PowerShell 继续受 ADR 156 单独准入。
 
 Computer Use（#155）、OS 级沙箱（#158）及后续 Hooks 按各自 ADR 实施。各阶段保留实际候选 SHA/文件树、平台、驱动和 wire 版本、数据夹具及版本、检查输出、阈值、截图和恢复证据，沿 ADR 150 的候选回执要求登记。

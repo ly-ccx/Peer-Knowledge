@@ -1024,3 +1024,8 @@ P13 / RC 51 Trace：沿 Frost 既有三浮卡与共享图标。活动呼吸点�
 ## RC.54 Item #215 · 薄账本与工作现场
 
 P06/P10、U10/U13、T02/T04：快捷键与工作现场按钮共用开合，关闭归焦。工作现场到任务书保持聊天实例与读位；决定锚点在详情可用后聚焦，Run 返回原触发点。分栏与全宽保留专属草稿；退出遵守共享焦点与减少动效规则。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#thin-ledger-desktop-2026-12-06)。
+
+
+## RC.54 Item #193 Phase 5B
+
+P06/U11/T02/T06。等待状态使用实点和文字，外链为平面短控件，结案阻塞用单层凹面。交接复用 520px Frost Overlay 和原触发焦点，Core 查看同份 8 KB 包并校验预览修订。归档保留折叠，Dock 和 Bot 头像继续沿用原组件。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)
