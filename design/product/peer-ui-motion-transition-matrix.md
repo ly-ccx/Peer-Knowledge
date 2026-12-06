@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## RC.54 主回复准入和切片恢复（2026-12-06，Item #213 A）
+
+P06、U06/U12、T01/T06/T08。主回复以同一输入锚点交接进度与最终摘要，保留当前读位和草稿。准入阻塞和停止使用宿主回执更新现有反馈。可重试的停止卡沿原位按钮与焦点样式，Paper 和 Obsidian 隐藏 Electron 专项核对键盘可达、原输入重排及草稿保留。减少动效使用同一静态文案和动作。[ADR 87](../../knowledge/decisions/87-user-turn-live-process-presentation.md) · [人机交互契约](../../knowledge/specifications/peer-human-agent-interaction-contract.md)
+
 ## 2026-12-06 · Item #187 桌面经典壳层退役
 
 Desktop 主窗口仅使用 Bot 壳；复用原启动动效、设置切换和焦点恢复。候选需以隐藏生产 Electron 核对 Paper 与 Obsidian 下主界面和设置，记录窗体尺寸、轨道及 CSS 装载。 [ADR 85](../../knowledge/decisions/85-project-agent-hosts-inputs-and-surfaces.md#2026-12-06-退役桌面经典壳层)
