@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## RC.54 Item #218 · 对话引擎锁定与显式交接
+
+P06、P28、U06、U12、T01、T04、T08。空对话和锁定菜单复用 Dropdown，同实例模型沿用 ModelPicker。交接预览复用 Overlay 的焦点围栏和关闭过渡。停稳、失败和提交成功均读 Core 的结构化事实。新线程先按回执建立自己的会话、草稿和阅读身份，来源链接保留原线程入口。Paper 与 Obsidian 分别覆盖菜单、停稳条、四项简报、来源卡与新对话默认配置，减少动效沿同一静态终态。发行验收在列车候选进行。[ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)
+
 ## RC.54 执行引擎管理（Item #192 Phase 4）
 
 P28、P06、C137、C161。设置的详情与扩展目录采用单层 Frost 纸面和发丝分隔。克隆、接入和删除确认复用 Overlay，执行引擎列表复用 Dropdown，联动模型使用共享 ModelPicker。关闭后释放设置页的池订阅，探测和后台回执保留对话草稿与阅读位置。仅外部实例点亮 14px ExecutorIcon，复用原版头像与输入底栏。全界面发布验收仍以列车候选为准。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)

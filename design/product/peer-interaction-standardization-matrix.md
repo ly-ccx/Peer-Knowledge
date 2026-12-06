@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## RC.54 Item #218 · 对话引擎锁定与显式交接
+
+P06、P28、C137、C161。空对话选择当前已准入实例，Core 在接收首条输入时冻结线程身份。档案与全局设置保存新对话默认值。已有线程展示固定引擎、同实例模型与强度。交接预览展示源修订、待核结果、待审批、活跃执行和受限的 UTF-8 简报。目标准入失败时保留原位置，关窗返回触发按钮。提交以宿主回执打开新线程，来源链接双向可访问，原对话以自己的身份恢复草稿和读位。发行验收在列车候选进行。[ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)
+
 ## RC.54 执行引擎管理（Item #192 Phase 4）
 
 P28、P06、C137、C161。设置的执行引擎页从 Core 的 Manifest、实例目录与池快照投影。详情分总览、权限和诊断。添加、克隆、编辑、默认及删除等操作等待 CAS 结果。冲突显式重载，删除默认后的 Peer 回落显示 Core 回执。对话选择写入本轮草稿，项目 Bot 可保存具体实例或继承全局默认。全局 Peer 的本机原生作用域沿现有准入规则。实例切换清空旧引擎模型选择，已经入队的输入保留原身份。最终列车仍按 E13 验收。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)
