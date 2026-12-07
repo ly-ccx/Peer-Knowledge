@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## 2026-12-07 · ADR 158：内联画布高度、预览切换与离屏占位
+
+P06、T05/T08。内联 HTML 画布的高度只动画单个容器的 `height` 与内容的 `opacity`。宿主采用已校验高度，流式增长期间不对全部可见行做同步测量。预览、源码与全宽切换保持该气泡的阅读位置；切回源码不跳到消息顶部。离屏冻结换成记住高度的占位，滑回时按原高度恢复。快速反向时取消未完成过渡并落到最新目标。`prefers-reduced-motion` 取消高度和透明度补间，直接呈现终态。动效不表示沙箱已隔离、权限已批准或执行已成功。状态为 ADR 158 Accepted · Phase 1/2 实施中。Phase 1 为零视觉改动；Phase 2 的过渡要等 1:1 交互稿签收后才实现。 [ADR 158](../../knowledge/decisions/158-conversation-rendering-2-0-inline-sandbox-html-and-100x-streaming.md) · [动效](../../knowledge/specifications/motion-system.md) · [过渡](../../knowledge/specifications/transition-system.md)
+
 ## 2026-12-07 · Item #230：右浮卡同容器宽度与层级过渡
 
 P06/P10、U10/U13、T02/T04。工作现场总览与任务书详情共用同一个右侧浮卡，不在切换时换挂容器。宽度在两个目标宽度之间过渡 240ms；层级推进与退回为 slide + fade，220ms。两条过渡使用同一曲线 `cubic-bezier(0.2, 0.8, 0.2, 1)`，沿共享动效 seam。快速反向取消未完成过渡并落到最新目标。`prefers-reduced-motion` 取消位移、淡化和宽度补间，直接呈现终态；焦点、读位和草稿不依赖动画结束。Paper 为纯白，Obsidian 为黑曜石，详情不再用泛灰底，顶栏无硬边框按钮，底栏与主 Composer 同源。动效不表示权限、执行或验收已经完成。Item #230（`e3528`）已由项目主人于 2026-12-07 批准设计稿并启动施工，代码与发布验收另记。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#item-230-unified-panel-2026-12-07)

@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## 2026-12-07 · ADR 158：会话区四层渲染与内联画布
+
+P06。主会话按四层绘制，状态为 ADR 158 Accepted · Phase 1/2 实施中。Layer 0 是增量富文本，含表格水平滚动与复制、Worker 高亮、懒加载 KaTeX 与净化后的静态 Mermaid / SVG。Layer 1 的审批、提问、停止、任务书内联行和已校验的声明式卡由 Desktop、iOS、Android 原生控件绘制，键盘焦点和读屏名称落在原生控件上。Layer 2 只接受 `::peer-canvas{file title height}` 或已闭合且符合有效文档启发式的 `html` / `svg` 围栏。顶栏是 Frost v2 无硬框分段，选项为 `预览` / `源码` / `全宽`，激活项为纯色块，不新造颜色，不加硬描边外框。`全宽` 打开右侧同一画布文件。未闭合围栏保持源码或骨架。Layer 3 的 `ui://` 反向动作仍走宿主授权。Phase 2 的可见表面要先有主人签收的 1:1 交互稿。本条不表示代码或像素验收已经完成。 [ADR 158](../../knowledge/decisions/158-conversation-rendering-2-0-inline-sandbox-html-and-100x-streaming.md)
+
 ## 2026-12-07 · Item #230：诚实任务书状态与右侧同源浮卡
 
 P06/P10、C216–C218。右侧「工作现场 → 任务书」列表与任务书详情使用同一次 `MatterDisplayState`，不再把非 running 的活跃任务书折成「等待中」。未决决定或审批为「待你拍板」，运行中 Run 为「推进中」，Run 已 `result_ready` 待签收为「待验收」，最新 Run 失败或受阻为「执行受阻」，仅真实外部阻塞的 `waiting` 为「等待中」，`pending` 且零 Run 为「未启动」。`create_matter` 对同项目同目标的未关闭任务书去重。主 Bot 只在 `status == Pending`、`runs.is_empty()`、无未决用户决定、无外部副作用或资源 Claim 同时成立时，附 `reason` 取消自己误建的空重复草稿；已启动 Run 或含外部状态的任务书仍只由用户取消。总览与详情共享同一纯白/黑曜石浮卡，顶栏去硬框，底栏与主 Composer 同源。Item #230（`e3528`）已由项目主人于 2026-12-07 批准设计稿并启动施工，代码与发布验收另记。 [ADR 141](../../knowledge/decisions/141-bot-matter-brief-work-panel-and-thread-architecture.md#item-230-honest-states-2026-12-07) · [ADR 147](../../knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md#item-230-honest-states-2026-12-07) · [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#item-230-unified-panel-2026-12-07)

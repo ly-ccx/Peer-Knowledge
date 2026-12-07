@@ -2,7 +2,7 @@
 
 创建时间：2026-06-25
 
-最后更新：2026-12-07（登记 ADR 156、ADR 157、Item #218 方案 B、遗留占用宿主自收口，以及本地真包构建与主人实机验收）
+最后更新：2026-12-07（登记 ADR 156、ADR 157、ADR 158、Item #218 方案 B、遗留占用宿主自收口，以及本地真包构建与主人实机验收。下一可用 ADR 编号为 159+）
 
 Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构决策、设计规范、开发经验和运维流程。
 
@@ -130,6 +130,8 @@ Browser Use 2.0 的 Rust CDP、三类目标、四线截图、Vault Origin 与量
 OS 级执行沙箱与确定性 Hooks 见 [ADR 156](knowledge/decisions/156-os-level-execution-sandbox-and-deterministic-hooks.md)（Accepted）。Hook 审计写入所属会话或 Plan/Matter 的短诊断收据，不恢复全局 Evidence 账本。
 
 Computer Use 混合控制面见 [ADR 157](knowledge/decisions/157-computer-use-hybrid-cua-driver-and-peer-control-plane.md)（Accepted）。它只增加 OS 像素路径，网页执行仍回 ADR 149。
+
+会话区渲染 2.0 见 [ADR 158](knowledge/decisions/158-conversation-rendering-2-0-inline-sandbox-html-and-100x-streaming.md)（Accepted，Item #236）。它是会话区四层渲染、内联沙箱 HTML/SVG、Mermaid/KaTeX 与流式性能的唯一权威，并扩展 ADR 134 / 135 / 147 / 148 的桌面呈现与右侧画布。架构已定案，Phase 1/2/3 的代码实现与发版验收未完成。内联 HTML 沙箱只允许 `sandbox="allow-scripts"`，不得放开 `allow-same-origin`，不得访问网络、宿主 IPC 或 `file://`。审批、提问、停止和其它权限决策卡由 Desktop / iOS / Android 原生绘制，不得塞进 HTML 沙箱。下一可用 ADR 编号见图谱，当前从 159+ 顺延。
 
 ADR 目录见 [决策入口](knowledge/decisions/README.md)与 [ADR 文档图谱](knowledge/decisions/00-adr-map.md)。
 
