@@ -1,7 +1,7 @@
 # ADR 文档图谱
 
 创建时间：2026-11-06
-最后更新：2026-12-07（第 2 批：ADR 46 与 59-browser 页头转入部分取代，页头分桶改为 Accepted 114、部分取代 15。第 1 批记录仍有效：补 35、62、63、70、71 的部分取代名单；浏览器组改按 ADR 149；ADR 126 写入遗留占用宿主自收口。同日既有记录：Item #194 Wave B2.5 细化 ADR 155 D3；Item #218 `e3269` 修订 ADR 150 D3、154 D1/D3/D4、155 D4）
+最后更新：2026-12-07（第 3 批：增加八域现行单一入口。页头分桶仍为 Accepted 114、部分取代 15，合计 145。第 2 批：ADR 46 与 59-browser 转入部分取代。第 1 批记录仍有效。同日既有记录：Item #194 Wave B2.5 细化 ADR 155 D3；Item #218 `e3269` 修订 ADR 150 D3、154 D1/D3/D4、155 D4）
 
 > 这是 `knowledge/decisions/` 的索引，不是一条新的架构决定。
 > 2026-11-15 全量跨 ADR 对齐以 `7600b00` / `923fb71` 为历史基线；原生 CLI 与现行双宿主决策已纳入下列目录。
@@ -25,7 +25,22 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 | 产品 | `design/product/`、`design/visual/` | 路线和版本计划。方向以 [peer-product-alignment.md](../../design/product/peer-product-alignment.md) 为准 |
 | 执行与现场 | `playbook/`、`knowledge/experience/` | 怎么落地、怎么回归、出过什么问题 |
 
-决策目录内部不再按主题分文件夹。编号大致按写入时间排列。读某一条时，先看文件名，再看页头状态，再看文末「后续」。
+决策目录内部不再按主题分文件夹。编号大致按写入时间排列。读某一条时，先看文件名，再看页头状态，再看文末「后续」。同一主题先读下表的现行入口，再读旧篇里被点名保留的条款。
+
+## 现行单一权威入口（按主题域）
+
+这张表只标现行先读哪一篇。它不新开决策，也不把未发布的实现写成已上线。旧篇链接仍在下面的目录里。
+
+| 主题域 | 现行单一入口 | 旧篇怎么读 |
+|---|---|---|
+| Claim、停止义务与遗留恢复 | 先读 [ADR 126](126-execution-resource-claim-closure-and-unknown-retention.md) 与 [ADR 127](127-unknown-outcome-reconciliation-and-delegated-resolution.md)。2026-12-07：已死、无活句柄且 `unknownCalls` 为空的 legacy / unproven 占用由宿主自收口。含未知副作用或无法排除活句柄的占用走受控闭包，Item #221 只作该兜底入口。 | [ADR 124](124-legacy-stop-obligation-controlled-resolution.md) 只留「不展示待核实」。[ADR 116](116-session-control-and-resource-settlement.md) 只留停稳回执。[ADR 119](119-user-stop-cognition-admission-and-settlement.md) 仍是 Proposed，不是现行契约。 |
+| 浏览器与桌面操控 | 网页执行面以 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 的 Rust 受限 CDP 为准。OS 像素操控只见 [ADR 157](157-computer-use-hybrid-cua-driver-and-peer-control-plane.md)，网页仍回 ADR 149。 | [ADR 40](40-embedded-browser-and-agent-control.md)、[46](46-conversation-bound-browser-tabs.md)、[59-browser](59-browser-panel-reveal-capability.md)、[66](66-browser-headless-fallback-execution.md)、[70](70-l1-browser-action-surface.md)、[71](71-l2-playwright-external-browser.md)、[72](72-l1-default-web-entry.md) 只作历史。 |
+| 记忆体系 | [ADR 140](140-bot-layered-readable-memory-and-long-term-governance.md) v3：可读 Markdown 真源，达阈值后须用户确认。来源隔离见 [ADR 151](151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md)。 | [ADR 81](81-project-agent-memory-system.md) 只作历史。[ADR 123](123-main-bot-unnoticed-memory.md) 仍是 Proposed。 |
+| 多 Runtime、引擎生命周期与双宿主 | 引擎锁定、显式交接、设置分设和异构 Worker 以 [ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) 为准。Harness 准入与用量以 [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) 和 [ADR 153](153-unified-model-pricing-catalog-and-ledger.md) 为准。Rust Core 双宿主终局以 [终局 ADR 133](133-unified-rust-core-and-dual-host-architecture.md) 为准。 | [ADR 135](135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md) 不再单独发明执行引擎切换规则。 |
+| 桌面端 IA、Classic Shell 与 Matter 薄账本 | 壳层与设置中心以 [ADR 148](148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 和 ADR 154 D3 为准。桌面 Classic Shell 退役以 [ADR 85](85-project-agent-hosts-inputs-and-surfaces.md) Item #187 为准。Matter 薄账本以 [ADR 147](147-unified-matter-dossier-default-intake-and-verified-closure.md) 和 [ADR 141](141-bot-matter-brief-work-panel-and-thread-architecture.md) Item #215 为准。 | [ADR 67](67-task-shell-workbench-radar.md) 只留经典壳对照。 |
+| 执行事实与产物归属 | [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本)：事实下沉到会话 `conversations/<id>.jsonl` 与 Plan/Matter 宿主结算。Hook 短收据见 [ADR 156](156-os-level-execution-sandbox-and-deterministic-hooks.md)。 | 不得恢复全局 `evidence-index.jsonl`。[ADR 63](63-user-artifact-evidence-boundary.md) 只留「用户产物不由模型自述产生」。 |
+| 定时调度与守望 | 用户与 Bot 定时日程的唯一写者是 [ADR 148 D7](148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 与 [ADR 152 D3](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d3--bot-原生定时任务) 的 Rust Daemon Routine。 | [ADR 82](82-project-objectives-and-watches.md) 的 Watch 只观察和唤醒，不另立执行链。[ADR 62](62-automation-runtime-boundary.md) 只作历史。 |
+| 远程访问与原生移动端 | [ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md)：原生 iOS / Android、共享 Rust 客户端内核、零信任多宿主机。已配对原生端可以远程查看、派发、审批和停止，最终 CAS 在宿主机 Daemon。Mobile PWA 与 WebView 套壳已否决。 | [ADR 74](74-deployment-surfaces-and-local-storage.md) 只管本机数据根，以及 Gateway 不是执行真源。未配对旧远程网页仍不能批准。 |
 
 ## 编号
 
