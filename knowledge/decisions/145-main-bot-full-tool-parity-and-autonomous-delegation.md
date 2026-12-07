@@ -8,7 +8,7 @@
 
 最后更新：2026-12-07（浏览器投影改按 ADR 149；远程审批限制收窄为未配对旧远程网页，已配对原生移动端按 ADR 155）
 
-状态：Accepted（项目主人在 Item #127 `e1621` 接受主 Bot 工具权限平等、自主分流及工程和体验护栏。Peer-Agent 分期实现、合流和发布验收另记）
+状态：Accepted（项目主人在 Item #127 `e1621` 接受主 Bot 工具权限平等、自主分流及工程和体验护栏。Peer-Agent 分期实现、合流和发布验收另记）。局部修订范围：浏览器投影准入按 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)；未配对旧远程网页不能批准，已配对原生移动端的审批和停止按 [ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md)。D1–D6 的主 Bot 全量工具与自主分流仍以本文为准。
 
 级别：A（工具投影、权限、Evidence、执行归属、资源 Claim 与 System Context）。包含 B 级宿主接线与 C 级呈现。
 

@@ -56,10 +56,10 @@ Capability Provider
 
 - 模型 **不** 看到 `playwright_*`、`cdp_*` 或任意 CDP command。
 - 不把 Playwright API 投影成工具。locator / auto-wait / download 事件留在 Adapter 内。
-- 现有 L1 `browser_*` 保持兼容；不一次性迁移工具面。
-- CLI 继续诚实投影：可视浏览器（含 L2）为 Desktop 专属，不适用 CLI。
+- ~~现有 L1 `browser_*` 保持兼容；不一次性迁移工具面。~~
+- ~~CLI 继续诚实投影：可视浏览器（含 L2）为 Desktop 专属，不适用 CLI。~~
 
-新增的 L2 专属动作（download 确认、dialog 处理、选 page/context）可以是新 capability，但仍走同一主链，并登记进显式 Desktop-only 契约列表（与 ADR 70 同一纪律：禁止 `browser_` 前缀通配）。
+~~新增的 L2 专属动作仍登记进显式 Desktop-only 契约列表。~~ 工具是否投影、持久 Profile 与受控 Attach 以 ADR 149 的 Rust 受限 CDP 为准，不把可视浏览器写成 Desktop-only 现行扩张。
 
 ### 决策二：目标来源只有三类，禁止静默 attach
 
@@ -155,7 +155,7 @@ dialog：
 ## 后果
 
 - ~~网页任务默认仍是 L1；L2 是显式环境。~~ 默认路由以 ADR 149 为准。
-- 实现后 Desktop-only 契约可能增加 L2 专属 capability（选环境、download、dialog）；必须显式登记，不能靠前缀。
+- ~~实现后 Desktop-only 契约可能增加 L2 专属 capability；必须显式登记。~~ 投影以 ADR 149 为准。
 - 需要独立 Chromium 分发或复用 Playwright 的 browser 下载；体积与更新策略在实现 ADR/切片里定，不在本决策展开。
 - 持久 Peer-managed profile 会保存登录态：这是产品价值，也是泄露面；目录权限、备份、删除必须进实现清单。
 
@@ -169,7 +169,7 @@ dialog：
 
 ## 实现进度
 
-第一刀已落地（Desktop-only）：
+~~第一刀已落地（Desktop-only）：~~ 该切片只保留历史，不表示可视浏览器仍只属于 Desktop。
 
 1. `ExternalBrowserAdapter`：temporary Peer-managed profile；conversation 绑定；`open` / `close` 启停销毁。
 2. 独立工具面 `browser_external_*` → `local.web.external.*`，**不**把 L1 `browser_*` 路由进 Playwright。

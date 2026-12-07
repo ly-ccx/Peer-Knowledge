@@ -5,7 +5,7 @@
 
 ## 状态
 
-Accepted（2026-09-26，P0-2）。Partially Superseded by [ADR 145](145-main-bot-full-tool-parity-and-autonomous-delegation.md)：仅前置结论 1–2 与决策 2 的只读硬上限、以及「能力不够就强制 `spawn_session`」。其余委托模型仍以本文为准。2026-09-26 页头里的开工状态句只描述当时记录，不表示 2026-12-07 的实施或发布事实。
+Accepted（2026-09-26，P0-2）。局部修订范围：仅前置结论 1–2 与决策 2，由 [ADR 145](145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1–D3 取代只读硬上限和「能力不够就强制 `spawn_session`」。其余委托模型仍以本文为准，本篇不整篇作废。2026-09-26 页头里的开工状态句只描述当时记录，不表示 2026-12-07 的实施或发布事实。
 
 落地修订见 ADR 85：宿主租约与持久输入队列、待批准持久化与 `stale` 恢复、系统通知只来自送达策略、后台任务不投影 L1 内嵌浏览器。落地版本为 0.1.0（`design/product/v0.1.0-release-plan.md`）。
 

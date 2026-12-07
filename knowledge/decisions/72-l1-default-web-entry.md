@@ -97,7 +97,7 @@ L1 接得住的上限：Workbench 内、Peer 分区、当前 conversation 的网
 
 ### 决策四：后续实现顺序
 
-本 ADR 落地后的代码切片按这个顺序，不得颠倒成「先把默认切到 Playwright」：
+~~本 ADR 落地后的代码切片按这个顺序，不得颠倒成「先把默认切到 Playwright」：~~ 下面四步只保留历史。现行默认路由以 ADR 149 为准，不继续补 L1，也不把 headless 降级写成现行 L1。
 
 1. **投影与提示**：网页任务默认只强调 `browser_*`；L2 不得在系统提示里被写成常规网页入口。**已落地**：`runtime.web-entry` Context Source + `browser_external_open` 提示降权。尚未从模型可见列表删除 L2。
 2. **L1 正确性**：locator（text / role / nth）、等待补全（enabled / 遮挡 / stale）、减少纯几何中心点击、真机 Retina+缩放验收。**部分落地**：`browser_click` / `browser_type` / `browser_hover` 已可按 `role`/`name`、可见文字 `hasText`、`testid` 定位，并用 0 起 `nth` 消歧；动手前等待几何稳定、enabled、未被挡住、节点仍在，超时仍不可点则失败。真机 Retina+缩放验收仍属后续切片。
@@ -109,7 +109,7 @@ L1 接得住的上限：Workbench 内、Peer 分区、当前 conversation 的网
 - 用户与 Agent 共同观看同一页面，授权和停止路径更短。
 - L1 缺口不能再靠「去开 L2」回避；点不准必须继续修执行器。
 - L2 代码可以保留，但产品叙事从「第二套默认浏览器」改为「显式独立环境」。
-- CLI/TUI 仍无可见 webview；Desktop-only 契约与 parity 排除列表不变（ADR 70 / 71）。headless 降级仍是 L1，不是 L2。
+- ~~CLI/TUI 仍无可见 webview；Desktop-only 契约与 parity 排除列表不变（ADR 70 / 71）。headless 降级仍是 L1，不是 L2。~~ 投影与后台执行以 ADR 149 为准。
 
 ## 不做（Non-goals）
 
@@ -128,9 +128,9 @@ L1 接得住的上限：Workbench 内、Peer 分区、当前 conversation 的网
 
 - ADR 40 内嵌浏览器与 Agent 直控
 - ADR 46 会话绑定标签与 `persist:peer-browser`
-- [ADR 59 面板 reveal](59-browser-panel-reveal-capability.md)（经典前台 reveal/ack；已由 ADR 66 / 85 收窄）
-- ADR 66 headless 降级（仍属 L1）
-- ADR 70 L1 动作面
-- ADR 71 L2 Playwright 安全模型（L2 仍有效，但不再是默认入口）
+- [ADR 59 面板 reveal](59-browser-panel-reveal-capability.md)（旧 reveal 路径只保留历史，显式查看以 ADR 149 为准）
+- ~~ADR 66 headless 降级（仍属 L1）~~
+- ADR 70 的四动作语义可作历史基线，投影以 ADR 149 为准
+- ~~ADR 71：L2 仍有效，但不再是默认入口~~ Playwright 第一刀只保留历史
 - `knowledge/architecture/computer-use-capability-ladder.md` §5.1 / §5.2
 - `knowledge/architecture/browser-capability-gap.md`
