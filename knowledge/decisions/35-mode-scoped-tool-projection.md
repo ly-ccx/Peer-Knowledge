@@ -2,11 +2,11 @@
 
 ## Status
 
-Implemented locally on 2026-06-18.
+Partially Superseded by [ADR 145](145-main-bot-full-tool-parity-and-autonomous-delegation.md)。主 Bot（`project_agent`）的工具投影以 ADR 145 D1 为准：与当前 Bot 授权等级一致的子 Agent 全量工具权限。只读 `Explorer` / `Verifier` 保留只读白名单上限。
 
-Updated on 2026-07-04 to reflect the later three-mode split (`chat` / `plan` / `goal`) and the runner-only `explorer` profile.
+历史：Implemented locally on 2026-06-18。Updated on 2026-07-04 to reflect the later three-mode split (`chat` / `plan` / `goal`) and the runner-only `explorer` profile。
 
-最后更新：2026-11-15（跨 ADR 对齐：演进为 `(mode × role × host × botAdmission)` 四维投影矩阵，补全 `project_agent` / `explorer` 6 工具 / `verifier` 白名单与 [System Context 架构](../architecture/19-system-prompt-context-architecture.md) 链接）
+最后更新：2026-12-07（`project_agent` 只读白名单改为指向 ADR 145 D1；Explorer / Verifier 白名单保留）
 
 ## Problem
 
@@ -47,10 +47,10 @@ list is materialized.
 
 - Goal/Plan ledger tools (`goal_create_plan`, `goal_update_task`, `goal_get_plan`, `request_explorer`) declare `availableInModes: ['plan', 'goal']`. They are projected in Plan mode for plan-before-execute governance and in Goal mode for self-driven execution tracking.
 - **2026-11-15 对齐扩展（四维投影与严格白名单）**：在 Project Bot 与多宿主运行期（参见 [ADR 80](80-project-agent-delegation-model.md)、[ADR 85](85-project-agent-hosts-inputs-and-surfaces.md)、[ADR 90](90-local-image-capability-and-product-review.md)、[ADR 92](92-scoped-permission-inheritance.md)、[ADR 101](101-bot-owned-access-policy.md)、[ADR 106](106-readonly-git-and-delegation-capability-admission.md)、[ADR 111](111-project-agent-duplex-supervision-and-continuity.md)），Runtime Projection 已由单一 `mode` 过滤演进为 **`(mode × role × host × botAdmission)`** 四维共同决定，遵循同样单链机制：
-  - **`project_agent`（主 Bot，严格白名单）**：仅投影只读本机工具（`list_files`、`read_file`、`search_files`、`batch_search`、`goal_get_plan`、`view_image`、`git_query`）、项目协调/委派/正式回复工具（见 [project-agent-delegation-runtime.md §3](../architecture/project-agent-delegation-runtime.md) 与 ADR 111）、`request_user_input` 与记忆工具（`memory_search`、`memory_remember`、`memory_forget`、`memory_explain`，ADR 81）；明确不投影任何写文件、任意 shell、`goal_create_plan` / `goal_update_task` / `request_explorer`、`web_fetch`、外网搜索或 `browser_*` / `browser_external_*`。
+  - ~~**`project_agent`（主 Bot，严格白名单）**：仅投影只读本机工具（`list_files`、`read_file`、`search_files`、`batch_search`、`goal_get_plan`、`view_image`、`git_query`）、项目协调/委派/正式回复工具，明确不投影任何写文件、任意 shell、`web_fetch`、外网搜索或浏览器工具。~~ **已部分取代。** 主 Bot（`project_agent`）工具投影以 [ADR 145](145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1 为准，与当前 Bot 授权等级一致的子 Agent 全量工具权限，包括已准入的写文件、Shell 与公网工具。短活直做、复杂 / 隔离 / 长时工作委派见 ADR 145 D3。浏览器投影按 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)，不按旧 L1 / L2 白名单一刀切。
   - **`explorer`（只读探查，严格白名单）**：2026-07-04 初版仅允许 `read_file` 与 `search_files`；对齐后续 ADR 90 / 106 / 桌面-CLI 对等基线后，完整 6 工具只读白名单收敛为 `read_file`、`list_files`、`search_files`、`batch_search`、`view_image`（ADR 90）、`git_query`（ADR 106）；写工具、shell、goal 工具与浏览器动作一律 `mode_excluded`（另特定配置允许按 `desktop-cli-local-capability-parity.md` §5 决定 `web_fetch`）。
   - **`verifier`（独立核验，ADR 93 / 103 / 106）**：只投影只读检视（含结构化 `git_query`、`view_image` 及受约束核验/测试检查）与证据输入，不开放源码修改或通用委派，且无工具纯视觉/证据核验路径可收窄至零工具报告。
-- Tools without an `availableInModes` declaration are available by default in normal user-facing modes (`chat` / `plan` / `goal`) for backward compatibility, but are **not** available in `explorer` or `project_agent`（strict allowlist profiles）.
+- Tools without an `availableInModes` declaration are available by default in normal user-facing modes (`chat` / `plan` / `goal`) for backward compatibility, but are **not** available in `explorer`（strict allowlist）。~~or `project_agent`（strict allowlist profiles）~~ `project_agent` 不再使用这条只读严格白名单，投影以 ADR 145 D1 为准。
 
 The mode is threaded `sendMessage(mode) → buildRuntimeTools(mode) →
 createRuntimeToolProjection(mode) → createRuntimeProjectionFromToolRegistry(mode)`.

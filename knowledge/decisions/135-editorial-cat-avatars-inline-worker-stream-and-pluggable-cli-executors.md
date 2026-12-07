@@ -5,7 +5,7 @@
 > **2026-11-29 ADR 140 契约对齐。** §3 的 Bot 抽屉内接入记忆四区和 ReplyContext 定位。§4 的可插拔执行器保持各自授权和事实边界，ADR 140 的 `DelegatedWorkContext` 快照只覆盖原生 Worker。外部 CLI 记忆交接须单独定案。[ADR 140 §3.4](./140-bot-layered-readable-memory-and-long-term-governance.md#34-原生-worker-快照消费与撤销穿透) · [§3.6](./140-bot-layered-readable-memory-and-long-term-governance.md#36-desktop-治理定位与真实可观测性)
 
 创建时间：2026-11-25  
-最后更新：2026-12-05（ADR 152 修订执行事实来源；既有实施与验收见正文）
+最后更新：2026-12-07（§4 图与核验闭环去掉现行 `EvidenceIndexStore` 落点，改记会话或 Plan/Matter 宿主结算。整篇仍为 Accepted）
 状态：Accepted（阶段 1 桌面端视觉、侧栏与内联任务流体验授权立即实施；阶段 2–4 多 CLI 执行器适配按本 ADR 架构边界分期落地，代码实施与发布验收另记）  
 级别：A（产品核心视觉身份、Bot ↔ Worker 跨区域流转契约、Rust Core Control Plane 与外部 Coding Agent CLI 执行器隔离与核验边界）  
 关联：
@@ -143,7 +143,7 @@ SVG 落点、兼容往返与验收见[工程实施文档](../specifications/adr-
 │ • Main Bot 对话、项目记忆 (MemoryStore)、持久目标 (ObjectiveStore)        │
 │ • 并发调度与槽位管理 (ExecutionScheduler)、Git Worktree 隔离 (Worktree)    │
 │ • 权限审批真源 (ApprovalStore / PolicyStore)                              │
-│ • 独立事实核验与证据链 (Verifier + EvidenceIndexStore + Acceptance)       │
+│ • 独立事实核验 (Verifier + 会话/Plan/Matter 宿主结算 + Acceptance)        │
 └───────────────────────────────┬───────────────────────────────────────────┘
                                 │  Rust Trait: WorkerExecutor (零 unsafe)
        ┌────────────────────────┼────────────────────────┬──────────────────┐
@@ -165,7 +165,7 @@ Peer Rust Core 也通过共享原生工具、权限与结算接缝执行主 Bot 
    - 不支持细粒度实时回调的 CLI，必须按当前 Bot/Task 的 `LocalAccessLevel` 映射为对应沙箱/只读参数，严禁默认透传 `--dangerously-skip-permissions` 等无限制提权标志；
    - 仅向子进程注入该执行器运行所需的最小环境变量，禁止批量透传 Peer Vault 中其它渠道密钥。
 4. **统一核验闭环（不可信任外部 CLI 自报成功）**：
-   - 外部 CLI 退出后交回的文本与产物，**一律与 Peer Native Worker 同等进入 `SessionSupervisor` 的 `finish_verifier_run` 与 `EvidenceIndexStore`**；
+   - 外部 CLI 退出后交回的文本与产物，**一律与 Peer Native Worker 同等进入 `SessionSupervisor` 的 `finish_verifier_run`，并写入所属会话或 Plan/Matter 的宿主结算**。~~进入 `EvidenceIndexStore`。~~ 不恢复全局 Evidence 账本（ADR 152 D1）；
    - 核验器基于真实工作树差异、构建/测试输出与产物证据给出通过/失败结论，确保所有执行器共享同一质量门槛与重验流程。
 
 2026-12-02 衔接：Rust 控制面按 [ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 核验仓库、基线和实际 worktree，统一向 Runtime 传递绑定，并在准备未通过时阻塞。外部 CLI 写任务的强制隔离、权限桥接、子进程控制和核验闭环继续适用。

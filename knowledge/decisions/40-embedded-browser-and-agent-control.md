@@ -4,14 +4,14 @@
 
 ## Status
 
-Accepted（2026-06-25 M1/M2 本地落地并后续由 [ADR 46](46-conversation-bound-browser-tabs.md)、[ADR 59-browser](59-browser-panel-reveal-capability.md)、[ADR 70](70-l1-browser-action-surface.md)、[ADR 72](72-l1-default-web-entry.md) 扩展会话绑定、reveal 通知、动作面与默认策略；注意按 [ADR 71](71-l2-playwright-external-browser.md) / [ADR 85](85-project-agent-hosts-inputs-and-surfaces.md)，0.1.0 Project Bot 的后台 `work_session` 已剥离 `browser_*` L1 工具并固定改用 L2 受控 Playwright + [ADR 38](38-web-search-fetch-provider.md) `web_fetch`）。
+Partially Superseded by [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。执行与默认路由以 ADR 149 的 Rust 受限 CDP 为准，按前台可见、后台受管、用户点选 Attach 分目标。~~0.1.0 Project Bot 的后台 `work_session` 已剥离 `browser_*` L1 工具并固定改用 L2 受控 Playwright。~~ Playwright 与 L1 `browser_*` 默认路由只保留历史。会话绑定、权限与同页可信 owner 的背景仍可阅读。历史接受记录：2026-06-25 M1/M2 本地落地，后由 ADR 46、59-browser、70、72 扩展。
 
 本特性新增了一条 runtime 能力链路（`local.web.control.*` capability + provider +
 工具投影），属 `AGENTS.md` 定义的 A 级变更范畴；代码改动一律在 `peer_agent` 仓，
 本知识库仅作可追溯记录。
 
 - 创建时间：2026-06-25
-- 最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（规范标注 Accepted 并标明 L1 在经典会话／独立浏览窗口与后台 `work_session` 间的适用边界）
+- 最后更新：2026-12-07（状态改为 Partially Superseded by ADR 149，划掉 Project Bot 固定 L2 Playwright）。原记录 2026-12-03（衔接 ADR 149）。原记录 2026-11-15
 
 ## Context
 

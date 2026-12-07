@@ -3,11 +3,11 @@
 > **2026-12-03 · Browser Use 2.0**　决策一至六中四动作的宿主及实现。scroll/hover 各自独立，key/drag 进入高风险 interact 的具名变体。保留分动作 schema、键白名单、跨 frame 安全失败与脱敏审计。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
 
 创建时间：2026-09-01
-最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（明确引用消歧为 [ADR 59-browser](59-browser-panel-reveal-capability.md)）
+最后更新：2026-12-07（状态改为 Partially Superseded by ADR 149）
 
 ## 状态
 
-Accepted。P1a（hover + scroll）与 P1b（key + drag）均已在 `peer_agent` 落地。
+Partially Superseded by [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。四个 `browser_*` 动作的执行面改按 ADR 149 的 Rust CDP，不再把 L1 内嵌 webview 动作扩张当作现行默认。历史记录：P1a（hover + scroll）与 P1b（key + drag）曾在 `peer_agent` 落地，不表示该执行面仍是现行入口。
 
 ## 级别
 

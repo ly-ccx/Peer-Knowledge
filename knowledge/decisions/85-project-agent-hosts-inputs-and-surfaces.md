@@ -5,13 +5,13 @@
 > **2026-11-29 ADR 140 契约对齐。** 决策 6–8 的注册表、档案及远程范围继续适用。Bot 记忆目录改用 ADR 140 v2 的 Markdown 真源、派生索引和设备治理分类，统一合并全局设置与项目档案的有效策略。决策 11 在记忆档案范围以 RC.46 无损接纳、单根单写者和隔离兼容导出为准。经典会话 JSONL 与远程范围沿现有契约。[ADR 140 §3.1](./140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源) · [§5.1](./140-bot-layered-readable-memory-and-long-term-governance.md#51-rc46-零损接纳与回退保护)
 
 创建时间：2026-09-26
-最后更新：2026-12-06（Item #187 桌面经典壳层退役）。原记录 2026-12-03（衔接 ADR 149）。原记录 2026-12-03（关联 ADR 146）。原记录 2026-12-02（Item #108 修订决策 1、2、13 与诊断导出，明确耐久交付、受阻和跨端投影。ADR 145 衔接直接回合工具、审批和停止。2026-12-01 退役快速会话。既有 ADR 140 记忆、网页隔离与 ADR 87 展示交接见对应条款）
+最后更新：2026-12-07（决策 5 改按 ADR 149 Rust CDP；决策 3 与「不做什么」由 ADR 155 修订原生移动端远程批准。原记录 2026-12-06 Item #187 桌面经典壳层退役）
 
 **内置全局 Bot。** [ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) D1–D2 / D6 补充同一 Core 的引导、生命周期保护、共享设置与 Desktop/Native TUI 入口，沿本 ADR 的宿主租约、审批与恢复边界。
 
 ## 状态
 
-Accepted（2026-09-26，P0-2。2026-12-01 项目主人确认 Item #92，退役范围见[修订决议](#2026-12-01-退役快速会话)，代码实施与发布验收另记）。四项选择维持：受管文件夹 `~/Peer/<名字>/`；远程可看、可发消息，批准只在电脑上；桌面与 TUI 用宿主租约；未归属旧会话进「我 → 历史对话」。
+Accepted（2026-09-26，P0-2。2026-12-01 项目主人确认 Item #92，退役范围见[修订决议](#2026-12-01-退役快速会话)，代码实施与发布验收另记）。Amended by [ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md)：已配对的原生 iOS / Android 按 ADR 155 支持远程查看、派发、审批与停止，最终 CAS 授权仍在宿主机 Daemon。~~批准只在电脑上。~~ 未配对的旧远程网页仍不能批准。四项选择中仍然维持的是：受管文件夹 `~/Peer/<名字>/`；桌面与 TUI 用宿主租约；未归属旧会话进「我 → 历史对话」。
 
 时限按本文执行，不另开一轮：租约心跳 5 秒、20 秒未心跳视为失效；同一项目的事件 2 秒合并成一次唤醒；`stale` 批准不自动重放，用户点「批准并继续」后只对同一 `capabilityId + argsDigest` 放行一次，30 分钟内有效。
 
@@ -63,11 +63,11 @@ A 级。新增跨进程运行边界（宿主租约、持久输入队列、持久
 3. **待批准项持久化。** 任务里需要用户批准的请求写成 `PendingApproval { approvalId, workspaceId, sessionId, planId, toolCallId, streamId, capabilityId, summary, riskLevel, argsDigest, createdAt, state }`，存 `project-runtime/<workspaceId>/approvals.jsonl`。
    - 执行仍由内存中的 permission-gate 负责；持久记录是事实与展示来源。
    - 回合所在的流已经不在（重启、崩溃、中断）时，记录转为 `stale`；用户批准 `stale` 项时，按 ADR 73 恢复该任务，并附带只对同一 `capabilityId + argsDigest` 生效一次的授权。
-   - 0.1.0 只接受本机决策：桌面主进程与作为宿主的本机 TUI。远程入口只显示「需要在电脑上批准」。
+   - ~~0.1.0 只接受本机决策：桌面主进程与作为宿主的本机 TUI。远程入口只显示「需要在电脑上批准」。~~ **Amended by ADR 155。** 未配对的旧远程网页仍只显示「需要在电脑上批准」。已配对的原生 iOS / Android 可以查看、派发、审批和停止；最终 CAS 授权仍在宿主机 Daemon，不把移动端写成第二套授权真源。
    - Explorer / Verifier 等没有审批人的临时回合：遇到需要询问的权限时立即拒绝，原因 `ephemeral_no_approver`，不再挂起。
    - **2026-12-02 直接回合补充。** [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D2 扩展同一 `ApprovalStore` 权威记录和本机决定入口。主聊天与 Matter 审批按 `workspaceId + conversationId + turnId + toolCallId` 归属，`planId/sessionId` 为 `null`。按真实 turn/run 与 `argsDigest` 恢复未派发调用，已派发或未知结果对账。沿决策 1–2 在有效租约下复核并让出切片，其他线程可继续。
 4. **系统通知只来自送达策略。** 机器人模式下，任务的 GoalPlan 状态跃迁不再直接触发系统通知（`task-notification-broker` 跳过 `role: work_session` 的计划）；系统通知只在 `decideSurfacing` 判定为 `interrupt` 时发出。托盘角标等于所有机器人「需要你」之和。
-5. **后台任务不投影内嵌浏览器。** 主 Bot 可调用当前获准并实际投影的 Web 与适配能力（[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1）。`work_session` 回合的工具投影剥离 L1 内嵌浏览器操控 `browser_*`（它依赖可见的 Workbench `<webview>`），需要网页读取或浏览器自动化时使用 **L2 Playwright 外部浏览器（`browser_external_*`，[ADR 71](71-l2-playwright-external-browser.md)）+ `web_fetch`（[ADR 38](38-web-search-fetch-provider.md)）** 并通过链接/截图产物交回结果。桌面预览截图与视觉复核在主进程执行，保留。L1 `BrowserSession`（`browser_*`）仅用于用户显式打开的右侧资源窗口网页标签、独立浏览器窗口（[ADR 109](109-resource-reference-preview-and-artifact-collaboration.md) / [ADR 125](125-resource-window-directory-tabs.md)）以及前台经典对话。
+5. **浏览器投影以 ADR 149 为准。** 主 Bot 可调用当前获准并实际投影的 Web 与浏览器能力（[ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1，准入按 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)）。~~`work_session` 需要网页读取或浏览器自动化时使用 L2 Playwright 外部浏览器（`browser_external_*`）+ `web_fetch`。~~ 执行面是 Rust 受限 CDP，按前台可见、后台受管、用户点选 Attach 分目标，不固定 L1 webview，也不固定 L2 Playwright。`web_fetch` 仍是纯 HTTP 路径。桌面预览截图与视觉复核在主进程执行，保留。用户显式打开的资源窗口可以承载可见目标（[ADR 109](109-resource-reference-preview-and-artifact-collaboration.md) / [ADR 125](125-resource-window-directory-tabs.md)），但不是另一套默认引擎。
 6. **`workspaceId` 是唯一的项目身份，本机与远程共用。**
    - 真源是 `projects/registry.json`（`DATA_STORE_ENTRIES.projects`，scope：portable）：`[{ workspaceId, path, createdAt, previousPaths[] }]`。`settings.workspaces[].id` 只是缓存。
    - 读取时缺 id：先按 path 在注册表里找，找不到才生成。这样旧版本写回设置丢掉 id 之后，再升级也能拿回原来的 id。
@@ -124,7 +124,7 @@ A 级。新增跨进程运行边界（宿主租约、持久输入队列、持久
 
 ## 不做什么
 
-- 不做远程批准、远程附件、网关离线排队。
+- ~~不做远程批准。~~ **Amended by ADR 155。** 未配对的旧远程网页仍不做批准。已配对的原生 iOS / Android 可以远程查看、派发、审批和停止，最终 CAS 授权仍在宿主机 Daemon。仍不做旧远程网页附件与网关离线排队。
 - 不做两端同时运行同一项目，也不静默抢占租约（心跳过期除外）。
 - 不把机器人档案或记忆写进 `settings.json`。
 - 不在后台任务里驱动用户眼前的内嵌浏览器。

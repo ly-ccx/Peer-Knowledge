@@ -1,11 +1,11 @@
 # 80. 项目代理委托模型：一个项目一个代理，任务由代理开出
 
 创建时间：2026-09-24
-最后更新：2026-12-02（ADR 145 修订主 Bot 直接执行。2026-10-10 ADR 91 补充自主协调、目标修订与取消重派）
+最后更新：2026-12-07（划掉前置结论 1–2 与决策 2 的只读硬上限和强制委派，现行主 Bot 能力指向 ADR 145 D1–D3）
 
 ## 状态
 
-Accepted（2026-09-26，P0-2）。实现未开工。
+Accepted（2026-09-26，P0-2）。Partially Superseded by [ADR 145](145-main-bot-full-tool-parity-and-autonomous-delegation.md)：仅前置结论 1–2 与决策 2 的只读硬上限、以及「能力不够就强制 `spawn_session`」。其余委托模型仍以本文为准。2026-09-26 页头里的开工状态句只描述当时记录，不表示 2026-12-07 的实施或发布事实。
 
 落地修订见 ADR 85：宿主租约与持久输入队列、待批准持久化与 `stale` 恢复、系统通知只来自送达策略、后台任务不投影 L1 内嵌浏览器。落地版本为 0.1.0（`design/product/v0.1.0-release-plan.md`）。
 
@@ -15,8 +15,8 @@ Accepted（2026-09-26，P0-2）。实现未开工。
 
 评审关闭了运行时契约 §13 与分层文档 §13 里和本 ADR 有关的点，结论如下。与任务卡冲突时以任务卡为准。
 
-1. **只读范围。** 代理白名单含本机只读文件工具（`list_files`、`read_file`、`search_files`、`batch_search`）。2026-10-23 [ADR106](106-readonly-git-and-delegation-capability-admission.md) 增补结构化 `git_query`，不开放任意 shell，也不改变 Full 不覆盖角色闸。`web_fetch` 与外网搜索不进白名单；需要上网的事开任务。
-2. **能力不够就开任务。** 只读工具答不了的问题，代理直接 `spawn_session`，不先问「要不要开任务」。仍须确认的只有：签收策略判为 `confirm` 的结果、空白机器人建 README、不可逆操作、需要你批准的权限。
+1. ~~**只读范围。** 代理白名单含本机只读文件工具。不开放任意 shell。`web_fetch` 与外网搜索不进白名单；需要上网的事开任务。~~ **已部分取代。** 主 Bot 工具以 [ADR 145](145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1 为准，与当前 Bot 授权等级一致的全量工具，包括已准入的写文件、Shell 与公网工具。只读上限只留给 Explorer 与只读 Worker。结构化 `git_query` 仍见 [ADR 106](106-readonly-git-and-delegation-capability-admission.md)。Full 不覆盖角色闸。
+2. ~~**能力不够就开任务。** 只读工具答不了的问题，代理直接 `spawn_session`，不先问「要不要开任务」。~~ **已部分取代。** 短活直做；复杂、隔离或长时工作才委派，见 ADR 145 D3。仍须确认的只有：签收策略判为 `confirm` 的结果、空白机器人建 README、不可逆操作、需要你批准的权限。
 3. **不碰 Goal 工具。** 代理不调用 `goal_*` 与 `request_user_input`。查任务用 `list_sessions` / `get_session`，问用户用 `post_reply` 的问题卡。任务回合仍用 `request_user_input`。
 4. **编排。** 单线程 actor，用户消息抢占唤醒回合。`spawn_session` 结构化建 GoalPlan，任务里不再跑 intake。
 5. **调度。** 模型回合与任务条数是两件事：全局同时最多 4 个 Provider 回合；每个项目同时最多 1 条原地写任务 + 2 条只读任务，worktree 里的写任务不占原地写槽。事件 2 秒合并。非用户唤醒最短间隔 30 秒。熔断按 B4-07：代理回合连续失败 5 次后停 10 分钟。
@@ -72,7 +72,7 @@ A 级。改变用户的对话对象、任务的创建者、能力暴露（新增
 ## 决策
 
 1. **每个项目（Workspace）有且只有一个项目代理。** 项目代理是一条常驻对话，是用户在该项目里的唯一默认对话对象。不做「总管 + 多个专职代理」的团队结构；专职角色以后做成任务模板，不做成第二个常驻代理。
-2. **原决策：项目代理只读 + 调度。**（主 Bot 能力与执行条件现见 [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1–D4。） 它可以读文件、搜索、查看任务状态、向用户提问、开任务、给任务追加指令、取消任务、开临时只读调研子 agent。它不能写文件、跑 Shell、调用有副作用的 MCP / 浏览器动作。这个限制在 Runtime Projection 层强制（`project_agent` 模式严格白名单），不靠 prompt。
+2. **主 Bot 全量工具与分流。** ~~原决策：项目代理只读 + 调度。它不能写文件、跑 Shell、调用有副作用的 MCP / 浏览器动作。这个限制在 Runtime Projection 层强制（`project_agent` 模式严格白名单），不靠 prompt。~~ 现行规则见 [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1–D3：主 Bot 拥有与当前授权等级一致的全量工具；短活在真实回合直做；复杂、隔离或长时工作才 `spawn_session`。只读 Explorer / 只读 Worker 仍保持只读上限。它可以读文件、搜索、查看任务状态、向用户提问、开任务、给任务追加指令、取消任务。投影在 Runtime Projection 层按 ADR 145 执行，不靠 prompt 假装只读。
 3. **任务由项目代理开出。** 代理调用 `spawn_session` 开出的子会话就是现有意义上的「任务」：一条 Conversation 载体 + 一份 GoalPlan + 可选任务分支 / worktree，由现有 Goal Runner 推进。验收、关闭闸门、Git 交回全部不变。
 4. **用户可以直接进入某条任务介入。** 默认经过项目代理沟通；需要时可以点进任务，在任务里直接发消息。介入走任务自己的对话与 Goal 生命周期，不新开通道。
 5. **嵌套深度固定为三层。** 项目代理 → 任务 → 任务内临时子 agent（Explorer / Verifier / 以后的 Implementer）。任务不能再开任务；临时子 agent 不能再开任何东西。项目代理自己开的临时子 agent 只能只读。

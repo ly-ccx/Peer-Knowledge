@@ -1,19 +1,22 @@
 # ADR 126：执行资源 claim 的受控闭包、unknown 保留与隔离逃生
 
 创建时间：2026-11-09
-最后更新：2026-11-15（正式转为 Accepted，与 ADR 127 配套生效；对齐克隆交回边界与格式门槛说明；2026-11-09 曾由 ADR 125 改号为 ADR 126）
-状态：Accepted（2026-11-15 用户确认与 ADR 127 一并转为正式接受契约；源码实施与发布验收按实际候选证据另记）
+最后更新：2026-12-07（主人裁定两类遗留占用：空未知且无活句柄的 legacy / unproven 死占用由宿主自收口；含未知副作用或无法排除活句柄的占用保持受控闭包。Item #221 受阻回复只作后一类的兜底入口。源码实施与发布验收仍按实际候选另记）
+状态：Accepted（2026-11-15 用户确认与 ADR 127 一并转为正式接受契约；2026-12-07 修订遗留占用的人工门。源码实施与发布验收按实际候选证据另记，本文不把 Peer-Agent PR #580 写成已发布）
 级别：A（执行资源、停止/闭包契约、授权与证据边界、持久化格式）；实施包含 B 级宿主/协议/迁移与 C 级界面表达。
 
 2026-11-09 / 2026-11-15：[ADR 127](127-unknown-outcome-reconciliation-and-delegated-resolution.md)（已接受）扩展本文 §5.3 / §5.4 的授权模型（用户按项目 + Bot 主体委托 `ask / bot_verified` 两档收口；原提案的 `auto` 档在评审中取消）；本文的闭包、`RetainedUnknown`、计划镜像、隔离 clone 逃生和证据机制正式生效。
 
 关联：[产品北极星](../../design/product/peer-product-alignment.md)、[架构治理](../architecture/20-architecture-governance.md)、[委托运行时](../architecture/project-agent-delegation-runtime.md)、[人机交互契约](../specifications/peer-human-agent-interaction-contract.md)、ADR [91](91-project-bot-autonomous-coordination.md)、[92](92-scoped-permission-inheritance.md)、[101](101-bot-owned-access-policy.md)、[110](110-follow-up-responsibility-and-current-list.md)、[116](116-session-control-and-resource-settlement.md)、[119](119-user-stop-cognition-admission-and-settlement.md)、[120](120-runtime-facts-disposition-and-resource-wait.md)、[124](124-legacy-stop-obligation-controlled-resolution.md)、[127](127-unknown-outcome-reconciliation-and-delegated-resolution.md)。
 
-本文修正 ADR 116 与 ADR 124 的**永久占用边界**，不推翻它们的其他条款：
+本文修正 ADR 116 与 ADR 124 的**永久占用边界**，不推翻它们的停稳、防重放和不把未知写成成功。2026-12-07 主人裁定与 Item #221、Peer-Agent PR #580 的方向对齐；该裁定是契约，不表示该 PR 已合并或已发布验收。遗留目录占用分两类：
 
-- ADR 116 §6.2/§6.3 的 claim、hold、停稳回执与账本顺序继续有效；区别是“登记进程已死且无活体/句柄”时，unknown 从“目录 hold”改为“RetainedUnknown 记录”，不再永久阻挡同目录的新写入。
-- ADR 124 的授权卡、知悉、跟进退役、死亡证明和 `release_resource` 拒绝规则继续有效；区别是新增一个**逐 claim**的受控闭包动作，并且它只由用户在宿主卡片上确认，不由模型或 `force` 参数触发。
-- ADR 120 的资源等待闭环继续有效；新增“资源等待不得写成 work 终态”的实现要求。
+1. **宿主自收口。** 已证明进程死亡、无活句柄且 `unknownCalls` 为空，包括无登记进程证明的 `legacy_plan` / unproven 死占用。宿主自动收口并释放 claim。不得把这类系统内部遗留占用编成 `user_panel` 审批卡去卡住日常工作。不按时间推断死亡，但也不再因为缺少登记进程证明就强制人工确认。
+2. **受控闭包。** `unknownCalls` 非空，或尚无法排除活句柄 / 活写者。严禁静默丢弃，严禁自动重放或抹除未知副作用。`ask` 档逐条或按每卡 20 条分批出示卡片；用户已预先委托的 `bot_verified` 由宿主核验包络后收口，并写 `RetainedUnknown`。不标成功。Item #221 的受阻回复是这一受控闭包的兜底入口，不是对第 1 类再加一道人工门。`auto` 档保持取消。
+
+- ADR 116 §6.2/§6.3 的 claim、hold、停稳回执与账本顺序继续有效。第 1 类由宿主结清并释放。第 2 类在受控闭包后，unknown 从目录 hold 改为 `RetainedUnknown`，不再永久阻挡同目录的新写入。
+- ADR 124 的知悉、跟进退役、不展示「待核实」和不把未知写成成功继续有效。~~它只由用户在宿主卡片上确认~~ 不再覆盖第 1 类。第 2 类才使用 `ask` 卡片或已预委托的 `bot_verified`，不由模型或 `force` 参数触发。
+- ADR 120 的资源等待闭环继续有效；资源等待不得写成 work 终态。
 
 ## 1. 问题与现场证据
 
@@ -36,12 +39,12 @@
 
 ### 2.1 目标
 
-- 有死亡证明且无未知调用/未结束句柄的遗留停止，能被宿主自动结清并释放 claim，不依赖用户点按钮。
-- 有未知调用、但登记进程已死且无活体/句柄的遗留记录，用户能在看到具体 unknown 与后果后，授权**逐 claim 闭包**：目录恢复可写，unknown 作为 `RetainedUnknown` 保留，不标成功、不重放、不删除。
+- 已证明进程死亡，或虽无登记进程证明但已排除活句柄与活写者，且 `unknownCalls` 为空的遗留占用，由宿主自动结清并释放 claim，不依赖用户点按钮。
+- `unknownCalls` 非空，或无法排除活句柄的遗留记录，在看到具体 unknown 与后果后走受控闭包：目录恢复可写，unknown 作为 `RetainedUnknown` 保留，不标成功、不重放、不删除。`ask` 逐条或分批确认；已预委托的 `bot_verified` 由宿主核验包络。Item #221 受阻回复是兜底入口。
 - 不愿承担闭包风险的用户有一条不释放原锁的逃生路径：在独立克隆中继续工作。
 - claim 闭包在重启和 journal 重建后仍然有效，不会被旧 control 重新加锁。
 - 资源等待保持为可恢复的排队事实，不写成 work 终态。
-- 所有动作仍走宿主授权、协调日志、设备账本和 Evidence 边界；模型文字、`force`、完全访问档位都不能替代用户确认。
+- 第 2 类受控闭包仍走宿主授权、协调日志、设备账本和会话 / Plan 宿主记录；模型文字、`force`、完全访问档位都不能替代 `ask` 确认或已预委托的 `bot_verified` 包络。第 1 类由宿主自动释放，不要求这次用户确认。
 
 ### 2.2 非目标
 
@@ -65,11 +68,11 @@ ADR 116 的 claim 解决两个问题：
 
 安全性由以下条件守住：
 
-- 只对**登记进程已死**或**长期不可证且用户明确确认**的 claim 开放；
-- 只对**无 live 执行、无未结束句柄**的 claim 开放；
-- 只对**本机数据根**开放；远端未围栏效果与 `live` 执行一律拒绝；跨宿主未证明的本地 legacy 记录只允许用户确认闭包；
+- 第 1 类：已排除活句柄与活写者，且 `unknownCalls` 为空，包括无登记进程证明的 `legacy_plan` / unproven 死占用，由宿主自动释放；
+- 第 2 类：`unknownCalls` 非空，或无法排除活句柄 / 活写者，只走受控闭包，不自动重放；
+- 只对**本机数据根**开放；远端未围栏效果与仍 `live` 的执行一律拒绝；
 - 闭包是**逐 claim** 的，不是全局开关；
-- 闭包不产生“成功”事实，unknown 调用原样保留。
+- 闭包不产生“成功”事实，unknown 调用原样保留。~~跨宿主未证明的本地 legacy 记录只允许用户确认闭包~~ 在第 1 类条件下不再适用。
 
 ## 4. 现有事实与代码缺口
 
@@ -92,10 +95,12 @@ ADR 116 的 claim 解决两个问题：
 | 场景 | 判定 | 动作 |
 | --- | --- | --- |
 | 完整 `recorder` 证明登记进程已死，`unknownCalls` 为空，无未结束句柄，`executionOwnership !== live` | `recorder_dead_clear` | 宿主沿现有 `drain`/`settle` 写真实回执并释放 claim；不需要用户操作 |
-| 完整 `recorder` 证明已死，仍有 `unknownCalls` 或登记缺失，无句柄、无 live | `recorder_dead_with_unknown` | 宿主出示闭包卡片；用户可确认 `close_claim_retaining_unknown`，否则 claim 保持 |
-| 没有完整 `recorder`，但租约代次已轮换、无 live、无句柄，且用户明确确认 | `legacy_recorder_unproven` | 只允许用户授权的闭包；不自动、不按时间推断死亡 |
-| 远端未围栏、`live`、未结束句柄 | 对应拒绝类 | 闭包拒绝；保留 claim 与现有诊断 |
-| 用户拒绝闭包风险 | 任意可闭包类 | 提供“在独立克隆中继续”；原 claim 不动 |
+| 无完整 `recorder` 的 `legacy_plan` / unproven 历史占用，已排除活句柄与活写者，且 `unknownCalls` 为空 | `legacy_dead_clear` | 宿主自动收口并释放。不要求 `user_panel`。不按时间推断，也不编成审批卡。2026-12-07 裁定取代原先「不自动」 |
+| `unknownCalls` 非空，或无法排除活句柄 / 活写者 | `controlled_unknown_or_live_risk` | 受控闭包：`ask` 逐条或分批卡片，或已预委托的 `bot_verified`。宿主核验包络并写 `RetainedUnknown`。不重放、不标成功。Item #221 受阻回复是兜底入口 |
+| 远端未围栏、仍 `live`、未结束句柄 | 对应拒绝类 | 闭包拒绝；保留 claim 与现有诊断 |
+| 用户拒绝第 2 类闭包风险 | 受控闭包类 | 提供“在独立克隆中继续”；原 claim 不动 |
+
+~~没有完整 `recorder` 就只允许用户授权、不自动（旧名 `legacy_recorder_unproven`）。~~ 该句只保留为 2026-11-15 的背景。空未知死占用现走 `legacy_dead_clear`。
 
 “独立克隆”指宿主管理的完整 clone（独立对象库和 `.git`），不是共享 `.git` 的 worktree。它只作为不释放原锁的逃生路径，不改变原 claim、unknown 或历史；任务输出通过分支/补丁交回（不得复用 ADR 68 / 79 中已淘汰的默认直写 / 静默 `AUTO_MERGE` 交回），发布/合并仍走原有授权（ADR 80 决策 7–8）。
 
@@ -139,17 +144,19 @@ ADR 116 的 claim 解决两个问题：
 ### 5.4 自动结清与巡检修复
 
 1. `session-cancellation.recover`：仅当 `unsettledExecution(plan).length > 0` 时才跳过 `awaiting_outcome`；空集走现有 `drain`/`settle`，生成 `unknownCalls: []` 的回执。
-2. 启动对账：设备账本先按 ADR 124 分类；`recorder_dead_clear` 立即结清，不等用户；其余只出示诊断/闭包卡。
+2. 启动对账：`recorder_dead_clear` 与 `legacy_dead_clear` 立即结清，不等用户；第 2 类才出示诊断或受控闭包卡。~~其余只出示诊断/闭包卡。~~
 3. `execution-resources.reconcile`：对已闭包的 claim 不得 `protect` 回 `reconciling`；闭包记录必须写入协调 journal，不能只写在派生 SQLite。
 4. journal 重建后，闭包结果必须从 journal 恢复；旧 control 不能覆盖闭包。实现时按主线实际占用提升最低 reader/writer/executor 门槛到 `> 11` 的下一个可用整数（主线 ADR 124 已占用 `11`，未接受的 ADR 119 所占 `10` 已作废且不得复用；也不得在 PR 297 / 306 等候选合并前把未合入版本当作已发布事实）。
 
-> 补充（2026-11-15，与 ADR 127 对齐）：按已接受的 [ADR 127](127-unknown-outcome-reconciliation-and-delegated-resolution.md)，闭包确认除 `ask` 档下由 `user_panel` 卡片逐条确认外，还可在用户预先委托的 `bot_verified` 策略档下，由主 Bot 请求对账探针后交宿主校验证据与风险包络并签发受控收口；两者共用 `RetainedUnknown`、计划镜像、死亡证明与审计边界，`auto` 档保持取消。
+> 补充（2026-11-15，与 ADR 127 对齐；2026-12-07 收窄适用范围）：`ask` 与 `bot_verified` 只用于第 2 类受控闭包。`ask` 由 `user_panel` 卡片逐条或分批确认；`bot_verified` 在用户预先委托后，由主 Bot 请求对账探针，宿主校验证据与风险包络并签发收口。两者共用 `RetainedUnknown` 与审计边界，`auto` 档保持取消。第 1 类不进入这两档。
 
-### 2026-12-07 · Item #221 补充直接回合恢复入口
+### 2026-12-07 · Item #221 受阻回复兜底，并裁定空未知僵尸占用由宿主自收口
 
 旧 Node 写者生成的 `legacy:<planId>:<generation 或 createdAt>` 是既有持久身份。Rust 对账从规范 Plan 重建同一身份；历史 Claim 引用只有在宿主核对工作区、Plan、session、执行代次与调用方原会话作用域后，才可解析为可读义务。超出原会话作用域的请求只提示由宿主处置。
 
-ADR 145 的直接工具失败投影可携带旧 Claim 的不透明引用。Desktop 从受阻回复发起已有用户面板闭包请求，宿主从账本复核资源、当前执行身份和授权主体。同一目录可按现行每卡 20 条上限分批展示可核对的历史 Claim。确认和应用继续走原授权、证据 revision 和闭包事务。无登记进程证明的旧 Claim 即使没有登记调用，也要求用户确认；活体、未停稳句柄和证据变化继续阻止释放。保持原能力暴露、凭据、效果登记、授权和账本格式。
+ADR 145 的直接工具失败投影可携带旧 Claim 的不透明引用。占用属于第 2 类时，Desktop 从受阻回复发起受控闭包：`ask` 逐条或按每卡 20 条上限分批展示，或在用户已预委托时走 `bot_verified`。宿主从账本复核资源、当前执行身份和授权主体，核验包络后写 `RetainedUnknown`，绝不重放、不标成功。这是受控闭包的兜底入口。
+
+~~无登记进程证明的旧 Claim 即使没有登记调用，也要求用户确认。~~ 2026-12-07 主人裁定取代该句：已证明进程死亡、无活句柄且 `unknownCalls` 为空的 legacy / unproven 历史目录占用，含无登记进程证明的 `legacy_plan` 死占用，由宿主自动收口并释放。活体、未停稳句柄、证据变化，以及非空 `unknownCalls`，继续阻止静默释放。保持原能力暴露、凭据、效果登记、授权和账本格式。本裁定不把 Peer-Agent PR #580 写成已经发布验收。
 
 ### 5.5 资源等待不是终态
 
@@ -162,10 +169,9 @@ ADR 145 的直接工具失败投影可携带旧 Claim 的不透明引用。Deskt
 
 | 事实 | 表达 | 可用动作 |
 | --- | --- | --- |
-| 旧 claim 仍 `reconciling`，owner 已死且 unknown 为空 | “正在结清此前的执行记录” | 无；宿主自动完成 |
-| 旧 claim 有 unknown，owner 已死 | “暂不能写入：此前操作结果未确认”，附目录、原任务、time | 查看此前任务；已核对并释放；在新副本中继续 |
-| 旧 claim 无法证明死亡 | 同上，附“未证明”说明 | 仅用户确认闭包，或在新副本中继续 |
-| live/句柄/远端未围栏 | 保持保护 | 查看、等待真实停止；不显示释放 |
+| 旧 claim 仍 `reconciling`，无活句柄且 unknown 为空，含无登记进程证明的死占用 | “正在结清此前的执行记录” | 无；宿主自动完成 |
+| 旧 claim 有 unknown，或无法排除活句柄 | “暂不能写入：此前操作结果未确认”，附目录、原任务、未知调用 | 查看此前任务；受控闭包；在新副本中继续。受阻回复可打开同一入口 |
+| live / 未结束句柄 / 远端未围栏 | 保持保护 | 查看、等待真实停止；不显示释放 |
 
 闭包确认后，项目目录恢复可写；unknown 仍在原任务详情与 `RetainedUnknown` 中；界面不得出现“已成功”“已回滚”或“没有影响”的断言。
 
@@ -173,15 +179,15 @@ ADR 145 的直接工具失败投影可携带旧 Claim 的不透明引用。Deskt
 
 | 原条款 | 本文处理 |
 | --- | --- |
-| ADR 116 §6.2：unknown 转 `ResourceHold`，继续按保守范围保护 | 保留 hold 作为“无法证明死亡/仍有句柄”的保守状态；新增“已证明死亡 + 无句柄”的闭包出口，unknown 转 `RetainedUnknown` |
+| ADR 116 §6.2：unknown 转 `ResourceHold`，继续按保守范围保护 | 保留 hold 作为仍有活句柄或未知副作用的保守状态。空未知且无活句柄的死占用由宿主释放；第 2 类闭包后 unknown 转 `RetainedUnknown` |
 | ADR 116 §6.3：只有匹配停稳回执才能结清 claim | 自动结清仍要求回执；用户授权闭包是**第二种**结清依据，必须记录 `authorityRef` 与 `recorderProof`，不是停稳回执的替代证明 |
-| ADR 124 §1.5 / §6.2：不新增释放工具，不接受“用户愿承担风险所以放开目录” | 修订为：在死亡证明/长期不可证、无 live、无句柄、逐 claim 用户确认的前提下，允许闭包；仍拒绝 `force`、全局解锁和无证据释放 |
+| ADR 124 §1.5 / §6.2：不新增释放工具，不接受“用户愿承担风险所以放开目录” | 修订为两类：空未知且无活句柄的死占用由宿主释放；第 2 类才逐 claim 受控闭包。仍拒绝 `force`、全局解锁、自动重放和无证据丢弃 |
 | ADR 124 §4.1 `recorder_dead_with_unknown`：claim 保持 | 改为“默认保持；用户可授权闭包”。任务列表仍不展示待核实分区 |
 | ADR 120：资源等待闭环 | 增补“资源等待不得写 work 终态；释放/闭包后自动唤醒队列” |
 
 ## 7. 迁移与兼容
 
-1. 首次启用新格式前，封新写准入，扫描已有 claim：完整死亡证明 + 空 unknown → 自动结清；完整死亡证明 + unknown → 生成闭包候选；遗留无证明 → 生成候选并标注不可自动。
+1. 首次启用新格式前，封新写准入，扫描已有 claim：空 unknown 且无活句柄（含无登记进程证明的死占用）→ 自动结清；`unknownCalls` 非空或无法排除活句柄 → 生成受控闭包候选。~~遗留无证明 → 生成候选并标注不可自动。~~
 2. 不删除旧 claim、unknown 数组、Evidence、预算或会话；闭包只追加记录。
 3. 客户端展示旧记录时继续用现有 blocker；新格式启用后旧 writer 必须拒绝执行，不能“忽略新字段继续写”。
 4. 降级前封新准入；闭包记录保留；旧构建不得把已闭包 claim 重新投影为可写，也不得重新加锁。
@@ -208,8 +214,8 @@ ADR 145 的直接工具失败投影可携带旧 Claim 的不透明引用。Deskt
 1. 完整死亡证明 + 空 unknown：宿主自动写回执并释放；重启、journal 重建后不复锁；新任务可写。
 2. 完整死亡证明 + unknown：未授权时保持保护；用户确认闭包 → claim 释放、unknown 仍在、同一 toolCallId 重放被拒、新的无关写入允许、无成功断言。
 3. 用户拒绝闭包：claim 不动；可改用独立 clone 继续；原任务与 unknown 不变。
-4. `live` 执行、未结束句柄、远端未围栏：闭包一律拒绝，且不因重复点击变成成功；跨宿主未证明的 legacy 记录只允许用户确认闭包。
-5. 遗留无 `recorder`：不自动闭包；卡片明确“未证明死亡”；只有用户确认才可闭包。
+4. `live` 执行、未结束句柄、远端未围栏：闭包一律拒绝，且不因重复点击变成成功。
+5. ~~遗留无 `recorder`：不自动闭包；卡片明确“未证明死亡”；只有用户确认才可闭包。~~ 遗留无 `recorder` 且 `unknownCalls` 为空、无活句柄：宿主自动释放。同一类记录若 `unknownCalls` 非空或无法排除活句柄，才进入受控闭包，卡片写明未知项，不自动重放。
 6. 资源等待：任务保持可恢复的 queued/blocked 资源状态；释放后自动恢复；不出现 `work.end = fatal`。
 7. 两条 claim 同目录：闭包一条不释放另一条；另一条仍按自己的证据处理。
 8. journal 与计划镜像不一致：以 journal 为准；闭包后启动对账不重新加锁。
@@ -221,7 +227,7 @@ ADR 145 的直接工具失败投影可携带旧 Claim 的不透明引用。Deskt
 ## 10. 未决问题
 
 1. 是否给闭包设置最小等待期（例如至少一次宿主代次轮换或 24 小时）。本文不建议按时间自动闭包；时间只用于展示和人工判断。
-2. 闭包是否允许主 Bot 请求卡片，还是只允许用户在任务详情确认。本文建议两者都可，但确认 actor 必须是 `user_panel`。
+2. ~~闭包是否允许主 Bot 请求卡片，还是只允许用户在任务详情确认。本文建议两者都可，但确认 actor 必须是 `user_panel`。~~ 2026-12-07 已收口：第 1 类不需要卡片；第 2 类的 `ask` 仍由用户确认，`bot_verified` 只在预先委托且宿主验包络后收口。不再把 `user_panel` 写成全部 legacy Claim 的默认门。
 3. `RetainedUnknown` 的保留期与导出格式；本文要求不自动删除，具体保留策略留给存储与支持流程。
 4. 独立 clone 的存储位置、清理责任和结果交回方式；需要与隔离工作区、交付和发布流程对齐。
 5. 跨设备数据根、远端 Provider 未围栏效果是否永远不可闭包；本文持保守立场，需后续 ADR 讨论。
@@ -230,6 +236,7 @@ ADR 145 的直接工具失败投影可携带旧 Claim 的不透明引用。Deskt
 
 - 2026-11-09：创建。基于一次已安装桌面端的真实长时间阻塞现场，提出 claim 闭包、unknown 保留、隔离逃生及资源等待修正；待用户评审后再进入代码实施。
 - 2026-11-09（晚）：知识库主线新增 ADR 125「资源窗口目录标签」，本文由 ADR 125 改号为 ADR 126；内容与实施收据不变，代码 PR 与图谱同步更新。
+- 2026-12-07：主人裁定空未知且无活句柄的 legacy / unproven 死占用由宿主自收口。Item #221 受阻回复只作为含未知副作用或无法排除活句柄时的受控闭包兜底。不把该裁定写成已发布实现。
 
 ## 12. 实施收据（2026-11-09，源码 draft）
 

@@ -3,11 +3,11 @@
 > **2026-12-03 · Browser Use 2.0**　决策一至六中的工具面、语义层与宿主投影。双工具面及 Playwright 优先升级为九项 Rust CDP 能力。保留目标来源、禁止静默互替、D1–D3 与 Dialog/Transfer 逐次审批。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
 
 创建时间：2026-09-01
-最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（消解§决策一内部工具面矛盾，并明确 0.1.0 Project Bot `work_session` 使用 L2 + `web_fetch` 的隔离地位）
+最后更新：2026-12-07（状态改为 Partially Superseded by ADR 149。Playwright 第一刀只保留历史；持久 Profile 与受控 Attach 以 ADR 149 Rust CDP 为准）
 
 ## 状态
 
-Accepted。L2 第一刀已在 `peer_agent` 落地：temporary Peer-managed Playwright 会话、独立 `browser_external_*` / `local.web.external.*` 契约与 capability。持久 Peer-managed profile 与 Explicit attach 仍未实现。
+Partially Superseded by [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。Playwright 第一刀只保留历史：temporary Peer-managed Playwright 会话、当时的 `browser_external_*` / `local.web.external.*` 契约曾在 `peer_agent` 落地。~~持久 Peer-managed profile 与 Explicit attach 仍未实现。~~ 不要沿 Playwright 去补持久 Profile 或受控 Attach。这两项的现行执行面是 ADR 149 的 Rust 受限 CDP。
 
 ## 级别
 
@@ -38,7 +38,7 @@ ADR 40 / 46 / [59-browser](59-browser-panel-reveal-capability.md) / 66 / 70 已�
 
 ### 决策一：Playwright 是 Adapter，不是新工具面
 
-> **文档内矛盾消解与路由更新（2026-11-15 对齐）**：本节初稿曾写“L2 与 L1 共享同一套 `browser_*` 工具名”，该设想已在本文第一刀实际落地中被**同篇纠正/取代**（见下方 `## 实现进度`）：最终契约改为独立工具面 **`browser_external_*` → `local.web.external.*`**，绝不将 L1 `browser_*` 路由进 Playwright，也不互相接管。此外，在 0.1.0 **Project Bot 模式**（[ADR 85](85-project-agent-hosts-inputs-and-surfaces.md) 决策 5）下，`work_session` 后台子任务剥离 L1 `browser_*`，网页交互默认采用 L2 Playwright（`browser_external_*`）与 `web_fetch`（[ADR 38](38-web-search-fetch-provider.md)）；经典前台对话仍以 L1 `browser_*` 为默认入口（[ADR 72](72-l1-default-web-entry.md)）。
+> ~~**文档内矛盾消解与路由更新（2026-11-15 对齐）**：Project Bot 网页交互默认采用 L2 Playwright；经典前台仍以 L1 `browser_*` 为默认入口。~~ **已部分取代。** 第一刀的历史事实是独立工具面曾与 L1 分开，不把 L1 路由进 Playwright。现行执行与默认路由以 ADR 149 为准，不再把 Playwright 或 L1 webview 写成默认执行面。
 
 最初架构边界原则如下（工具前缀现以实际落地的 `browser_external_*` 为准）：
 
@@ -95,7 +95,7 @@ Capability Provider
 | 载体 | Workbench `<webview>` | 独立 Chromium 进程 |
 | 执行 | `webContents` + `sendInputEvent` / `executeJavaScript` | Playwright page/context（CDP 仅 Adapter 内部） |
 | 登录态 | `persist:peer-browser` 分区 | Peer-managed User Data Dir 或用户批准的 attach |
-| 默认入口 | 网页任务默认走 L1 `browser_*`（钉死见 [ADR 72](72-l1-default-web-entry.md)） | 仅当任务需要独立 Profile / 多页 / download / dialog / 长任务不占布局；**不得**因 L1 缺口默默切到 L2 |
+| 默认入口 | ~~网页任务默认走 L1 `browser_*`~~ 历史对照。现行默认路由见 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | ~~仅当任务需要独立 Profile 才上 L2~~ 不再用这张表选择执行面 |
 
 - Playwright **不得** 接手 L1 内嵌页。
 - L2 需要可见状态：当前实例、Profile 类型（temporary / persistent / attached）、页面 URL、控制中、**立即停止**。后台执行 ≠ 不可见；用户可打开预览或切到目标窗口。
@@ -144,15 +144,17 @@ dialog：
 - Adapter 应对敏感区域提供遮罩钩子。
 - UserArtifact 仍只能由 Provider 结构化 Tool Result 产生（截图预览、下载文件条目），Renderer 不从路径字符串猜测。
 
-### 决策六：Playwright vs CDP
+### 决策六：~~Playwright vs CDP~~ 历史选型
 
-- **Playwright**：首选语义层（locator、auto-wait、frame/page/context、download、dialog、稳定截图）。
-- **CDP**：连接与补充层（attach、Target 发现、Playwright 未覆盖的 Chromium 事件）。Adapter 内白名单 CDP 方法，禁止把 CDP 当通用 RPC 暴露给模型。
+> **历史。** 持久 Profile 与受控 Attach 以 ADR 149 Rust CDP 为准，不要按下面两句去补 Playwright。
+
+- ~~**Playwright**：首选语义层。~~
+- ~~**CDP**：只作 Playwright 未覆盖事件的补充层。~~
 - 错误对模型/用户可恢复（重新观察、请求权限、选择目标），不裸传 Playwright/CDP 堆栈。
 
 ## 后果
 
-- 网页任务默认仍是 L1；L2 是显式环境，不是替换内嵌浏览。
+- ~~网页任务默认仍是 L1；L2 是显式环境。~~ 默认路由以 ADR 149 为准。
 - 实现后 Desktop-only 契约可能增加 L2 专属 capability（选环境、download、dialog）；必须显式登记，不能靠前缀。
 - 需要独立 Chromium 分发或复用 Playwright 的 browser 下载；体积与更新策略在实现 ADR/切片里定，不在本决策展开。
 - 持久 Peer-managed profile 会保存登录态：这是产品价值，也是泄露面；目录权限、备份、删除必须进实现清单。

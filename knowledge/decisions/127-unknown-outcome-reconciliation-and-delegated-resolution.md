@@ -1,18 +1,18 @@
 # ADR 127：未知执行结果的对账协议、策略化自主收口与资源范围收敛
 
 创建时间：2026-11-09
-最后更新：2026-11-15（同步 ADR 126 为 Accepted，明确列出对 ADR 116 / 124 的部分取代条款及已退役条目的设置/诊断入口边界）
-状态：Accepted（2026-11-09 用户评审通过，含评审修订：仅保留 `ask` / `bot_verified` 两档，`auto` 取消；2026-11-15 与 ADR 126 配套对齐；实施未开始，不表示已实现或已发布）
+最后更新：2026-12-07（对齐 ADR 126：无活句柄且 `unknownCalls` 为空的 legacy / unproven 死占用由宿主自收口；`ask` / `bot_verified` 只覆盖含未知副作用或无法排除活句柄的受控闭包。`auto` 重放仍取消。实施与发布验收另记）
+状态：Accepted（2026-11-09 用户评审通过，含评审修订：仅保留 `ask` / `bot_verified` 两档，`auto` 取消；2026-11-15 与 ADR 126 配套对齐；2026-12-07 收窄人工门。实施与发布验收另记，不表示已发布）
 级别：A（执行结果、授权边界、证据与资源占用契约）；实施包含 B 级协议/宿主/持久化和 C 级状态表达。
 
 关联：[产品北极星](../../design/product/peer-product-alignment.md)、[架构治理](../architecture/20-architecture-governance.md)、[委托运行时](../architecture/project-agent-delegation-runtime.md)、[人机交互契约](../specifications/peer-human-agent-interaction-contract.md)、ADR [91](91-project-bot-autonomous-coordination.md)、[101](101-bot-owned-access-policy.md)、[110](110-follow-up-responsibility-and-current-list.md)、[116](116-session-control-and-resource-settlement.md)、[120](120-runtime-facts-disposition-and-resource-wait.md)、[124](124-legacy-stop-obligation-controlled-resolution.md)、[126](126-execution-resource-claim-closure-and-unknown-retention.md)。
 
 本文与正式接受的 [ADR 126](126-execution-resource-claim-closure-and-unknown-retention.md) 共同构成现行“执行资源 claim 闭包与未知执行结果收口”契约，并非推翻停稳与审计基线，而是对部分旧条款做如下**显式部分取代**：
 
-- **延续 ADR 126**：claim 闭包、`RetainedUnknown`、计划镜像、死亡证明、`user_panel` 确认（对应 `ask` 档）及隔离 clone 逃生继续有效；两者现均处于 Accepted 契约态。
-- **扩展 ADR 126**：在逐条 `user_panel` 确认的 `ask` 档之上，增加用户按项目 / Bot 主体预先委托给主 Bot 的 `bot_verified` 策略化收口（由宿主核验对账探针证据与风险包络，仍保留人工兜底；`auto` 档已取消）。
-- **部分取代 ADR 116**：§6.1 / §12 的“仅目录粒度锁定、不做细粒度 scope”由本文 §5.7 按声明范围（文件 / 子目录 / Git ref / 远端对象）收敛 claim 所取代；§6.2–§6.3 的“只能凭匹配停稳回执释放占用、未知结果转长期目录 hold”由 ADR 126 + 本文的 `RetainedUnknown` 留存与 `ask / bot_verified` 受控闭包所部分取代（`stopReceipt` 仍是停止证明与自动结清的唯一依据）。
-- **部分取代 ADR 124**：§1.5 / §4.1 / §6.2 / §8.3 / §13 中“永不通过闭包放开目录 / 每条仅允许 `user_panel` 确认 / 不新增设置页入口”等条款，由 ADR 126 + 本文的 `ask / bot_verified` 策略设置与受控闭包出口所部分取代。对于已按 ADR 124 写入 `disposition=indexed`（脱离日常任务列表）但仍留有陈旧 `ask` 档未闭 claim 的条目，**不恢复顶层「待核实」任务列表分区**，而是通过设置/诊断入口以及实际堵塞新任务时的资源等待提示直接暴露对账与闭包/策略入口，避免永久死锁。
+- **延续 ADR 126**：claim 闭包、`RetainedUnknown`、计划镜像、死亡证明及隔离 clone 逃生继续有效。`user_panel` 只对应第 2 类受控闭包的 `ask` 档，不是全部 legacy Claim 的默认门。无活句柄且 `unknownCalls` 为空的 legacy / unproven 死占用由宿主自收口，见 ADR 126 2026-12-07 裁定。
+- **扩展 ADR 126**：在第 2 类的逐条 `user_panel` 确认之上，增加用户按项目 / Bot 主体预先委托的 `bot_verified`（由宿主核验对账探针证据与风险包络；`auto` 重放或抹除已取消）。第 1 类不进入这两档。
+- **部分取代 ADR 116**：§6.1 / §12 的“仅目录粒度锁定、不做细粒度 scope”由本文 §5.7 按声明范围（文件 / 子目录 / Git ref / 远端对象）收敛 claim 所取代；§6.2–§6.3 的“只能凭匹配停稳回执释放占用、未知结果转长期目录 hold”由 ADR 126 + 本文的 `RetainedUnknown` 与受控闭包部分取代。~~`stopReceipt` 仍是停止证明与自动结清的唯一依据。~~ 有登记进程时，干净结清仍要真实停稳回执。无活句柄且 `unknownCalls` 为空的 legacy / unproven 死占用，由宿主自收口，不以缺少 `stopReceipt` 再要求 `user_panel`。
+- **部分取代 ADR 124**：§1.5 / §4.1 / §6.2 / §8.3 / §13 中“永不通过闭包放开目录 / 每条仅允许 `user_panel` 确认 / 不新增设置页入口”等条款，由 ADR 126 的两类占用 + 本文的 `ask / bot_verified` 所部分取代。对于已按 ADR 124 写入 `disposition=indexed`（脱离日常任务列表）但仍留有第 2 类未闭 claim 的条目，**不恢复顶层「待核实」任务列表分区**，而是通过设置/诊断入口以及实际堵塞新任务时的资源等待提示暴露对账与闭包。空未知死占用不编成审批卡。
 
 ## 1. 问题与用户判断
 
@@ -71,7 +71,7 @@ ADR 126 解决的是“锁永远解不开”：用户可以在看到未知调用
 | 派发与结果分离 | `packages/runtime-node/src/project-agent/work-budget.mjs` 的 `uncertainDispatches` / `pendingTools`；执行侧 `runner*` | 结果未落盘即 unknown；缺少“先登记、后派发”的统一回执 |
 | 资源 claim | `execution-resources.mjs` 的 `inspect`/`reserve`/`protect`/`settle`/`closeClaim` | claim 以工作区目录为主；unknown 没有自动对账，只靠人工闭包 |
 | 停止与死亡证明 | `session-control.mjs` 的 `recorder`、`proveRecorder`、`deadRecordingHost` | 只覆盖停止；不对 unknown 的工具结果做能力级探针 |
-| 授权 | `execution-obligation.mjs` 的 `inspect`/`requestAuthorization`/`resolve`；ADR 126 的 `close_claim` | 必须 `user_panel` 确认；主 Bot 没有按策略自主收口的路径 |
+| 授权 | `execution-obligation.mjs` 的 `inspect`/`requestAuthorization`/`resolve`；ADR 126 的 `close_claim` | 2026-11-09 缺口：当时只有 `user_panel`。现行规则不是「所有 legacy Claim 必须走 `user_panel`」：第 1 类宿主自收口；第 2 类才是 `ask` 或已预委托的 `bot_verified` |
 | 资源范围 | `execution-scopes.mjs` 的目录与 Git scope | 现有 claim 可保护整个工作区，未按 dispatch 声明收窄 |
 | 计划镜像 | `delegationOrigin.executionClaimClosure` | 闭包可持久化；但没有“策略收口”的授权与证据字段 |
 

@@ -3,11 +3,11 @@
 > **2026-12-03 · Browser Use 2.0**　决策一至四的隐藏窗与自动替换。2.0 以显式选择的 managed 支持后台执行。退役 `__headless__`、共享分区静默兜底、可见窗到达时自动替换和 background 冒充 reveal 成功。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
 
 创建时间：2026-08-21
-最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（明确 L1 headless 降级适用于经典对话内嵌 `<webview>`；0.1.0 Project Bot 后台任务走 ADR 71 L2 + ADR 38 `web_fetch`；2026-11-14 曾修正架构文档引用）
+最后更新：2026-12-07（状态改为 Partially Superseded by ADR 149；决策一至四标为历史，消除与文首退役句的矛盾）
 
 ## 状态
 
-Accepted，已实现（代码在 peer_agent 仓库，含测试）。
+Partially Superseded by [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。决策一至四是历史记录：隐藏窗、共享分区静默兜底、可见窗到达时自动替换，以及 background 冒充 reveal 成功，都已退役。后台执行以 ADR 149 显式选择的 managed 目标为准。~~Accepted，已实现。~~ 当时的实现落在 peer_agent，不表示这套降级仍是现行执行面。
 
 ## 级别
 
@@ -32,9 +32,11 @@ reveal 协调器请求 renderer 打开 Workbench Browser 面板，等 renderer a
 根因是执行与展示的依赖方向反了。[架构治理基线](../architecture/20-architecture-governance.md)说
 「界面负责表达」，表达层的缺席不应阻断能力执行。
 
-> **适用边界（2026-11-15 对齐）**：本 ADR 规定的是**经典前台会话 L1 内嵌 `<webview>`（`browser_*`）**在面板未挂载时的后台降级（取代 [ADR 59](59-browser-panel-reveal-capability.md) 无面板即失败）；在 0.1.0 **Project Bot 模式**（[ADR 85](85-project-agent-hosts-inputs-and-surfaces.md) 决策 5）下，`work_session` 不投影 L1 `browser_*`（改用 L2 Playwright [ADR 71](71-l2-playwright-external-browser.md) 与 [ADR 38](38-web-search-fetch-provider.md) `web_fetch`），L1 `BrowserSession` 仅服务于用户打开的右侧资源窗口标签、独立浏览器窗口及经典前台对话。
+> ~~**适用边界（2026-11-15 对齐）**：Project Bot 后台改用 L2 Playwright。~~ 该路由已由 ADR 149 取代。
 
 ## 决策
+
+> **历史条款（2026-12-07）。** 决策一至四不再执行。不要再实现 `__headless__`、共享 `persist:peer-browser` 的隐藏 WebContents，或可见窗到达时自动替换。现行后台执行见 ADR 149。
 
 ### 决策一：执行不依赖展示（核心原则）
 
