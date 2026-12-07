@@ -1,7 +1,9 @@
 # 项目代理委托运行时
 
 创建时间：2026-09-24
-最后更新：2026-11-25
+最后更新：2026-12-07
+
+> **现行对齐：ADR 145 / ADR 152。** 主 Bot（`project_agent`）的工具投影以 [ADR 145](../decisions/145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1 为准，与当前 Bot 授权等级一致的全量工具；短活直做，复杂、隔离或长时工作才委派（D3）。只读上限只留给 Explorer 与只读 Worker。默认累计轮次、工具次数和回合硬顶已由 [ADR 152](../decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md) D2 废除；显式用户预算、单次调用超时、停滞检测与停稳门继续有效。下文带删除线的只读白名单和默认步数耗尽终态不再执行。
 
 ## 2026-11-01：意图驱动协调与目标闭环（交付分支源码已实施）
 
@@ -9,7 +11,7 @@
 
 ## 2026-10-23：只读 Git 与委派能力预检
 
-[ADR106](../decisions/106-readonly-git-and-delegation-capability-admission.md) 增加 `local.git.query`：主 Bot 与只读工作者可以取得带时间、完整性和 Evidence 的仓库事实，通用 shell 限制继续保留。新委派声明 requiredCapabilities，宿主按目标工作者实际投影，在新建会话/计划及协调替换的执行版本变更前检查成功标准所需能力。缺项属于技术受阻，返回分层诊断，不要求用户降低验收范围。成功准入仅保存需求和工具清单指纹；不改写历史任务、会话与 Evidence，也不批量恢复或关闭既有任务。
+[ADR106](../decisions/106-readonly-git-and-delegation-capability-admission.md) 增加 `local.git.query`：主 Bot 与只读工作者可以取得带时间、完整性和 Evidence 的仓库事实。~~通用 shell 限制继续保留。~~ 主 Bot 的 Shell 与写文件以 ADR 145 D1 为准；只读 Explorer 与只读 Worker 仍不开放任意 shell。新委派声明 requiredCapabilities，宿主按目标工作者实际投影，在新建会话/计划及协调替换的执行版本变更前检查成功标准所需能力。缺项属于技术受阻，返回分层诊断，不要求用户降低验收范围。成功准入仅保存需求和工具清单指纹；不改写历史任务、会话与 Evidence，也不批量恢复或关闭既有任务。
 
 ## 2026-10-06：受阻循环修复契约
 
@@ -27,7 +29,7 @@ UI 完成门针对界面交付。提交记录的“hash、主题”属于 Git �
 
 ### 主对话执行预算与复核收尾（2026-10-06）
 
-ProjectAgentRunner 的既有用户/唤醒预算必须传入每次 AgentTurnExecutor 请求，成为 request-scoped executionBudget；不能只在整次 Provider Agent Loop 返回后计数。共享 Runtime Pipeline 在开始工具批次之前检查剩余工具调用额度，批次超额时不派发该批次；每个模型请求同时消耗模型轮次额度。耗尽属于未完成的结构化 exhausted 终态，保留已有工具结果、Evidence、公开进展及 usage，经宿主错误收尾停止当前回复；不能自动重试耗尽回合、伪造完成或继续循环。没有显式预算的普通聊天保持既有配置。Capability Provider → Runtime Projection → PermissionGrant → Evidence 链路不变。
+~~ProjectAgentRunner 的既有用户/唤醒预算必须传入每次 AgentTurnExecutor 请求，成为 request-scoped executionBudget；不能只在整次 Provider Agent Loop 返回后计数。共享 Runtime Pipeline 在开始工具批次之前检查剩余工具调用额度，批次超额时不派发该批次；每个模型请求同时消耗模型轮次额度。耗尽属于未完成的结构化 exhausted 终态。~~ **已由 ADR 152 D2 废除默认计数门。** 框架默认不再设置累计轮次、工具次数或回合硬顶，也不再把默认步数耗尽写成未完成的标准终态。显式用户预算仍然传入对应请求；单次调用超时、停滞检测与停稳门继续有效。显式预算用尽时保留已有工具结果、公开进展及用量，经宿主收尾停止当前回复；不能自动重试该次预算用尽、伪造完成或继续循环。Capability Provider → Runtime Projection → PermissionGrant → 会话或 Plan/Matter 宿主结算的链路不变。
 
 预算耗尽是本次尝试结束，不计为提供方不可用，也不进入提供方自动退避/熔断重试。失败卡和回合先落盘，再提交本次收件箱游标及输入执行确认；提交只确认这些事件已尝试处理，不写任务完成、结果签收或验证通过。手动重试沿既有路径重新执行，新用户消息可开启新回合。重启不得因未提交同批收件箱而重新消费已持久化的耗尽回合。界面使用共享错误分类，明确提示检查达到上限、回复尚未完成；完整诊断仍在右侧详情。
 
@@ -67,7 +69,7 @@ post_reply 锚点失败通过现有 Tool Result 返回被拒绝的 messageIds，
 
 ## 0. 一句话
 
-项目代理是一条常驻 Conversation，以 `project_agent` 模式运行，只拿到只读工具和调度工具；它开出的任务锚定在触发它的用户消息上，是子 Conversation + GoalPlan，由现有 Goal Runner 推进；任务的状态变化以结构化事件回到项目代理的收件箱，由 `ProjectAgentRunner` 唤醒代理跑一轮，代理把任务交回的关键信息整理成一条回复挂回原消息。每条用户消息都有可投影的处置。
+项目代理是一条常驻 Conversation，以 `project_agent` 模式运行。~~只拿到只读工具和调度工具。~~ 主 Bot 工具以 ADR 145 D1 为准。它开出的任务锚定在触发它的用户消息上，是子 Conversation + GoalPlan，由现有 Goal Runner 推进；任务的状态变化以结构化事件回到项目代理的收件箱，由 `ProjectAgentRunner` 唤醒代理跑一轮，代理把任务交回的关键信息整理成一条回复挂回原消息。每条用户消息都有可投影的处置。
 
 ---
 
@@ -75,7 +77,7 @@ post_reply 锚点失败通过现有 Tool Result 返回被拒绝的 messageIds，
 
 | 主体 | 载体 | 生命周期 | 能力 | 能开什么 |
 |---|---|---|---|---|
-| 项目代理 | Conversation，`role: 'project_agent'`，每个 Workspace 一条 | 常驻，随项目存在 | 只读 + 调度（§4） | 任务；只读临时子 agent |
+| 项目代理 | Conversation，`role: 'project_agent'`，每个 Workspace 一条 | 常驻，随项目存在 | 与当前授权等级一致的全量工具（ADR 145 D1）；~~只读 + 调度（§4）~~ | 任务；临时子 agent。只读上限只留给 Explorer 与只读 Worker |
 | 任务 | Conversation，`role: 'work_session'`，`parentConversationId` 指向项目代理 | 从开出到验收 / 取消；验收后仍可追问 | 现有 Goal 模式工具集，受 PermissionGrant 约束 | 任务内临时子 agent（Explorer / Verifier） |
 | 临时子 agent | 无持久 Conversation（`ephemeral: true`，与现有 Explorer 一致） | 一次运行 | 按 profile，默认只读 | 不能开任何东西 |
 
@@ -344,19 +346,11 @@ type AcceptanceReason =
 
 ## 4. `project_agent` 模式投影
 
-按 ADR 35 的机制新增 `project_agent` 模式，与 `explorer` 一样是**严格白名单**：只有显式声明 `availableInModes` 含 `project_agent` 的工具才会投影。
+~~按 ADR 35 的机制新增 `project_agent` 模式，与 `explorer` 一样是**严格白名单**：只有显式声明 `availableInModes` 含 `project_agent` 的工具才会投影。白名单只含只读文件工具、调度、交互和记忆；不投影 `web_fetch`、写文件、`bash` 和有副作用的浏览器动作。`permission-gate` 对 `project_agent` 模式下的任何写类直接拒绝。~~
 
-白名单：
+现行投影以 ADR 145 D1 为准：主 Bot 在相同合法条件下到达普通子 Agent 能到达的本机、公网及已挂载工具，包括已准入的 `write_file`、`edit_file` 与 `bash`。调度、交互和记忆工具保留。浏览器按 ADR 149 的投影准入，不按旧 L2 Playwright 白名单。短活直做，复杂、隔离或长时工作才委派。
 
-- 只读：`list_files`、`read_file`、`search_files`、`goal_get_plan`
-- 调度：§3 全部
-- 交互：`request_user_input`
-- 记忆（ADR 81）：`memory_search`、`memory_remember`、`memory_forget`、`memory_explain`（任务侧只投影 `memory_search`）
-- 不投影 `web_fetch` 与外网搜索（P0-2 关闭）。`batch_search` 是本机文件检索，在白名单内。需要上网的事开任务。
-
-明确不投影：`edit_file`、`write_file`、`bash`、`goal_create_plan`、`goal_update_task`、`request_explorer`、有副作用的 MCP / 浏览器 / 桌面控制 / Automation 提案。
-
-执行层兜底：`permission-gate` 对 `project_agent` 模式下的任何写类 `permissionPolicy.kind` 直接拒绝并记 Evidence，防止投影配置漂移。
+只读 Explorer 与只读 Worker 继续使用严格白名单，写工具、任意 shell 与浏览器动作对其 `mode_excluded`。执行层对这两类只读角色的写类调用仍然拒绝。对主 Bot 不再因 `project_agent` 模式一概拒绝写类。
 
 ---
 
@@ -526,7 +520,7 @@ function decideSurfacing(input: {
 
 ## 12. 测试清单
 
-- `project_agent` 模式只投影白名单工具；写类工具不可见；执行层兜底拒绝写类调用。
+- `project_agent` 按 ADR 145 D1 投影已准入的全量工具；写类工具在授权通过后可见。~~写类工具不可见；执行层兜底拒绝写类调用。~~ 只读 Explorer 与只读 Worker 仍拒绝写类调用。
 - `work_session` 调 `spawn_session` 返回 `depth_limit`；临时子 agent 看不到调度工具。
 - `spawn_session` 创建子 Conversation、父子关系、GoalPlan；`requiresApproval` 时进入 `awaiting_approval`。
 - 并行写仓库任务第二条起强制 worktree；主工作区脏时拒绝。

@@ -1,11 +1,11 @@
 # 63. 用户产物与 Evidence 边界
 
 创建时间：2026-08-16
-最后更新：2026-11-15（补充 ADR 90 对部分 GIF/WebP 预览须走 Chromium bitmap 解码器的边界约束）
+最后更新：2026-12-07（Partially Superseded by ADR 152 D1：运行链不再经过全局 EvidenceIndex）
 
-状态：Accepted
+状态：Partially Superseded by [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本)。全局 `EvidenceIndex` 不再是验收必经点。保留的原则是：UserArtifact 不由模型自述产生，用户产物与治理流水分离。
 
-级别：A 级（调整 Tool Result、EvidenceIndex 与 GoalTask 验收投影契约）
+级别：A 级（调整 Tool Result 与 GoalTask 验收投影契约）。~~调整 EvidenceIndex 与 GoalTask 验收投影契约~~ 验收改查所属会话 `conversations/<id>.jsonl` 与 Plan/Matter 宿主权威结算。
 
 关联：
 
@@ -15,7 +15,7 @@
 
 ## 背景
 
-验收任务需要向用户展示代码变更、文件与截图，但 EvidenceIndex 同时包含工具调用回执、Shell stdout、`tool-result://`、`goal-plan://` 与 `goal_update_task` 包装记录。这些记录用于治理，不等于用户产物。
+验收任务需要向用户展示代码变更、文件与截图。治理流水可以包含工具调用回执、Shell stdout、`tool-result://`、`goal-plan://` 与 `goal_update_task` 包装记录。这些记录不等于用户产物。~~EvidenceIndex 是这条链的必经账本。~~ 全局 EvidenceIndex 已由 ADR 152 D1 退役。
 
 若 Renderer 将所有 Evidence 或 `artifactRefs` 直接展示为产物，会泄露内部 UUID、生成大量“执行证据”条目，并让用户无法判断交付了什么。若包装调用重新登记同一 EvidenceRef 并覆盖原记录，还会丢失原工具的名称和产物元数据。
 
@@ -33,11 +33,13 @@ UserArtifact 必须由 Capability Provider 的结构化 Tool Result 产生，并
 ```text
 Capability Provider
   -> Tool Result { evidenceRefs, userArtifacts }
-    -> EvidenceIndex（保留原工具元数据）
-      -> GoalTask.evidenceRefs
+    -> 所属会话 conversations/<id>.jsonl
+      -> Plan/Matter 宿主权威结算（执行身份、结果版本、产物引用）
         -> TaskOverview UserArtifact 投影
           -> Renderer
 ```
+
+~~EvidenceIndex（保留原工具元数据）是验收必经点。~~ 不恢复 `goal-plans/evidence-index.jsonl` 或 `EvidenceIndexStore`。原工具元数据随会话记录或 Plan/Matter 结算保留。
 
 该链仍服从：
 
@@ -57,9 +59,11 @@ UserArtifact 不是第二条执行路径，也不是 Renderer 附件数据库。
 
 Provider 只声明自己实际生成或修改的结果，不声明用户输入附件为新产物。
 
-### 4. EvidenceIndex 合并规则
+### 4. 产物合并规则
 
-EvidenceRef 是稳定身份。再次记录同一 EvidenceRef 时：
+合并约束继续有效。落点是所属会话或 Plan/Matter 宿主结算，不恢复全局 EvidenceIndex。
+
+EvidenceRef 是稳定身份。再次记录同一引用时：
 
 - 不得用空 `artifactRefs`、空 `userArtifacts` 或包装工具名覆盖已有非空值；
 - 原始 capability/tool 元数据优先于 `goal_update_task` 等包装调用；
@@ -70,7 +74,7 @@ GoalTask 只保存 EvidenceRef，不复制 Evidence 或 UserArtifact 真相。
 
 ### 5. TaskOverview 投影
 
-TaskOverview 只展示 EvidenceIndex 中的 UserArtifact：
+TaskOverview 只展示宿主结算中的 UserArtifact，不从已退役的 EvidenceIndex 读取：
 
 - `code-change` -> 代码变更；
 - `file` -> 文件；
@@ -88,7 +92,7 @@ TaskOverview 只展示 EvidenceIndex 中的 UserArtifact：
 ### 6. 进程职责
 
 - Capability Provider：产生结构化 UserArtifact。
-- Desktop runtime / EvidenceIndex：校验、持久化与合并。
+- 宿主结算：校验、持久化与合并。~~Desktop runtime / EvidenceIndex~~ 不再是现行落点。
 - Goal store：保存任务到 EvidenceRef 的归属。
 - TaskOverview aggregator：从 Evidence 投影用户产物。
 - Renderer：折叠、分组、打开；不读文件系统、不猜类型。
@@ -123,11 +127,11 @@ TaskOverview 只展示 EvidenceIndex 中的 UserArtifact：
 
 - 文件、编辑、截图 Provider 需要补齐结构化结果；
 - 旧任务不会自动拥有历史上未记录的真实产物；
-- EvidenceIndex 需要兼容合并与索引升级。
+- ~~EvidenceIndex 需要兼容合并与索引升级。~~ 不恢复全局索引；合并发生在会话或 Plan/Matter 宿主记录。
 
 ## 有界内容预览
 
-验收卡可为 `code-change` 与 `image` UserArtifact 提供 hover 快速预览，但预览仍是 Provider 产生、EvidenceIndex 治理、TaskOverview 投影的结构化事实，不是 Renderer 对本地路径的二次读取。
+验收卡可为 `code-change` 与 `image` UserArtifact 提供 hover 快速预览，但预览仍是 Provider 产生、宿主结算保存、TaskOverview 投影的结构化事实，不是 Renderer 对本地路径的二次读取。
 
 ```text
 UserArtifact.preview =
@@ -140,7 +144,7 @@ UserArtifact.preview =
 - 代码预览来自 `edit_file` 已生成的真实 unified diff；最多 40 行，每行最多 240 个字符。`additions` / `deletions` 基于完整 diff 统计，不含 `+++` / `---` 头行。
 - 图片预览只由确认生成图片的主进程 Provider 产生；常规格式使用 Electron `nativeImage.resize()` 将最长边限制为 640px 并编码为 PNG/JPEG/WebP data URL；若原始产物为动图或特定 GIF/WebP（`nativeImage` 对部分 GIF/WebP 解码受限，见 [ADR 90 §2](90-local-image-capability-and-product-review.md)），须通过 Chromium bitmap 解码器完成栅格化/缩略图转换后再生成有界预览，不回退渲染层读盘。
 - 图片 data URL 最大 512KB，只接受 `data:image/png|jpeg|webp`；超过上限则不提供 hover preview，但原始 image UserArtifact 与打开动作仍保留。
-- EvidenceIndex 对 preview 做白名单规范化与同 EvidenceRef 合并；未知 preview 类型或非法字段直接丢弃。
+- 宿主结算对 preview 做白名单规范化与同引用合并；未知 preview 类型或非法字段直接丢弃。~~EvidenceIndex 白名单~~ 不再单列成全局账本规则。
 - TaskOverview 协议显式投影 preview。Renderer 不使用 `fs`、不加载 `file://`、不从 `openPath` 或 ref 猜内容。
 - hover 只用于快速验收；点击仍打开完整代码文件或原图。
 

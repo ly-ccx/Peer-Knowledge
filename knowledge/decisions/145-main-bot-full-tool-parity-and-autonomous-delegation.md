@@ -6,7 +6,7 @@
 
 创建时间：2026-12-02
 
-最后更新：2026-12-05（ADR 152 修订执行事实来源；既有实施与验收见正文）
+最后更新：2026-12-07（浏览器投影改按 ADR 149；远程审批限制收窄为未配对旧远程网页，已配对原生移动端按 ADR 155）
 
 状态：Accepted（项目主人在 Item #127 `e1621` 接受主 Bot 工具权限平等、自主分流及工程和体验护栏。Peer-Agent 分期实现、合流和发布验收另记）
 
@@ -36,7 +36,7 @@
 | 主 Bot 调度、记忆、Matter、协同 | 保留既有调度、自然回复、记忆、Matter、协同和受控收口入口及其各自准入。 | Worker 沿明确的任务、Matter 及协同接口工作。 |
 | Worker 专属流程 | 主回合工具步骤归当前 turn，保持无 Worker Plan、无父级的直接执行身份。 | `update_plan`、`request_parent_input`、`notify_parent` 仅投影给具备相应 Plan 或父级及有效代次的 Worker。 |
 
-Verifier、Explorer、Automation 与远程会话各自的专门上限继续适用。L1 内嵌 `browser_*` 仍依赖用户显式打开的既有前台入口，L2 浏览器适配能力遵守其独立实际投影及授权边界。外部 CLI 继续作为 ADR 135 受隔离的 Worker adapter。Full 仍只作用于已准入调用的审批语义。委派预检使用目标 Worker 的实际投影与需求并集，落清单快照指纹并在建会话和实际执行时复核。 [ADR 85](./85-project-agent-hosts-inputs-and-surfaces.md) · [ADR 101](./101-bot-owned-access-policy.md) · [ADR 106](./106-readonly-git-and-delegation-capability-admission.md) · [ADR 135](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md)
+Verifier、Explorer、Automation 与未配对旧远程网页各自的专门上限继续适用。浏览器投影按 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 准入。~~L2 浏览器适配能力遵守其独立实际投影。~~ 外部 CLI 继续作为 ADR 135 受隔离的 Worker adapter。Full 仍只作用于已准入调用的审批语义。委派预检使用目标 Worker 的实际投影与需求并集，落清单快照指纹并在建会话和实际执行时复核。 [ADR 85](./85-project-agent-hosts-inputs-and-surfaces.md) · [ADR 101](./101-bot-owned-access-policy.md) · [ADR 106](./106-readonly-git-and-delegation-capability-admission.md) · [ADR 135](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md)
 
 **工具序列与 Prompt Cache。** 保留固定核心工具组，追加固定本地执行组，再挂载已准入的 Skills / MCP。固定核心、本地执行组及扩展组各按规范 `capabilityId`、alias 的确定顺序声明，拒绝重复 alias。常用定义使用共享 Manifest 的精简说明及完整 schema，避免在系统区重复抄写清单，罕用协调包沿原受管机制追加。相同策略、挂载、模型编码和记忆版本下，主聊天与 Matter 的共有前缀及固定工具定义逐字节一致。动态目录、事件、时间、锚定事实与软提醒进入受管尾区。策略、挂载或定义变化刷新 inventory fingerprint，下一次实际发送和执行复核当前性，删除已撤销定义及引用。直接文件或 Git 变化触发记忆反向锚复验，首次受影响物理发送移除失效记忆。 [ADR 140 §3](./140-bot-layered-readable-memory-and-long-term-governance.md#3-统一架构与工程契约) · [ADR 141 D2](./141-bot-matter-brief-work-panel-and-thread-architecture.md#d2--同-bot-逻辑独立线程与共享稳定前缀)
 
@@ -48,7 +48,7 @@ Verifier、Explorer、Automation 与远程会话各自的专门上限继续适�
 
 1. 在工具投影与准备后持久化真实调用意图，绑定 `workspaceId`、Bot policy root（档案 `agentConversationId`）、当前 `conversationId`、`turnId` / run、`toolCallId`、capability、`argsDigest`、作用域以及策略、投影、配置、凭证代次。宿主核对当前租约/代次、取消、投影、显式拒绝、适用档位及运行时边界，再持久化真实 Grant 或拒绝事实。需要人工决定的调用须先由 `ApprovalStore` 判定。授权成立后取得所需 Claim，效果派发和实际写入、进程及 MCP 连接仍须复验有效归属、作用域、Grant 与 Claim。
 2. 宿主托管调用或进程句柄，持久记录派发与结果，用真实授权及工具事实登记 canonical Evidence，再执行结算。拒绝、未派发、派发失败、已成功和结果未知保留各自事实。废止主侧对 `spawn_read_only_host(cancel, || true)` 的依赖，禁止合成 `grant-<callId>`、用成功结果推出授权或忽略 Evidence 写入错误。物化、journal 或登记未闭合时保留原操作身份并进入恢复。过程预览和历史文本均不能生成工具证据。
-3. 直接审批按 `workspaceId + conversationId + turnId + toolCallId` 归属，`planId` 和 `sessionId` 均为 `null`。Worker 继续按真实 session/plan 归属。两端复用同一 `approvalId` 的权威决定，缺少有效决定路由时不派发。超时、撤销、租约切换或参数、scope、策略与凭证变化按当前性 fail closed。单次批准限原调用，不能扩大为整个会话授权。Desktop 与 Native TUI（`bot_shell.rs`）均装配本机主回合审批 port，远程会话不接受批准。
+3. 直接审批按 `workspaceId + conversationId + turnId + toolCallId` 归属，`planId` 和 `sessionId` 均为 `null`。Worker 继续按真实 session/plan 归属。两端复用同一 `approvalId` 的权威决定，缺少有效决定路由时不派发。超时、撤销、租约切换或参数、scope、策略与凭证变化按当前性 fail closed。单次批准限原调用，不能扩大为整个会话授权。Desktop 与 Native TUI（`bot_shell.rs`）均装配本机主回合审批 port。~~远程会话不接受批准。~~ 未配对旧远程网页不接受批准；已配对原生移动端按 ADR 155 审批和停止，最终 CAS 仍在宿主机 Daemon。
 4. 等待审批时持久化 continuation 并让出前台切片。主聊天和 Matter 在各自安全点有序继续，同一未决调用保持单一身份，其他 Matter 与独立 Worker 可继续推进。重启或接管后从恢复屏障校验直接 turn/run、持久意图及 `argsDigest`。确认**未派发**且满足 ADR 85 时效和身份条件的调用，可依本机明确决定在当前代次重新签发一次授权并完整复验再派发。**已派发或结果未知**的调用先走 journal / Evidence 对账，未闭合效果交既有 `obligation` 治理，严禁重放写操作。沿 ADR 126 / 127 的 `ask` 与 `bot_verified` 处理资源闭合，保留原记录和真实终态。工具审批、委派计划批准与 obligation 处置各沿自身权威。
 
 [ADR 85](./85-project-agent-hosts-inputs-and-surfaces.md) · [ADR 88](./88-project-agent-execution-continuity.md) · [ADR 101](./101-bot-owned-access-policy.md) · [ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md) · [ADR 127](./127-unknown-outcome-reconciliation-and-delegated-resolution.md)
@@ -103,7 +103,7 @@ Verifier、Explorer、Automation 与远程会话各自的专门上限继续适�
 | 契约 | 本决策生效的范围 |
 |---|---|
 | [ADR 80](./80-project-agent-delegation-model.md) | 取代前置 1–2、决策 2 的主 Bot 只读硬上限。决策 10 的 GoalPlan 前置要求作用于委派任务，主回合副作用由 D2、D4 的直接执行身份保护。保留子任务层级、稳定 anchor 与真实签收。 |
-| [ADR 85](./85-project-agent-hosts-inputs-and-surfaces.md) | 决策 1–3 及 RC 的持久输入、审批、恢复和 Stop 适用于直接回合。决策 5 对主 Bot 的公网工具按 D1 修订，L1 与远程审批限制继续有效。 |
+| [ADR 85](./85-project-agent-hosts-inputs-and-surfaces.md) | 决策 1–3 及 RC 的持久输入、审批、恢复和 Stop 适用于直接回合。决策 5 的浏览器投影按 ADR 149。~~L1 与远程审批限制继续有效。~~ 未配对旧远程网页仍不能批准；已配对原生移动端的审批与停止按 [ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md)，最终 CAS 授权仍在宿主机 Daemon。 |
 | [ADR 101](./101-bot-owned-access-policy.md) | §1、§2.5 的主 Bot 只读限制由 D1–D2 取代。Bot 策略主体、动态继承、具体批准以及角色、档位和撤销的约束继续有效。 |
 | [ADR 106](./106-readonly-git-and-delegation-capability-admission.md) | 主 Bot Shell 和文件写按实际投影及准入处理，§3 增加资源冲突层。§1 的结构化只读 Git 和 §2 的委派能力预检继续生效，旧实施收据保留原版本语义。 |
 | [ADR 135](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md) | §3.1–3.2、§5 的任务行、引用与计数只源于实际委派。§4 的 Peer Rust Core 同时承载主 Bot 直接原生执行，外部 CLI 仍沿受隔离 Worker adapter 的准入、桥接、取消与核验。 |

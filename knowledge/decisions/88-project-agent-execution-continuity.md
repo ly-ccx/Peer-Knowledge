@@ -2,14 +2,14 @@
 
 > **2026-12-05 修订。** [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本) 取代 §4、§7、§10 和 §21–22 中将 Evidence 视为独立执行记录或全局索引的条款。检查点、验证和恢复按会话、Plan/Matter 的宿主结算记录解析引用。[ADR 152 D2](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d2--默认按实际进展持续执行) 承接 ADR 95，并废除 §21.2 的默认累计核验硬顶。原执行身份、未决效果和授权恢复仍由宿主核对。
 
-> 2026-11-25：[ADR 137](137-web-research-verifier-floor-and-preparation-recovery.md) 修订 §7.1 在一类委托会话上的适用范围：请求联网能力且未请求交互结果发布的只读会话不自动运行独立 Verifier，记 `not_required`；其 `model_review` 标准不被标记通过、如实列为未经独立核验，且不阻断关闭闸门。§21.2 的核验上界与权限拒绝即结束不变；委派核验面对已投影工具的准备失败改为未派发结果回给模型。其余会话的 `model_review` 验证、返修与签收不变。
+> 2026-11-25：[ADR 137](137-web-research-verifier-floor-and-preparation-recovery.md) 修订 §7.1 在一类委托会话上的适用范围：请求联网能力且未请求交互结果发布的只读会话不自动运行独立 Verifier，记 `not_required`；其 `model_review` 标准不被标记通过、如实列为未经独立核验，且不阻断关闭闸门。权限拒绝即结束不变。~~§21.2 的核验上界不变。~~ §21.2 的默认 12 / 128 / 每批 16 计数硬顶已由 ADR 152 D2 废除，见该节现行条文。委派核验面对已投影工具的准备失败改为未派发结果回给模型。其余会话的 `model_review` 验证、返修与签收不变。
 
 > 2026-11-01 实施衔接：[ADR 117](117-intent-driven-coordination-and-goal-closure.md) 已获授权，在隔离交付分支实现逐输入处置、目标覆盖和下一步承接。新契约 work 区分回合/阶段交付与根目标关闭；事件 handled 仍只表示持久责任已承接。来源、预算、检查点与 unknown 恢复边界保留；旧 mandate 不批量迁移或重开。接口与格式门槛见 ADR 117 §14，自测及未覆盖范围见[实施回执](../../playbook/v0.1.0/intent-driven-coordination-self-test.md)。本文 Accepted 契约与历史验收保持各自含义，分支实现不表示已安装或发布。
 
 > 2026-10-18：系统默认累计工作上限及核验累计次数/总截止由 [ADR95](95-progress-driven-execution-policy.md) 取代；显式用户预算、用量记账、单次调用超时和安全恢复边界保持有效。
 
 创建时间：2026-10-07
-最后更新：2026-12-05（ADR 152 修订执行事实来源与核验硬顶；此前 ADR 137 / 138 的演进见页头及原条款）
+最后更新：2026-12-07（§21.2 删掉默认 12 / 128 / 每批 16 计数门「继续有效」；默认累计硬顶以 ADR 152 D2 与 ADR 154 D4 为准）
 
 状态：Accepted。2026-10-07 仓库所有者明确批准本方案并授权实施。以下契约按 R88-01 至 R88-08 逐项落地；批准不代表实现或验收已完成，也不改变已有 ADR 的 Accepted 状态。
 
@@ -693,14 +693,14 @@ Runtime SDK 的 `model.checkpoint(state, executions, context)` 是 Tool Result �
 
 ### 21.2 实施范围与不变量
 
-> **[对齐提示（2026-11-15）]**：本节冻结的只读核验五分钟整体截止时间及单轮 `12` 逻辑轮 / `128` 只读工具调用上界继续有效，并与 [ADR 93](93-verification-continuity-and-repair-ownership.md)、[ADR 95](95-progress-driven-execution-policy.md) 及 [ADR 103](103-verification-settlement-and-progress.md) 的连续核验与停滞门禁共同生效。
+> **对齐（2026-12-07）。** 默认累计轮次、工具次数和单批计数硬顶已由 [ADR 152 D2](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d2--默认按实际进展持续执行) 废除，[ADR 154 D4](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) 再禁止给子 Agent 设累计回合、步数或工具调用硬顶。~~单轮 `12` 逻辑轮 / `128` 只读工具调用上界 / 每批 `16` 继续有效。~~ 继续有效的是显式用户预算、单次调用超时、停滞检测与停稳门，以及 [ADR 93](93-verification-continuity-and-repair-ownership.md)、[ADR 95](95-progress-driven-execution-policy.md)、[ADR 103](103-verification-settlement-and-progress.md) 里不依赖这组默认计数的连续核验规则。本节第 1 条的五分钟整体截止是该历史核验卡的宿主保险丝，不是默认累计轮次或工具硬顶。
 
 1. 共享 Runtime 的只读核验生命周期 Module 管理默认五分钟的整体截止时间、父级取消及清理。一次格式修复沿用同一个截止时间，不能重新获得五分钟。截止时间是宿主配置，不由模型 Tool Call 扩大。
 2. 语义和视觉核验都在此生命周期内执行。取消或超时向实际内层流传播，并在只读执行器中终止等待、释放回合租约；即使底层适配器未返回，也不能卡住父调用。底层 Promise 的迟到成功或失败被消费，不能成为当前核验报告或修改成功标准。
 3. `verify_session` 分别返回核验超时、取消、权限拒绝；Provider 保留既有 finally 清理路径，不伪造 passed、签收或用户决定。已有 Evidence 和失败结论保持原状。
 4. `focus` 作为当前核验请求进入既有 user 消息，与索引快照、工作报告分开标注。它不授予访问范围、不改变成功标准；报告和工具内容仍为不可信事实材料，不能提升为系统指令。
 5. 本卡不自动将自然语言问答转成文件或图像授权。越界图片仍须宿主真实授权准入；超时不能作为绕过授权或替填视觉审查的理由。
-6. 每次核验执行使用宿主专用上界：12 个逻辑模型轮次、128 次只读工具、每批 16 个调用；若已有预算更低则取更低值，原 guard 保留。模型请求重试仍由既有请求层管理和计量，不能借此清零实际用量。既有格式修复最多一次，第二次执行仍使用相同上界且沿用整体五分钟截止时间；并非整个核验只有 12 次物理请求。
+6. ~~每次核验执行使用宿主专用上界：12 个逻辑模型轮次、128 次只读工具、每批 16 个调用；若已有预算更低则取更低值，原 guard 保留。~~ 默认累计轮次、工具次数和单批计数硬顶已废除。核验继续受显式用户预算、单次调用超时、停滞检测与停稳门约束。模型请求重试仍由既有请求层管理和计量，不能借此清零实际用量或伪造完成。既有格式修复最多一次，第二次执行不得靠清零默认计数续跑。
 7. 真实工具结果出现权限拒绝时立即结束本次核验并取消内层流，而非允许模型在无像素条件下反复读取。普通 worker 和主 Bot 的连续执行政策不改变。Desktop/TUI 共用核验画像识别和预算；只读核验取消收口不扩展到未知副作用的执行者。
 
 允许改动：runtime-node 的 verifier 生命周期、verifier report/message/goal host、session verification 及导出和聚焦测试；Desktop/TUI 的只读 verifier 执行等待、预算及测试。无新 IPC、存储、依赖或发版物，不修改日常任务数据或安装应用。

@@ -1,11 +1,11 @@
 # 62. Automation Runtime 与持久化边界
 
 创建时间：2026-08-04
-最后更新：2026-11-15（补充 Automation worktree 与共享 Git 写入的资源 claim 准入约束）
+最后更新：2026-12-07（Partially Superseded by ADR 148 D7 / ADR 152 D3：调度写权归 Rust Daemon 的 Routine）
 
-状态：Accepted
+状态：Partially Superseded by [ADR 148 D7](148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) / [ADR 152 D3](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d3--bot-原生定时任务)。Rust Daemon 是用户日程的单一写者，并向 Bot 投影 `local.routine.*`。Electron 主进程退化为只读消费投影，不同时持调度写权。权限与结算不得绕过主链，落点是会话或 Plan/Matter 宿主记录，不恢复全局 Evidence 账本。
 
-级别：A 级（新增长期调度、持久化、独立权限、后台执行与 Evidence 契约）
+级别：A 级（长期调度、持久化、独立权限与后台执行契约）。~~Evidence 契约的全局账本落点~~ 结算落点改到会话 / Plan 宿主记录。
 
 关联：
 
@@ -48,29 +48,24 @@ Definition 与 Run 分离。修改 Definition 不得修改已创建 Run；Run �
 
 ### 2. 进程职责
 
-#### Desktop 主进程
+> **已部分取代。** 调度定义、`nextRunAt`、恢复和写权归 Rust Daemon 的 Routine（ADR 148 D7）。Bot 通过 ADR 152 D3 的 `local.routine.*` 使用同一写者。Electron 主进程和 Renderer 都只消费投影，不同时持调度写权。Watch 仍在原 WatchHost，不是第二条执行链。下面的 Desktop 主进程清单只保留历史。
 
-拥有：
+#### ~~Desktop 主进程独占调度~~ 历史清单
 
-- Automation Definition 与 Run 持久化；
-- `nextRunAt` 计算与幂等 reconciliation；
-- 应用启动、电脑唤醒、系统时间变化后的恢复；
-- 全局暂停、并发和连续失败策略；
-- Fresh Conversation 创建；
-- Automation Grant 到现有 permission gate 的映射；
-- Worktree 生命周期；
-- Run Receipt、Attention 和通知发布。
+~~拥有 Automation Definition 与 Run 持久化、`nextRunAt` 计算、启动恢复、全局暂停、Fresh Conversation、Grant 映射、Worktree 生命周期和 Run Receipt。~~
+
+这些对象若仍存在，只作为 Routine 接管前的历史形状。现行单写者是 Rust Daemon。权限判断和结算仍走主链，不在 Renderer 或旧 scheduler 里另开一条。
 
 #### Renderer
 
 只拥有：
 
-- Automation Center、创建/编辑/确认、Overview/Runs/Receipt 表达；
+- 日程投影的查看、创建草稿和确认表达；~~Automation Center 作为第二套调度真源~~
 - 用户输入草稿；
-- 对 IPC 结果的临时查询和筛选状态；
-- 通过结构化命令请求 create/update/pause/run/cancel/retry/approve。
+- 对投影结果的临时查询和筛选状态；
+- 通过结构化命令请求宿主写入 Routine，而不是自己持有计时器。
 
-Renderer 不直接使用 `fs`、`child_process`、Git 或计时器作为调度事实。
+Renderer 不直接使用 `fs`、`child_process`、Git 或计时器作为调度事实。Electron 主进程也不再同时持有调度写权。
 
 #### Protocol
 

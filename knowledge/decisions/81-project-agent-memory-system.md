@@ -3,20 +3,20 @@
 > **2026-11-29 ADR 140 契约对齐。** 决策 1、3、5、7、12 的记忆层次、数据型 L7、后台 Curator、来源安全与 workspace 身份由 ADR 140 承接。旧 6,000 字符简报以及决策 4、8–11 涉及的准入计数、衰减、JSONL/索引格式、工具面与快照交接按 ADR 140 v2 的 Markdown 真源、渐进披露和先读后写契约执行。后者细化决策 6，偏好须经真实用户授权与既有策略链才可收紧执行。原 P0-2 正文是历史基线。[ADR 140 §3](./140-bot-layered-readable-memory-and-long-term-governance.md#3-统一架构与工程契约) · [§4](./140-bot-layered-readable-memory-and-long-term-governance.md#4-长期治理与验收落点)
 
 创建时间：2026-09-24
-最后更新：2026-11-29（同步 ADR 140 Bot 长期记忆契约。原 2026-11-15 记录：对齐 ADR 85 存储根 `<dataRoot>/projects/<workspaceId>/memory/` 与 `<dataRoot>/memory/`；2026-09-26 P0-2 评审结论不变）
+最后更新：2026-12-07（状态改为 Partially Superseded by ADR 140；去掉当时的开工状态句。编号 1、4 改指向 ADR 140 §3 与 §6）
 
 ## 状态
 
-Accepted（2026-09-26，P0-2）。实现未开工。
+Partially Superseded by [ADR 140](140-bot-layered-readable-memory-and-long-term-governance.md)。现行记忆以 ADR 140 v2/v3 为准：可读 Markdown 真源 `MEMORY.md` + `topics/*.md`（§3 与 §6）。达阈值只获得待审资格，须用户确认后生效。历史接受记录：2026-09-26 P0-2。当时页头里的开工状态句已删除。本文不把记忆体系写成已经发布验收。
 
 落地修订见 ADR 85：`workspaceId` 的真源是 `projects/registry.json`，与远程委托共用；项目记忆在 `projects/<workspaceId>/memory/`，跨项目用户偏好在 `memory/`；索引用运行时自带的 `node:sqlite` FTS5（trigram 分词），不新增依赖。
 
 记忆架构文档 §16 的评审点按原文采纳，实现口径如下：
 
-1. 已验证事实与用户明说自动生效；推断偏好要在 3 个不同片段里出现才生效，生效时告知一次。
-2. 用户偏好跨项目共享；项目记忆按 `workspaceId` 隔离。
+1. ~~已验证事实与用户明说自动生效；推断偏好要在 3 个不同片段里出现才生效，生效时告知一次。~~ **已部分取代。** 通道 C 达阈值只获得待审资格，生效须用户确认。见 [ADR 140 §3](140-bot-layered-readable-memory-and-long-term-governance.md#3-统一架构与工程契约) 与 [§6](140-bot-layered-readable-memory-and-long-term-governance.md#6-memory-20-架构演进契约)。
+2. 用户偏好跨项目共享；项目记忆按 `workspaceId` 隔离。全局与项目的可读真源按 ADR 140 分池。
 3. 记忆只进 `L7_CONTINUITY`。提取由后台 Curator 做，不在代理回合里做。0.1.0 不做向量检索。
-4. 项目简报的可执行预算是 6000 字符（B3-06）。记忆文档 §6.1 的 token 数只作量级参考。
+4. ~~项目简报的可执行预算是 6000 字符（B3-06）。~~ **已部分取代。** 可读真源是 `MEMORY.md` 与 `topics/*.md`，预算按 ADR 140 §3 与 §6 的分池和 token 护栏，不再使用 6000 字符项目简报。
 5. 旧 `packages/protocol/src/memory.ts` 直接替换。替换前确认全仓无 `WorkingMemory` / `MemoryWiki` 引用。
 
 ## 级别

@@ -3,15 +3,15 @@
 > **2026-12-03 · Browser Use 2.0**　决策一至四与 runtime.web-entry 默认路由。以前台可见、后台受管、用户点选 Attach 区分目标。同步 System Context 的来源说明，禁止因定位失败换目标。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
 
 创建时间：2026-09-02
-最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（收窄适用范围：L1 默认网页入口仅限经典前台会话；0.1.0 Project Bot 模式遵循 ADR 85 决策 5）
+最后更新：2026-12-07（状态与决策一改为以 ADR 149 为准，划掉 L1 / Playwright 默认路由）
 
 ## 状态
 
-Accepted（经典前台会话适用；第一刀系统提示已落地）。产品边界在前台经典会话钉死为 L1 `browser_*`（[ADR 85](85-project-agent-hosts-inputs-and-surfaces.md) 决策 5 明确：0.1.0 Project Bot 模式下 `project_agent` 不挂网页执行工具、`work_session` 剥离 L1 并使用 L2 Playwright `browser_external_*` 与 `web_fetch`）。`peer_agent` 已增加 `runtime.web-entry` Context Source，并在 `browser_external_open` 提示中写明 L2 不是默认网页入口。本切片**不**删除 `browser_external_*` 投影。locator 的 role / nth / `hasText` / `testid` 已落地；等待补全与真机验收仍属后续切片。
+Partially Superseded by [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。网页执行与默认路由以 ADR 149 为准。~~产品边界在前台经典会话钉死为 L1 `browser_*`，Project Bot 的 `work_session` 固定使用 L2 Playwright `browser_external_*`。~~ 该默认路由只保留历史。历史切片曾落地 `runtime.web-entry` 与 locator 的 role / nth / `hasText` / `testid`，不表示 L1 仍是现行默认入口。
 
 ## 级别
 
-A 级 —— 变更网页任务的默认执行面与模型可见入口：默认走 L1 `browser_*` / `local.web.control.*`，L2 `browser_external_*` 不再作为默认执行面。
+A 级 —— 当时变更的是网页任务的默认执行面。~~默认走 L1 `browser_*`，L2 不再作为默认执行面。~~ 现行默认路由以 ADR 149 为准，不把补 L1 或改走 Playwright 当成现行结论。
 
 ## 背景
 
@@ -31,11 +31,13 @@ A 级 —— 变更网页任务的默认执行面与模型可见入口：默认�
 
 ## 决策
 
-### 决策一：经典前台网页任务默认入口是 L1 `browser_*`
+### 决策一：网页任务的执行与默认路由以 ADR 149 为准
 
-> **模式与执行面隔离（2026-11-15 对齐）**：本条“默认使用 L1 `browser_*`”**仅适用于用户在前台看到的经典单对话模式**；L1 `BrowserSession`（`browser_*`）归属于用户打开的右侧资源窗口网页标签、独立浏览器窗口及经典前台对话（[ADR 109](109-resource-reference-preview-and-artifact-collaboration.md) / [ADR 125](125-resource-window-directory-tabs.md)）。在 0.1.0 **Project Bot 模式**（[ADR 85](85-project-agent-hosts-inputs-and-surfaces.md) 决策 5）下：主 Bot（`project_agent`）不直接投影网页执行工具（[ADR 80](80-project-agent-delegation-model.md)），后台受委派任务（`work_session`）**剥离 L1 `browser_*`**，统一走 **L2 Playwright（`browser_external_*`，[ADR 71](71-l2-playwright-external-browser.md)）+ `web_fetch`（[ADR 38](38-web-search-fetch-provider.md)）** 并通过链接/截图产物交回结果。
+~~经典前台网页任务默认入口是 L1 `browser_*`。Project Bot 后台统一走 L2 Playwright `browser_external_*`。~~
 
-在经典前台会话中，Agent 处理网页任务时默认走：
+现行规则：按前台可见、后台受管、用户点选 Attach 选择目标，执行面是 ADR 149 的 Rust 受限 CDP。主 Bot 是否投影浏览器工具以 [ADR 145](145-main-bot-full-tool-parity-and-autonomous-delegation.md) D1 和 ADR 149 的投影准入为准，不再写成「主 Bot 不挂网页执行工具、后台固定 Playwright」。用户显式打开的资源窗口标签仍可以是可见目标，但不是另一套默认引擎。
+
+~~在经典前台会话中，Agent 处理网页任务时默认走 L1 `browser_*`。下列链路与「一律针对内嵌 Browser / headless 降级」只保留历史，不再执行。~~
 
 ```text
 Capability Provider(local.web.control.*)
@@ -46,15 +48,17 @@ Capability Provider(local.web.control.*)
           → Evidence
 ```
 
-具体约定：
+~~具体约定（历史，不再执行）：~~
 
-1. 打开、导航、点击、输入、悬停、滚动、按键、拖、截图、读 DOM，一律针对当前 conversation 的内嵌 Browser（可见 `<webview>`，或 ADR 66 的同一分区 headless 降级）。
-2. 用户应能在 Workbench Browser 面板看到页面变化；headless 降级必须在 PermissionGrant / Evidence 上标注 `headless: true`，不得假装成另一套浏览器。
-3. 登录态继续用 `persist:peer-browser`。这是 Peer 自己的持久分区，不是用户日常 Chrome Profile。
+1. ~~打开、导航、点击、输入、悬停、滚动、按键、拖、截图、读 DOM，一律针对当前 conversation 的内嵌 Browser（可见 `<webview>`，或 ADR 66 的同一分区 headless 降级）。~~
+2. ~~用户应能在 Workbench Browser 面板看到页面变化；headless 降级必须在 PermissionGrant / Evidence 上标注 `headless: true`，不得假装成另一套浏览器。~~
+3. ~~登录态继续用 `persist:peer-browser`。这是 Peer 自己的持久分区，不是用户日常 Chrome Profile。~~
 
-### 决策二：L2 不再作为默认执行面
+现行目标、可见性和登录态按 ADR 149，不恢复隐藏窗静默降级，也不把共享分区写成默认执行面。
 
-L2（`browser_external_*` / `local.web.external.*` / Playwright Adapter）仍然存在，但**不是**网页任务的默认路径。
+### 决策二：~~L2 不再作为默认执行面~~ 默认路由以 ADR 149 为准
+
+~~L2（`browser_external_*` / Playwright Adapter）仍然存在，但不是网页任务的默认路径，因此应继续补 L1。~~ 不要把这句理解成继续补 L1 webview。L1 与 Playwright 都不是现行默认执行面。
 
 禁止：
 
@@ -62,16 +66,16 @@ L2（`browser_external_*` / `local.web.external.*` / Playwright Adapter）仍然
 - 把 L1 `<webview>` 伪装成 Playwright page；
 - 向模型暴露裸 Playwright API 或任意 CDP command（沿用 ADR 71）。
 
-允许 L2 上场的条件（必须显式，不能当默认）：
+~~允许 L2 上场的条件（历史对照，不再用来选择执行面）：~~
 
-- 任务需要**独立 Profile**（与 `persist:peer-browser` 隔离的登录态）；
-- 任务需要**多 page / 多 context**，且 L1 单 WebContents 接不住；
-- 任务需要 L2 才有的 download / dialog 治理（在对应 capability 落地之前，L2 仍按 ADR 71 第一刀拒绝）；
-- 长任务不应占 Workbench 布局，且用户知道这是独立外部会话。
+- ~~任务需要独立 Profile~~
+- ~~任务需要多 page / 多 context~~
+- ~~任务需要 L2 才有的 download / dialog~~
+- ~~长任务不应占 Workbench 布局~~
 
-在上述条件成立之前，实现切片应把缺口补进 L1，而不是扩大 L2 的默认投影。
+~~在上述条件成立之前，实现切片应把缺口补进 L1，而不是扩大 L2 的默认投影。~~ 不要把这句当成现行实现指令。目标选择以 ADR 149 为准。
 
-本 ADR **不**要求立刻从模型可见工具列表删除 `browser_external_*`。那是后续实现切片的产品选择（藏起 / 降权 / 仅在显式环境里投影）。本决策只禁止把它当默认入口。
+~~本 ADR 不要求立刻从模型可见工具列表删除 `browser_external_*`。~~ 工具是否投影按 ADR 145 D1 与 ADR 149，不把 Playwright 工具保留为默认入口。
 
 ### 决策三：「所有操作都在内置浏览器承接」的边界
 
