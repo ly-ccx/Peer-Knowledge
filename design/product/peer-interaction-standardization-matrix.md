@@ -60,6 +60,8 @@ P02–P04/P06/P07/P16/P17/P33–P34/P56–P59，C026/C126–C127/C142/C166。空
 
 P06/P10、C216–C218。Desktop 任务详情与 Matter Run、Native TUI 读取同一 Core 投影，呈现已核实目标与基线、请求和实际隔离、dirty 提示及准备失败原因。在仍可由 Bot 处理时显示 Bot 责任，只有真实待决定才走原 `needs-you` 或授权入口。重试须等原任务的新回执。 [ADR 144](../../knowledge/decisions/144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md)
 
+2026-12-07 Item #229（`e3513`）已批准设计稿并启动施工，代码与发布验收另记。P06 主对话输入框底栏的 Git 入口为两段式「工作树与基线」弹窗。第一段展示当前 Bot 正在运行的托管隔离 Worktree，含仓库、分支、基线与改动数，点击定位右侧工作现场；没有活跃工作树时只给一句诚实说明。第二段每个绑定仓库一行，选择远端主线或列车基线，持久化为后续自动开托管 Worktree 的默认 `baseRef`，且不改动主工作区当前分支。底栏触发器在有活跃工作树时显示「{N} 个工作树」，空闲单仓显示基线简称，空闲多仓显示「{N} 个仓库」。弹窗不再罗列本地废弃分支，不再提供手工新分支名后的新建并切换，不再对主目录执行 `git checkout`，也不展示主目录 `↑/↓` 脏状态。只读 Git 查询仍是 `local.git.query`。 [ADR 106](../../knowledge/decisions/106-readonly-git-and-delegation-capability-admission.md)
+
 ## 已签收输入与消费受阻（2026-12-02，待实现与验收）
 
 P06/P58、C137/C155/C202。Desktop 和 TUI 主对话从 Core 恢复已签收未落盘输入，按工作区、线程与 inputId 交接到规范气泡。恢复、租约或技术受阻时展示原因与当前可用动作。验证重开、切换、迟到刷新和双写失败。[项目输入恢复](../../knowledge/architecture/project-input-recovery.md)
