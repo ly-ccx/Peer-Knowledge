@@ -1,11 +1,13 @@
 # Qoder 私有接口渠道说明（qoder-local / qoder-private）
 
 创建时间：2026-08-03
-最后更新：2026-08-03
+最后更新：2026-12-07（按 ADR 136 标为已退役历史档案）
+
+> **已退役（按 [ADR 136](../decisions/136-retire-qoder-cli-provider-and-gemini-oauth.md)）。** 本文只保留历史档案。Qoder 私有渠道、wasm 签名、读取 `~/.qoder/.auth/`、必须安装 `qodercli` 都不再是现行 LLM 服务渠道。仍可保留的只有 Skills「Qoder 市场」和普通 Gemini API Key；这两条不在本文写成现行接入说明。不要按下文去安装 qodercli、读取登录目录或把该渠道配进当前模型提供商。
 
 ## 1. 这个渠道是什么
 
-「Qoder 私有接口」是 Peer Agent 的一条 LLM 服务渠道，代码侧标识：
+~~「Qoder 私有接口」是 Peer Agent 的一条 LLM 服务渠道。~~ 下列标识只描述退役前的历史渠道：
 
 - 渠道 ID：`qoder`
 - 服务模板 ID：`qoder-local`（P0 清单中的名称，用户可见名为「Qoder 私有接口」）
@@ -14,24 +16,24 @@
 - 通信协议（wire）：`qoder-private`（唯一允许的 wire）
 - 默认推理地址：`https://api2-v2.qoder.sh/model/v1`，默认模型 `auto`
 
-一句话定义：**它不是一个填 API Key 的公开服务，而是复用本机已安装的 Qoder CLI（qodercli）的登录态，走 Qoder 私有推理链路的渠道。**
+~~一句话定义：它不是一个填 API Key 的公开服务，而是复用本机已安装的 Qoder CLI（qodercli）的登录态，走 Qoder 私有推理链路的渠道。~~ 这句只保留历史。现行模型渠道不再包含 `qoder-local`。
 
-也就是说：Peer Agent 不向用户要 Qoder 的密钥，而是把「安装并登录过 qodercli 的这台电脑」本身当作凭据来源——读取 qodercli 保存在本机的登录凭据（默认 `~/.qoder/.auth/`），并借用 qodercli 二进制内嵌的 auth wasm 模块对推理请求做签名/加密，然后直接请求 Qoder 的推理端点。
+~~也就是说：Peer Agent 不向用户要 Qoder 的密钥，而是把「安装并登录过 qodercli 的这台电脑」本身当作凭据来源，读取 `~/.qoder/.auth/`，并用 qodercli 内嵌的 auth wasm 签名。~~ 不要再读取该目录或把 wasm 签名当成现行渠道。
 
-因此它不属于「官方 API Key」也不属于「OAuth 授权登录」模板分类，而是「本地 / 私有」分类：前提全部落在用户本机环境上。
+~~因此它不属于「官方 API Key」也不属于「OAuth 授权登录」模板分类，而是「本地 / 私有」分类。~~ 该分类已随渠道退役。
 
-## 2. 前提条件（使用这条渠道前必须满足）
+## 2. ~~前提条件（使用这条渠道前必须满足）~~ 历史前提
 
-这是本文档最重要的一节。没有满足前提，渠道在 UI 上会直接报错（错误码见第 5 节）。
+~~这是本文档最重要的一节。没有满足前提，渠道在 UI 上会直接报错。~~ 下列安装、登录和读取 `~/.qoder/.auth/` 的步骤只保留历史，不再执行。
 
-### 2.1 必须安装 Qoder CLI（qodercli）
+### 2.1 ~~必须安装 Qoder CLI（qodercli）~~ 历史安装记录
 
 - 需要本机存在 `qodercli` 可执行文件（macOS 常见位置如 `~/.local/bin/qodercli`、`/opt/homebrew/bin/qodercli`、`/usr/local/bin/qodercli`，或在 PATH 中可用）。
 - 为什么必须装：
   1. 登录凭据（token / userInfo）存在 qodercli 的配置目录里（默认 `~/.qoder`，可用 `QODER_CONFIG_DIR` / `QODER_CLI_HOME` 覆盖）；
   2. 推理请求的签名/加密逻辑不是 Peer Agent 自己实现的，而是运行时从 qodercli 二进制中提取内嵌的 auth wasm 来执行；找不到 qodercli 二进制就无法构造合法请求。
 
-### 2.2 必须先用 qodercli 完成登录
+### 2.2 ~~必须先用 qodercli 完成登录~~ 历史登录记录
 
 - 在终端执行 qodercli 的登录流程（如 `qodercli` 自带的 login / 账号登录命令），完成账号登录。
 - 登录成功后 qodercli 会在配置目录生成：
@@ -57,7 +59,7 @@
 3. `~/.qoder/.auth/` 目录存在且非空；
 4. 网络可达 `api2-v2.qoder.sh`。
 
-四项都满足后再在 Peer Agent 中选择「Qoder 私有接口」渠道。
+~~四项都满足后再在 Peer Agent 中选择「Qoder 私有接口」渠道。~~ 不要再选择该渠道。
 
 ## 3. 工作原理（凭据链路）
 

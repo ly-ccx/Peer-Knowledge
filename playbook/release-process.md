@@ -2,9 +2,9 @@
 
 创建时间：2026-07-27
 
-最后更新：2026-12-06（Item #191 `e2906`，新增真包防线与原生移动端发布门禁）
+最后更新：2026-12-07（在五道真包门禁之后、合流与打 tag 之前增加本地真包构建与主人实机验收）
 
-本文用于发布 Peer Agent Desktop、原生 CLI/TUI 与同版本 npm 包，并规定原生 iOS/Android 从 M4 开始的发布验收。负责人于 2026-12-02 批准「方案 1 · RC 集成分支合批」。L0/L1/L2 继续执行，自 `v0.1.0-rc.53` 起，最终候选额外执行 [ADR 154 的五道零泄漏真包防线](../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#d6--五道零泄漏发版防线)。
+本文用于发布 Peer Agent Desktop、原生 CLI/TUI 与同版本 npm 包，并规定原生 iOS/Android 从 M4 开始的发布验收。负责人于 2026-12-02 批准「方案 1 · RC 集成分支合批」。L0/L1/L2 继续执行，自 `v0.1.0-rc.53` 起，最终候选额外执行 [ADR 154 的五道零泄漏真包防线](../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#d6--五道零泄漏发版防线)。三端全量 L2 与五道门禁 10/10 之后、汇总 PR Merge、删除列车和推送附注 tag 之前，还必须完成 [本地真包构建与主人实机验收](#本地真包构建与主人实机验收)。正式版与独立紧急热修打 tag 适用同一顺序。口径与代码仓 `AGENTS.md` 的 Owner Local Build UAT Gate 和 `skills/release-process/SKILL.md` v0.1.11 一致。
 
 ## 一、发布事实源
 
@@ -26,8 +26,8 @@
 1. 从 `PeerAgent/dev/0.1.0` 最新远端提交创建并推送临时列车 `PeerAgent/rc-<N>-train`。首轮为 `PeerAgent/rc-50-train`。列车分支不受保护，指向它的 PR 和推送到它的提交均不自动触发 GitHub Actions CI。
 2. 日常子需求从当前列车切分支，PR 统一指向列车。本机 L0 通过且 PR 无冲突后，Worker 即可提交证据报审，无需逐单等待 GitHub Actions 三端云端 CI。主理人完成代码与适用的 1:1 视觉终审后，直接 Squash Merge 到列车分支，每单保留一个独立提交供 `git bisect` 定位。独立紧急热修仍可直接向 `PeerAgent/dev/0.1.0` 提 PR，走单 PR 门禁。
 3. 固定本班纳入的 PR 清单，确认各项已合入列车。无关 Draft 与未完成工作顺延，回执记录顺延项和原因。纳入项的未解决冲突或门禁失败会阻断本班。用 `git log` 和 `git diff` 核对上一发布 tag 到列车候选的实际变化，汇总用户可见的新功能、优化、修复、破坏性变更和已知问题。将发布说明和版本准备一并纳入列车。
-4. 本轮合齐后，由 `PeerAgent/rc-<N>-train` 向 `PeerAgent/dev/0.1.0` 提唯一一个汇总 PR。最终组合候选在此 PR 集中执行一次完整三端全量 CI（macOS L2、Ubuntu L2、Windows MSVC）、标准视觉验收与 [Gate 1–5](#五道零泄漏发版防线)。将证据和合入范围绑定到实际候选。正式版的发版准备 PR 仍可从 `release/**` 指向 `main`，按受保护分支门禁触发 L2，并对同一候选执行真包门禁。
-5. 汇总 PR 的自动 CI 已执行完整 L2 时，采用该次结果。自动 CI 若只执行 L1，先将最新开发线同步到列车 PR 的源分支，再在该分支手动触发完整 L2，例如 `gh workflow run ci.yml --ref PeerAgent/rc-50-train -f mode=l2`。在同一汇总 PR 记录运行链接与受测 SHA，确认受测文件树与待合并候选一致且 PR 必过检查通过。候选验证失败时在列车上定位和修复，推送后在同一个汇总 PR 上重验。
+4. 本轮合齐后，由 `PeerAgent/rc-<N>-train` 向 `PeerAgent/dev/0.1.0` 提唯一一个汇总 PR。最终组合候选在此 PR 集中执行一次完整三端全量 CI（macOS L2、Ubuntu L2、Windows MSVC）、标准视觉验收与 [Gate 1–5](#五道零泄漏发版防线)。将证据和合入范围绑定到实际候选。这三项全绿只允许进入主人实机验收，不允许合并汇总 PR、删除列车或推送附注 tag。正式版的发版准备 PR 仍可从 `release/**` 指向 `main`，按受保护分支门禁触发 L2，并对同一候选执行真包门禁，打 tag 前同样先完成主人实机验收。
+5. 汇总 PR 的自动 CI 已执行完整 L2 时，采用该次结果。自动 CI 若只执行 L1，先将最新开发线同步到列车 PR 的源分支，再在该分支手动触发完整 L2，例如 `gh workflow run ci.yml --ref PeerAgent/rc-50-train -f mode=l2`。在同一汇总 PR 记录运行链接与受测 SHA，确认受测文件树与待合并候选一致且 PR 必过检查通过。候选验证失败时在列车上定位和修复，推送后在同一个汇总 PR 上重验。候选文件树变化后，三端全量 L2 与五道真包门禁都要重新绑定。这两项再次全绿后，仍须重新完成主人实机验收。
 
 多阶段需求可先在特性分支按范围执行 L0，收敛后以一个子需求 PR 进入当前列车。
 
@@ -62,7 +62,7 @@ RC 汇总 PR 走三端全量门禁。`release/**` 源分支的 PR、触发 CI �
 
 ### 五道零泄漏发版防线
 
-每次 RC 和正式发版均须以最终组合候选执行 Gate 1–5，五门一票否决。门禁独立于 L2 和标准视觉审阅，日常子 PR 仍按 L0。合流前执行并登记 `pnpm release:precheck:realworld`（代码仓入口 `scripts/release/pre-release-realworld-gate.mjs`），合流后核对目标提交与受测文件树相同，再请求发版和推 tag。
+每次 RC 和正式发版均须以最终组合候选执行 Gate 1–5，五门一票否决。门禁独立于 L2 和标准视觉审阅，日常子 PR 仍按 L0。进入主人实机验收前执行并登记 `pnpm release:precheck:realworld`（代码仓入口 `scripts/release/pre-release-realworld-gate.mjs`）。10/10 与主理人像素签收只表示可以开始主人实机验收。它们不授权合流或推 tag。主人批准的文件树若随后变化，五道门禁必须在新树上重跑。
 
 | 门禁 | 执行与阻断条件 |
 |---|---|
@@ -85,7 +85,27 @@ RC 汇总 PR 走三端全量门禁。`release/**` 源分支的 PR、触发 CI �
 9. **热空闲。** 连续 60 秒满足 Gate 3，另核对 `slow-timer.log` 新增 0 行、`obligation.log` 空轮询新增 0 行。
 10. **优雅退出。** 关闭应用后验证本次候选启动的 Main、Renderer、GPU、`peer-native` 和外部子进程全部退出，孤儿进程为 0。
 
-在发版 PR 保留候选提交与文件树、真实包标识、平台/OS、引擎及协议版本、隔离环境、夹具版本、脚本输出、指标、截图/视觉终审与每项回执。任一项失败或缺证据时阻断合流和推 tag，在同一 PR 修复并复验。候选文件树变化后为新候选重新取证。
+在发版 PR 保留候选提交与文件树、真实包标识、平台/OS、引擎及协议版本、隔离环境、夹具版本、脚本输出、指标、截图/视觉终审与每项回执。十项通过后才进入下一节的主人实机验收。任一项失败或缺证据时阻断进入验收、合流和推 tag，在同一 PR 修复并复验。候选文件树变化后为新候选重新取证。
+
+### 本地真包构建与主人实机验收
+
+Owner Local Build UAT Gate 排在三端全量 L2 全绿和本节五道门禁 10/10 之后，汇总 PR Merge、删除临时列车和推送附注 Release Tag 之前。正式版与独立紧急热修在推送附注 tag 前适用同一闸口。任何 Agent 或发布主理人不得以「CI 已全绿」或「自动化 D6 真包冒烟已 10/10 通过」跳过。
+
+1. 在与最终发版文件树完全一致的干净精确提交上本地构建最新真包。`pnpm dist:mac` 必须成功，含打包运行时校验，并交付本次写出的 macOS arm64 Desktop 包：`dist-electron/mac*/Peer Agent.app` 与 `dist-electron/Peer-Agent-<version>-arm64.dmg`。同一次构建还须交付原生 CLI：`target/release/peer-native`、`target/release/peer-credential-helper`，以及随后执行 `node scripts/package-cli-archive.mjs darwin-arm64` 得到的 `cli-dist/peer-darwin-arm64.tar.gz`。核对安装包版本与 `VERSION`、目标 tag 一致。对 `.app` 执行 `codesign --verify --deep --strict` 且必须成功，并记录实际签名身份。本地缺少 Apple 公证凭据时可以跳过公证；交付说明必须写明这一点，且不得把该本地包说成 Release CI 的 Developer ID 产物。记录 `git rev-parse HEAD` 与 `git rev-parse 'HEAD^{tree}'`。开发服务器、旧包或其他 SHA 的包一律无效。
+2. 把安装包与 CLI 的绝对路径、启动和安装指引，以及本次核心改动自测清单交给主人。由主人亲自实机测试。
+3. 主人发现问题后必须修复，并重跑该修复触及的门禁。候选文件树一旦变化，三端全量 L2 与五道真包门禁都要在新树上重跑。然后基于新精确树重新构建并再次交付。禁止复用旧包。
+4. 只有主人明确回复「测试通过」或「批准发布」后，才允许以 merge commit 合并汇总 PR、删除临时列车，并推送附注 Release Tag。该 tag 才会触发 `release.yml` 与 `pages.yml`。主理人自己的签收不能代替主人的回复。合流产生的提交若文件树与主人批准的树不一致，批准作废，必须按新树重新构建并请主人复测后才能打 tag。
+
+阻塞红线：没有主人对当前精确树的「测试通过」或「批准发布」之前，禁止合并汇总 PR、删除列车和推送 tag。CI 全绿、五道门禁 10/10 和主理人签收都不能代替这句回复。
+
+Checklist：
+
+- [ ] 最终精确候选的三端全量 L2 已全绿，回执含受测 SHA 与运行链接，且受测文件树与待发布文件树一致
+- [ ] ADR 154 五道零泄漏真包门禁在同一精确树上 10/10 通过，回执、截图与 SHA-256 已保存
+- [ ] 已基于该精确树本地构建最新 macOS arm64 Desktop `.app` / `.dmg` 与原生 CLI，并核对版本号、`codesign --verify --deep --strict` 与树 SHA
+- [ ] 安装包与 CLI 的绝对路径、启动和安装指引、本轮核心改动自测清单已交付主人亲自实机测试
+- [ ] 主人已明确回复「测试通过」或「批准发布」。若测试发现问题，已修复、重跑对应门禁，并基于新精确树重新构建交付复测，未复用旧包
+- [ ] 仅在上述批准之后：RC 汇总 PR 已以 merge commit 合入，临时列车已删除；附注 tag 从与主人验收树一致的提交推送
 
 ### 移动端原生发布门禁
 
@@ -109,13 +129,13 @@ RC 汇总 PR 走三端全量门禁。`release/**` 源分支的 PR、触发 CI �
 
 ## 五、合流、打附注 tag 与流水线
 
-发版回执包含本班已合入的子需求 PR、RC 汇总 PR、顺延项及原因、目标分支精确提交、最终候选的受测 SHA 与 L2 运行链接、视觉验收及 Gate 1–5 结果、适用的原生移动制品和真机门禁结果，以及未覆盖或尚未通过的项。RC 汇总 PR 三端全绿且发版验收通过后，使用 merge commit 合入开发线，保留列车上的子需求独立提交。合入后删除临时列车分支。任一适用门禁失败或缺证据时暂停打 tag。终审人确认发版后，从合流后的目标分支上与已验证候选文件树相同的精确提交创建附注 tag。RC 使用 `v0.1.0-rc.<N>`，`alpha` 和 `beta` 使用约定的目标分支，正式版要求提交已包含在 `origin/main`。
+发版回执包含本班已合入的子需求 PR、RC 汇总 PR、顺延项及原因、目标分支精确提交、最终候选的受测 SHA 与 L2 运行链接、视觉验收、Gate 1–5 结果、主人对当前精确树的「测试通过」或「批准发布」、适用的原生移动制品和真机门禁结果，以及未覆盖或尚未通过的项。只有主人批准之后，才使用 merge commit 合入开发线，保留列车上的子需求独立提交，并删除临时列车分支。任一适用门禁失败、缺证据，或缺少主人对这一文件树的明确批准时，暂停合流和打 tag。终审人从与主人批准的文件树相同的精确提交创建附注 tag。若合流提交的文件树与批准树不一致，批准作废，按新树重新构建并请主人复测。RC 使用 `v0.1.0-rc.<N>`，`alpha` 和 `beta` 使用约定的目标分支，正式版要求提交已包含在 `origin/main`。独立紧急热修打附注 tag 前，同样先完成五道真包门禁和主人实机验收。
 
 在隔离工作区取回目标分支与 tags，切到终审确认的候选提交并复核 `git rev-parse HEAD`。以下变量对应本次已确认的版本，无 `v` 前缀。
 
 ```sh
 RELEASE_TAG="v$version" RELEASE_COMMIT=HEAD pnpm release:source-check
-# 核验通过并获得发布授权后执行
+# 仅在主人对当前精确树回复「测试通过」或「批准发布」，且 HEAD^{tree} 与批准树一致后执行
 git tag -a "v$version" -m "$version"
 git push origin "refs/tags/v$version"
 ```

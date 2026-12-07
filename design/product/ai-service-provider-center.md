@@ -1,8 +1,10 @@
 # Peer Agent AI 服务商中心完整产品功能设计
 
 > 创建时间：2026-08-03
-> 最后更新：2026-08-03
-> 文档状态：Draft（完整产品方案，待产品评审；本轮不改代码）
+> 最后更新：2026-12-07（标明历史稿。`qoder-local` 按 ADR 136 退役；现行设置 IA 以 ADR 148 与 ADR 154 D3 分设执行引擎和模型提供商）
+> 文档状态：Draft，历史产品稿。本文不再代表现行全量设置信息架构。
+>
+> **历史稿与退役边界。** `qoder-local` 已按 [ADR 136](../../knowledge/decisions/136-retire-qoder-cli-provider-and-gemini-oauth.md) 退役，§8.8 只保留当时的连接流程。现行桌面设置中心按 [ADR 148 的 2026-12-06 设置重组](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 与 [ADR 154 D3](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) 把「执行引擎（Agent Runtime）」和「模型提供商」分设。不要用 2026-08 的这一份面板当作现行设置中心。
 > 适用范围：Peer Agent Desktop 的 AI 服务接入、服务管理、模型管理与连接诊断
 > 关联代码仓：`peer_agent`（`/Users/liangyin/Documents/DEV/github/peer_agent`）
 > 产品层级：`design/product/peer-2-0-product-system.md` 下的基础能力子系统
@@ -487,7 +489,7 @@ Coding Plan、聚合平台和中转服务。必须标记运营主体、支持区
 
 Ollama、LM Studio、本地 CLI 或其他运行时。卡片展示“本机运行”“数据不离开本机”等可验证属性；未安装时显示安装指引而不是配置输入框。
 
-其中「本地 CLI 登录」类渠道（当前唯一实例：Qoder 私有接口 `qoder-local`）依赖本机已安装并登录的 qodercli，请求发往 Qoder 私有端点而非本机运行时；卡片必须展示「需先安装并登录 Qoder CLI」这一前提，连接流程见 8.8，完整说明见 `knowledge/architecture/qoder-private-channel.md`。
+~~其中「本地 CLI 登录」类渠道（当前唯一实例：Qoder 私有接口 `qoder-local`）依赖本机已安装并登录的 qodercli。~~ `qoder-local` 已按 ADR 136 退役。§8.8 与 `knowledge/architecture/qoder-private-channel.md` 只保留历史流程，不要再要求安装或登录 Qoder CLI。
 
 #### 自定义兼容
 
@@ -672,13 +674,15 @@ Ollama、LM Studio、本地 CLI 或其他运行时。卡片展示“本机运行
 - 远程局域网地址被视为自定义本地服务，提醒网络和数据边界；
 - 模型拉取/删除属于本地运行时管理，若 Peer 暂不支持，不提供假按钮。
 
-### 8.8 本地 / 私有路径（Qoder 私有接口）
+### 8.8 ~~本地 / 私有路径（Qoder 私有接口）~~ 历史流程
 
-本路径覆盖「本地 / 私有」接入分类，当前唯一实例是 `qoder-local`（用户可见名称「Qoder 私有接口」，channelId `qoder`，wire `qoder-private`，默认端点 `https://api2-v2.qoder.sh/model/v1`）。
+> **已退役。** 本节不是现行连接流程。`qoder-local` 按 ADR 136 退出模型提供商。下面的端点、qodercli 登录和 `~/.qoder/.auth/` 只留档案。
 
-它和 8.7 的「本地运行时」不同：Ollama / LM Studio 的模型和数据都在本机；而 Qoder 私有接口是**复用本机 Qoder CLI（qodercli）的登录态，请求仍然发往 Qoder 的私有推理端点**。它不是填 API Key 的公开服务，也不在应用内走 OAuth，而是把「这台电脑上已经登录过的 qodercli」当作凭据来源。
+~~本路径覆盖「本地 / 私有」接入分类，当前唯一实例是 `qoder-local`。~~ 历史标识曾是：用户可见名称「Qoder 私有接口」，channelId `qoder`，wire `qoder-private`，默认端点 `https://api2-v2.qoder.sh/model/v1`。
 
-前提条件（缺一不可，界面必须在进入流程前展示）：
+~~它和 8.7 的「本地运行时」不同：Qoder 私有接口复用本机 qodercli 登录态，请求发往 Qoder 私有推理端点。~~ 这只是退役前的区分。
+
+~~前提条件（缺一不可，界面必须在进入流程前展示）：~~ 下列三条只留历史，界面不得再要求安装或登录 qodercli：
 
 1. 本机已安装 Qoder CLI（qodercli 可执行文件）——Peer 需要从它提取登录凭据与请求签名能力；
 2. 已用 qodercli 完成登录，且登录态未过期——凭据保存在 `~/.qoder/.auth/`，登录态过期会直接报错；

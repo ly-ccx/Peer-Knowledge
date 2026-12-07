@@ -2,7 +2,7 @@
 
 创建时间：2026-06-25
 
-最后更新：2026-12-06（登记 ADR 154、ADR 155 和真包发布门禁）
+最后更新：2026-12-07（登记 ADR 156、ADR 157、Item #218 方案 B、遗留占用宿主自收口，以及本地真包构建与主人实机验收）
 
 Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构决策、设计规范、开发经验和运维流程。
 
@@ -81,13 +81,22 @@ Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构�
 
 - **开列车** 每轮从受保护的 `PeerAgent/dev/0.1.0` 拉出临时分支 `PeerAgent/rc-<N>-train`，首轮为 `PeerAgent/rc-50-train`。列车分支不受保护，指向它的 PR 和推送到它的提交均不自动触发 GitHub Actions CI。
 - **子需求 PR 与 L0** 日常子需求从当前列车切分支，PR 统一指向列车。Worker 核对 diff，按影响范围完成受影响 crate 的编译、`fmt`、`clippy`、单测与零 `unsafe` 检查，相关包测试与定向冒烟，以及 `architecture:check`、`ui:check`。UI 或交互改动须提供隔离数据下的真实 Electron 浅色和深色两套截图，并附 DOM 和计算样式的量化断言。纯文档核对内容、引用与 diff。本机 L0 通过且 PR 无冲突即可报审，无需逐单等待 GitHub Actions 三端云端 CI。主理人完成代码与适用的 1:1 视觉终审后，直接 Squash Merge 到列车分支，每单保留一个独立提交供 `git bisect` 归因。日常单 PR 禁止在本地跑全量 `pnpm test`、全量 `scripts/native-cli/verify.mjs` 或全量 200-Bot 烟测。
-- **唯一汇总 PR 与 L2** 冻结本轮纳入清单，核对各项及发版准备已进入列车。将无关 Draft 与未完成工作顺延，记录原因。由列车分支向受保护的 `PeerAgent/dev/0.1.0` 提唯一一个汇总 PR，在最终组合候选集中执行一次完整三端全量 CI（macOS L2、Ubuntu L2、Windows MSVC），并完成标准 `qa:product:capture` 视觉验收。自动 CI 若只跑 L1，按[发版流程](playbook/release-process.md)在同步开发线后的 PR 源分支手动触发 L2，核对受测文件树与合并候选一致。候选源码变化后，将验证证据重新绑定到新候选。三端全绿且发版验收通过后，以 merge commit 合入开发线并删除临时列车分支。核对发版回执和已验证的目标提交后切 RC tag。
-- **独立紧急热修与 L1** 独立紧急热修仍可直接向 `PeerAgent/dev/0.1.0` 提 PR，按单 PR 门禁执行，确认三端全绿后合入。L1 按整个 PR diff 分流文档、Native、JS 和 Desktop 检查。纯文档的内容检查由 `docs-check` 执行，`ci-macos-14` 与 `ci-ubuntu-latest` 仍为必过汇总检查。
+- **唯一汇总 PR 与 L2** 冻结本轮纳入清单，核对各项及发版准备已进入列车。将无关 Draft 与未完成工作顺延，记录原因。由列车分支向受保护的 `PeerAgent/dev/0.1.0` 提唯一一个汇总 PR，在最终组合候选集中执行一次完整三端全量 CI（macOS L2、Ubuntu L2、Windows MSVC），并完成标准 `qa:product:capture` 视觉验收。自动 CI 若只跑 L1，按[发版流程](playbook/release-process.md)在同步开发线后的 PR 源分支手动触发 L2，核对受测文件树与合并候选一致。候选源码变化后，将验证证据重新绑定到新候选。三端全绿只完成合入前的自动化门禁之一。合流还须通过五道零泄漏真包门禁，以及下面的本地真包构建与主人实机验收。只有主人对当前精确树明确回复「测试通过」或「批准发布」之后，才以 merge commit 合入开发线并删除临时列车分支。核对发版回执、已验证目标提交和主人批准的文件树之后，才切 RC tag。CI 全绿或自动化 10/10 不能代替这句回复。
+- **独立紧急热修与 L1** 独立紧急热修仍可直接向 `PeerAgent/dev/0.1.0` 提 PR，按单 PR 门禁执行，确认三端全绿后合入。L1 按整个 PR diff 分流文档、Native、JS 和 Desktop 检查。纯文档的内容检查由 `docs-check` 执行，`ci-macos-14` 与 `ci-ubuntu-latest` 仍为必过汇总检查。热修一旦要打附注 tag 正式发布，必须先对将要发布的精确树完成主人实机验收。
 - **Nightly** 每日 18:00 UTC（北京时间次日 02:00）对 `PeerAgent/dev/0.1.0` 运行 L2 并严格执行 200-Bot 列表与搜索 p50 预算。GitHub 在调度文件进入默认分支 `main` 后启用定时触发。
 
 ## 五道零泄漏发版防线与原生移动交付（2026-12-06）
 
-Item #191（`e2906`）自 `v0.1.0-rc.53` 起为每次 RC 和正式发布增加 [Gate 1–5](playbook/release-process.md#五道零泄漏发版防线)。最终组合候选须通过三端 L2、标准视觉验收和 `pnpm release:precheck:realworld`。真包五门依次为真实打包态与真实 daemon（No-Mock-For-Ship）、Finder 极简 PATH、重度老用户脏数据与 60 秒热空闲、生产 CSS 非空数据双主题及开合态像素验收、10 项黄金路径真包冒烟。任一失败、未执行或证据与候选文件树不符，阻断合流和推 tag。日常子 PR 继续按影响范围执行 L0。
+Item #191（`e2906`）自 `v0.1.0-rc.53` 起为每次 RC 和正式发布增加 [Gate 1–5](playbook/release-process.md#五道零泄漏发版防线)。最终组合候选须通过三端 L2、标准视觉验收和 `pnpm release:precheck:realworld`。真包五门依次为真实打包态与真实 daemon（No-Mock-For-Ship）、Finder 极简 PATH、重度老用户脏数据与 60 秒热空闲、生产 CSS 非空数据双主题及开合态像素验收、10 项黄金路径真包冒烟。任一失败、未执行或证据与候选文件树不符，阻断进入主人实机验收，也阻断合流和推 tag。10/10 只表示可以开始主人实机验收，不授权合并或打 tag。日常子 PR 继续按影响范围执行 L0。
+
+## 本地真包构建与主人实机验收（2026-12-07）
+
+Owner Local Build UAT Gate 排在三端全量 L2 与 [ADR 154](knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) 五道零泄漏真包门禁 10/10 之后，汇总 PR Merge、删除列车和推送附注 Release Tag 之前。正式版与独立紧急热修打 tag 适用同一闸口。任何 Agent 或发布主理人不得跳过。细则见 [发版流程](playbook/release-process.md#本地真包构建与主人实机验收)。
+
+- **本地构建精确树。** 从将要发布的那次提交的干净检出，在主人的 arm64 Mac 上构建最新真实安装包。`pnpm dist:mac` 必须成功，包括打包运行时校验。交付这次写出的 macOS arm64 Desktop 包 `dist-electron/mac*/Peer Agent.app` 与 `dist-electron/Peer-Agent-<version>-arm64.dmg`，以及同一次构建的原生 CLI：`target/release/peer-native`、`target/release/peer-credential-helper`，和 `node scripts/package-cli-archive.mjs darwin-arm64` 得到的 `cli-dist/peer-darwin-arm64.tar.gz`。核对安装包版本与 `VERSION`、目标 tag 一致。对 `.app` 执行 `codesign --verify --deep --strict` 且必须成功，并记录实际签名身份。本地缺少 Apple 公证凭据时可以跳过公证，交付说明必须写明这一点，且不得把该本地包说成 Developer ID Release 产物。记录 `git rev-parse HEAD` 与 `git rev-parse 'HEAD^{tree}'`。开发服务器、旧包或其他文件树的包无效。
+- **交给主人亲自测。** 给出安装包和 CLI 的绝对路径、安装和启动方式，以及本轮核心改动自测清单。由主人实机测试。
+- **发现问题就重来。** 主人指出问题后必须修复，并重跑该修复触及的门禁。候选文件树一旦变化，三端全量 L2 与五道真包门禁都要在新树上重跑，再基于新精确树重新构建并交付。禁止复用旧包。
+- **只有明确批准才能发布。** 只有主人对这一精确树明确回复「测试通过」或「批准发布」之后，才允许合并汇总 PR、删除临时列车，并推送附注 Release Tag。该 tag 才会触发 `release.yml` 与 `pages.yml`。主理人自己的签收不能代替主人的回复。CI 全绿不能代替。D6 的 10/10 不能代替。合流产生的提交若文件树与主人批准的树不一致，批准作废，必须按新树重新构建并请主人复测后才能打 tag。
 
 移动端采用原生 iOS Swift 6 / SwiftUI 和原生 Android Kotlin 2 / Jetpack Compose，共享零 `unsafe` Rust 客户端内核与 UniFFI，禁止 Mobile PWA 或 WebView 套壳。M4（`rc.56` Beta）起移动分发另过双端真机弱网、加密推送/生物识别审批、远程 Stop 和双主题像素终审门禁。M5（`rc.57+`）带 E2EE 中继、正式加密离线推送及系统深集成上架。见[移动端原生发布门禁](playbook/release-process.md#移动端原生发布门禁)。
 
@@ -99,8 +108,8 @@ CLI 无头/脚本缺口见 `design/product/cli-scripting-and-headless-gap.md`。
 P0 `peer exec` 契约见 `knowledge/decisions/65-cli-headless-exec.md`。
 CLI 基础壳命令见 `knowledge/decisions/108-cli-basic-shell-commands.md`（Accepted，未发布验收）。
 当前机器人 TUI 的列表行与输入条呈现见 `knowledge/decisions/122-tui-bot-list-and-composer-chrome.md`（Accepted，未发布验收）。
-遗留停止记录的受控核实与跟进退役见 `knowledge/decisions/124-legacy-stop-obligation-controlled-resolution.md`（2026-11-07 20:03 Asia/Shanghai 已接受并授权实施；2026-11-08 修订：退役后的索引只留在内部审计，Desktop / TUI / 工作面板不展示「待核实」。Peer-Agent PR 297 未合并、未发版；其中每项仅用户确认及禁止设置入口的边界由 ADR 126 / 127 部分取代）。
-执行资源 claim 闭包与 unknown 保留见 `knowledge/decisions/126-execution-resource-claim-closure-and-unknown-retention.md`（2026-11-15 Accepted，与 ADR 127 配套生效；尚待实现与发布验收）。
+遗留停止记录的受控核实与跟进退役见 `knowledge/decisions/124-legacy-stop-obligation-controlled-resolution.md`（2026-11-07 20:03 Asia/Shanghai 已接受并授权实施；2026-11-08 修订：退役后的索引只留在内部审计，Desktop / TUI / 工作面板不展示「待核实」。Peer-Agent PR 297 未合并、未发版）。ADR 124 现在只留「不展示待核实」。空未知的已死占用由 ADR 126 的 2026-12-07 宿主自收口处理，不再编成 `user_panel` 审批卡。含未知副作用或无法排除活句柄的占用仍按 ADR 126 / 127 受控闭包。
+执行资源 claim 闭包与 unknown 保留见 `knowledge/decisions/126-execution-resource-claim-closure-and-unknown-retention.md`（2026-11-15 Accepted，与 ADR 127 配套生效；实现与发布验收另记，不把未发布候选写成已上线）。2026-12-07 主人裁定：已证明进程死亡、无活句柄且 `unknownCalls` 为空的 legacy / unproven 占用由宿主自收口，不再编成人工 `user_panel` 审批卡。含未知副作用或无法排除活句柄的占用仍走受控闭包，Item #221 只作该兜底入口。`auto` 重放仍禁止。
 未知执行结果的对账与策略化收口见 `knowledge/decisions/127-unknown-outcome-reconciliation-and-delegated-resolution.md`（Accepted，仅保留 `ask` / `bot_verified` 两档，部分取代 ADR 116 / 124 相关条款；尚待实现与发布验收）。
 受管写任务的默认 Git Worktree 隔离、多仓目标绑定与准备失败回执见 [ADR 144](knowledge/decisions/144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md)（Accepted，尚待分期实现与发布验收）。
 主 Bot 全量工具权限、自主分流、直接回合审批与资源 Claim 见 [ADR 145](knowledge/decisions/145-main-bot-full-tool-parity-and-autonomous-delegation.md)（Accepted，Peer-Agent 分三期实施与验收）。
@@ -108,15 +117,19 @@ CLI 基础壳命令见 `knowledge/decisions/108-cli-basic-shell-commands.md`（A
 统一任务手册的默认立单、因果活动、逐条有据关闭和跨端输入见 [ADR 147](knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md)（Accepted，计划随 v0.1.0-rc.51 三期交付）。视觉、路由和终端布局见 [Desktop / Native TUI 2.0 设计](design/product/peer-matter-dossier-2-0-design.md)。
 持久化 AI 同事工作台、消隐壳、群聊与 Pages / Routines / Vault 见 [ADR 148](knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)（Accepted，Item #150，rc.51 全功能合批），双端实施标尺见 [Frost v2 Desktop 与 Native TUI 2.0](design/product/peer-persistent-workspace-2-0-design.md)。
 Browser Use 2.0 的 Rust CDP、三类目标、四线截图、Vault Origin 与量化验收见 [ADR 149](knowledge/decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)（Accepted，Item #154 e2143，Phase 0–3 纳入 rc.51）。
-可插拔多 Runtime 与四层统一用量监控见 [ADR 150](knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)（Accepted，Item #156 / #157）。rc.51 发版后优先在 rc.52 落地 Phase R1，随后预研 Computer Use 混合架构、OS 执行沙箱与确定性 Hooks。
+可插拔多 Runtime 与四层统一用量监控见 [ADR 150](knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)（Accepted，Item #156 / #157）。rc.51 发版后优先在 rc.52 落地 Phase R1。OS 执行沙箱与确定性 Hooks 已另见 ADR 156，Computer Use 混合控制面已另见 ADR 157。二者是已接受的后续决策，不表示对应实现已经发布验收。
 
 跨 Bot 异步邮箱、精准广播和宿主机资源租约见 [ADR 151](knowledge/decisions/151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md)（Accepted，Item #178 `e2573`）。rc.51 发版后在 rc.52 与 ADR 150 R1 并行启动 B1/B2，B3 待双端 1:1 设计审验。
 
 运行时退役全局 Evidence 账本、按进展持续执行、Bot 原生定时和总管 Peer 连续性见 [ADR 152](knowledge/decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md)（Accepted，Item #181（`e2738`，方案 B）与 Item #182（`e2745`），纳入 rc.52）。
 
-平权 Runtime Manifest、多实例、统一管理、异构 Worker 与五道发版防线见 [ADR 154](knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)（Accepted，Item #191 `e2906`，M1–M3）。
+平权 Runtime Manifest、多实例、统一管理、异构 Worker 与五道发版防线见 [ADR 154](knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)（Accepted，Item #191 `e2906`，M1–M3）。2026-12-07 Item #218（`e3269`）方案 B 修订 ADR 150 D3、ADR 154 D1/D3/D4 与 ADR 155 D4：单个线程或 Run 锁定执行引擎，跨引擎续聊走显式交接，交接包不超过 8 KB UTF-8。这是已接受的契约修订，不表示对应代码已经发布验收。
 
 原生双端 App、共享 Rust 客户端内核与零信任多宿主机远程连接见 [ADR 155](knowledge/decisions/155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md)（Accepted，Item #191 `e2906`，M4–M5）。
+
+OS 级执行沙箱与确定性 Hooks 见 [ADR 156](knowledge/decisions/156-os-level-execution-sandbox-and-deterministic-hooks.md)（Accepted）。Hook 审计写入所属会话或 Plan/Matter 的短诊断收据，不恢复全局 Evidence 账本。
+
+Computer Use 混合控制面见 [ADR 157](knowledge/decisions/157-computer-use-hybrid-cua-driver-and-peer-control-plane.md)（Accepted）。它只增加 OS 像素路径，网页执行仍回 ADR 149。
 
 ADR 目录见 [决策入口](knowledge/decisions/README.md)与 [ADR 文档图谱](knowledge/decisions/00-adr-map.md)。
 

@@ -1,9 +1,9 @@
 # 内置浏览器能力缺口（对 Playwright 水位）
 
-> 状态：诊断（Draft）；P1 动作面见 [ADR 70](../decisions/70-l1-browser-action-surface.md)；P2 外部浏览器见 [ADR 71](../decisions/71-l2-playwright-external-browser.md)；**网页任务默认入口见 [ADR 72](../decisions/72-l1-default-web-entry.md)**
-> 范围：L1 内嵌 Browser（`local.web.control.*`）
-> 基准：Playwright 元素定位 / auto-wait / frame / download / dialog / 多页能力面
-> 目标：说明「为什么现有内置浏览器点不准、能力弱」，并给出修 L1 vs 加 L2 的边界结论。**默认入口已钉死为 L1 `browser_*`，不得用 L2 短路 L1 缺口。**
+> **历史缺口诊断（2026-12-07）。** 本文保留当时的 L1 缺口记录，不再规定现行默认入口。~~网页任务默认入口见 ADR 72。默认入口已钉死为 L1 `browser_*`，不得用 L2 短路 L1 缺口。~~ 现行默认目标与执行面以 [ADR 149](../decisions/149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 的 Rust 受限 CDP 为准，按前台可见、后台受管、用户点选 Attach 分目标。
+> 状态：历史诊断（Draft）。P1 动作面与 P2 外部浏览器分别见 [ADR 70](../decisions/70-l1-browser-action-surface.md)、[ADR 71](../decisions/71-l2-playwright-external-browser.md)，二者都已由 ADR 149 局部取代。
+> 范围：当时的 L1 内嵌 Browser（`local.web.control.*`）缺口，不是现行执行面。
+> 基准：Playwright 元素定位 / auto-wait / frame / download / dialog / 多页能力面，只作历史水位对照。
 
 ## 1. 现状：能力清单
 
