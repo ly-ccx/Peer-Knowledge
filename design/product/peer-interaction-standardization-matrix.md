@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## 2026-12-07 · Item #230：诚实任务书状态与右侧同源浮卡
+
+P06/P10、C216–C218。右侧「工作现场 → 任务书」列表与任务书详情使用同一次 `MatterDisplayState`，不再把非 running 的活跃任务书折成「等待中」。未决决定或审批为「待你拍板」，运行中 Run 为「推进中」，Run 已 `result_ready` 待签收为「待验收」，最新 Run 失败或受阻为「执行受阻」，仅真实外部阻塞的 `waiting` 为「等待中」，`pending` 且零 Run 为「未启动」。`create_matter` 对同项目同目标的未关闭任务书去重。主 Bot 只在 `status == Pending`、`runs.is_empty()`、无未决用户决定、无外部副作用或资源 Claim 同时成立时，附 `reason` 取消自己误建的空重复草稿；已启动 Run 或含外部状态的任务书仍只由用户取消。总览与详情共享同一纯白/黑曜石浮卡，顶栏去硬框，底栏与主 Composer 同源。Item #230（`e3528`）已由项目主人于 2026-12-07 批准设计稿并启动施工，代码与发布验收另记。 [ADR 141](../../knowledge/decisions/141-bot-matter-brief-work-panel-and-thread-architecture.md#item-230-honest-states-2026-12-07) · [ADR 147](../../knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md#item-230-honest-states-2026-12-07) · [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#item-230-unified-panel-2026-12-07)
+
 ## 2026-12-07 · Item #228 方案 B：工作现场减法与连续过程时间轴
 
 P06/P10/P13、C216–C218。主对话顶栏不再挂横向任务书条，输入框上方不再渲染 `1 个任务 / 历史任务 N` 汇总条。任务书、产出与文档、自动化与守望、统一历史只在右侧「工作现场」出现一份。收起时不回弹横条；仅在顶栏「工作现场」图标右上角显示极简中性数字徽标，展开或活跃数为 0 时隐藏，不用蓝或红报警色。点图标、对话内联任务行或左侧栏子任务行展开右侧并聚焦对应任务书。同一可见回复的多段执行（公平调度切片自动续跑或重试续接）并入一条连续时间轴，段间用无边框分隔行标明换段原因；底部「这次回复的其他过程 (N) → 查看过程 1」退役。过程全量开关为「全部事件」/「All events」，去掉无定义缩写 `DSH`。Item #228 方案 B 已由项目主人于 2026-12-07 批准设计稿并启动施工，代码与发布验收另记。 [ADR 87](../../knowledge/decisions/87-user-turn-live-process-presentation.md#item-228-continuous-trace-2026-12-07) · [ADR 134](../../knowledge/decisions/134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md#item-228-plan-b-2026-12-07) · [ADR 135](../../knowledge/decisions/135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md#item-228-plan-b-2026-12-07) · [ADR 147](../../knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md#item-228-plan-b-2026-12-07) · [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#item-228-plan-b-2026-12-07)
@@ -80,7 +84,7 @@ P33/P36、C002/C026。渠道条与用量卡独立显示本地预算、来源、�
 
 ## ADR 141 任务书与工作现场（2026-11-30，规范已接受）
 
-P06/P10、C216–C218。Phase 1 沿用 PR #390 紧凑壳，按可信会话身份与替代关系折叠历史。Phase 2A/2B 已合入 `fdeb9e6a097c91716f476eff71c0f4dec3c2ec63`，从 Rust 事务 Store 经 `project.matter.*` 投影任务书，宿主持有原执行与 Evidence。[Peer-Agent PR #411](https://github.com/ly-ccx/Peer-Agent/pull/411) · [ADR 141](../../knowledge/decisions/141-bot-matter-brief-work-panel-and-thread-architecture.md) · [交互设计](./peer-matter-brief-and-work-panel-design.md)
+P06/P10、C216–C218。Phase 1 沿用 PR #390 紧凑壳，按可信会话身份与替代关系折叠历史。Phase 2A/2B 已合入 `fdeb9e6a097c91716f476eff71c0f4dec3c2ec63`，从 Rust 事务 Store 经 `project.matter.*` 投影任务书，宿主持有原执行与 Evidence。2026-12-07 Item #230 的列表与详情状态、同目标去重和空重复草稿边界以文首登记为准。[Peer-Agent PR #411](https://github.com/ly-ccx/Peer-Agent/pull/411) · [ADR 141](../../knowledge/decisions/141-bot-matter-brief-work-panel-and-thread-architecture.md) · [交互设计](./peer-matter-brief-and-work-panel-design.md)
 
 | 入口 | 事实与交互 | 恢复 |
 |---|---|---|
@@ -1548,4 +1552,4 @@ P13 / ReplyContext、ReplyDetails、BotProcess（RC 51）：默认单行活动�
 
 ## RC.54 Item #215 · 薄账本与工作现场
 
-P06/P10、C216–C218：首屏以任务书和活跃计数开场，零事项空态不受旧历史干扰。宿主替代链驱动可展开归档。真实任务书的决定、验收、运行与交付来源保持可追溯。顶部三动作各有归属，机器人设置始终选择四个页签之一。验证范围登记于实际代码候选。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#thin-ledger-desktop-2026-12-06)。2026-12-07 Item #228 方案 B 在此之上退役主对话顶栏横向任务书条和输入框上方汇总条；收起工作现场时不回弹横条，活跃提示只留在「工作现场」图标上的中性数字徽标。代码与发布验收另记。
+P06/P10、C216–C218：首屏以任务书和活跃计数开场，零事项空态不受旧历史干扰。宿主替代链驱动可展开归档。真实任务书的决定、验收、运行与交付来源保持可追溯。顶部三动作各有归属，机器人设置始终选择四个页签之一。验证范围登记于实际代码候选。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#thin-ledger-desktop-2026-12-06)。2026-12-07 Item #228 方案 B 在此之上退役主对话顶栏横向任务书条和输入框上方汇总条；收起工作现场时不回弹横条，活跃提示只留在「工作现场」图标上的中性数字徽标。同日 Item #230 改为诚实 `MatterDisplayState`，并让总览与详情共享右侧浮卡。代码与发布验收另记。

@@ -4,9 +4,9 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-07（Item #228 方案 B 退役主对话顶栏横向任务书条，任务书与统一历史归右侧工作现场；前次为 2026-12-06 Item #215 薄账本与 2026-12-05 ADR 152。代码与发布验收另记）
+最后更新：2026-12-07（Item #230 `e3528` 登记单一 `MatterDisplayState`、同目标 `create_matter` 去重，以及主 Bot 有界取消未启动零 Run 空重复草稿；前次为 Item #228 方案 B。代码与发布验收另记）
 
-状态：Accepted（项目主人在 Item #148 `e2040` 批准方案 B、D1–D7 与 `v0.1.0-rc.51` 三期计划。代码实现、候选验收与发布另行登记）
+状态：Accepted（项目主人在 Item #148 `e2040` 批准方案 B、D1–D7 与 `v0.1.0-rc.51` 三期计划。代码实现、候选验收与发布另行登记。2026-12-07 Item #230 `e3528` 已批准设计稿并启动施工，代码与发布验收另记）
 
 级别：A（发起与持续推进、System Context、持久关联与投影、验收及 Evidence）。包含 B 级双宿主接线和 C 级界面表达。
 
@@ -27,6 +27,8 @@
 | 明确提出无需立单，或兼容及已接受的非 Matter 低层入口 | 按原授权使用 `spawn_session`。显式「无需立单」与同一目标的立单请求冲突时请用户澄清。普通兼容 Session 保持原有结算和历史身份。 |
 
 默认在工作区主聊天当前受准用户锚点生效。创建交易使用既有 operation ID 与冻结目标，再持久返回 `matterId/revision/briefRevision`；同一输入恢复沿原回执，不生成重复对象。首次派发需消费同一冻结目标及持久版本，派发准备失败保留已立 Matter、诊断与可重试动作。末轮尚无 Matter 时可先持久立单，再按已登记的未派发状态由原线程继续；回执到达前不宣称已派员。可解析的目标存在争议时先澄清。守望和自动化仅按 ADR 141 D5 明示逐规则准入，继承原来源与去重键。
+
+> **2026-12-07 Item #230。** `create_matter` 对同项目同目标的未关闭任务书做宿主去重。列表与详情的可见状态改为单一 `MatterDisplayState`。主 Bot 只在四项安全前置同时成立时，附 `reason` 取消自己误建的未启动零 Run 空重复草稿。已启动 Run 或含外部状态的任务书仍维持用户取消边界。见 [文末修订](#item-230-honest-states-2026-12-07)。代码与发布验收另记。
 
 System Context 的通用角色指令及 Runner 最后工具轮提醒明确改为上表。首次普通工作区回合即可从固定清单看到 `create_matter`、`read_matter`、`update_matter`、`dispatch_matter_run`（以及既有 `list_matters/comment_matter`）；Manifest 精确声明输入与身份，Progressive、Full 和出站 schema 使用同一登记。主 Bot 的受准清单中保留 `spawn_session`，描述降为显式无单、历史兼容和非 Matter 内部调度。普通新任务的模型调用若直接选择 `spawn_session`，宿主要求当前已核对的显式无单授权或既有兼容入口身份，缺失返回 `MATTER_REQUIRED` 且无启动/写入副作用。已冻结 Matter 的派发继续拒绝 `USE_DISPATCH_MATTER_RUN`；线程输入和醒来载入当前目标的只读状态、证据目录、待核对条目和真实可用动作。Worker 的工具投影无 Matter 写工具，工具可见性、权限与效果宿主分别校验。[角色指令](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-project-agent/src/system_context.rs#L152-L173) · [Runner 末轮](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-project-agent/src/runner.rs#L1854-L1868) · [Matter 工具](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-project-agent/src/matter/tools.rs#L22-L74) · [清单与投影](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-project-agent/src/skill_packs.rs#L11-L56) · [普通派发门](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-project-agent/src/provider.rs#L2015-L2031)
 
@@ -174,3 +176,44 @@ Item #215（`e3191`）批准完成标准、原位决定与状态反馈、关联�
 - 工作现场收起时不回弹任何顶部横条，也不回弹输入框上方的 `1 个任务 / 历史任务 N` 汇总条。仅在聊天顶栏右上角「工作现场」图标的右上角显示极简中性数字徽标：不用蓝或红报警色；工作现场处于展开态，或活跃数为 0 时，徽标隐藏。
 - 点该图标、对话内联任务行或左侧栏子任务行，展开右侧工作现场并聚焦对应任务书。左栏活跃子行与对话内联行保留，它们是入口，不是第二份任务书。
 - D4 的 Matter 寻址、Run 下钻、计数先按 Matter 汇总，以及通知回到原审批门，继续有效。TUI 入口不因本节改写。立单、核对与关闭事务不变。
+
+<a id="item-230-honest-states-2026-12-07"></a>
+## 2026-12-07 · Item #230：诚实任务书状态、同目标去重与空重复草稿
+
+Item #230（`e3528`）已批准设计稿并启动施工，代码与发布验收另记。本节修订 D1 的 `create_matter` 与 D4 右侧任务书的可见状态，并给取消权增加一条窄例外。D2 的逐条核对、关单交易和已启动 Run 的用户取消边界继续有效。判定与 [ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md#item-230-honest-states-2026-12-07) 同日修订为同一份派生。
+
+### 单一 `MatterDisplayState`
+
+右侧「工作现场 → 任务书」列表与任务书详情读取同一次派生，两处标签 100% 同源。废除把非 running 的活跃任务书一刀切显示成「等待中」。`MatterDisplayState` 只是展示投影，不新增存储状态，也不改写 `pending`、`in_progress`、`waiting`、`delivered`、`cancelled`。已交付与已取消仍用各自终态，不进入下表。其他投影这份任务书状态的入口使用同一派生。
+
+按下列顺序取第一条命中。最新 Run 指宿主按准入顺序记录的最后一轮，不以客户端时钟挑选。
+
+| 顺序 | 宿主事实 | 展示 |
+|---|---|---|
+| 1 | 存在未结算的宿主决定、问题或审批 | **待你拍板** |
+| 2 | 存在运行中的 Run | **推进中** |
+| 3 | 最新 Run 已是 `result_ready`，签收尚未写入 | **待验收** |
+| 4 | 最新 Run 失败，或该轮执行受阻且当前没有更新的运行中 Run | **执行受阻** |
+| 5 | 存储状态为 `waiting`，唤醒源是真实外部阻塞（PR/CI watch、timer、Objective Watch 或其他已登记的外部唤醒），且不是未决用户决定，也不是失败或未启动 | **等待中** |
+| 6 | 存储状态为 `pending`（`status == Pending`），且 `runs` 为空 | **未启动** |
+
+`result_ready` 待签收只显示「待验收」，它本身不是「待你拍板」。另有未结算决定或审批时，顺序 1 优先。只有顺序 5 命中才显示「等待中」，详情同时保留该外部唤醒源。未命中上表的活跃任务书保持宿主事实可读；列表与详情给出同一个未命中结果，禁止改写成「等待中」。
+
+### `create_matter` 防呆去重
+
+同一项目 scope、同一已确认目标下，若已有未关闭任务书，`create_matter` 不分配新 `#N`，回传既有 `matterId`、`revision` 和去重事实。已有多份时回传编号最小的那一份。标题相似、时间相邻或目录相近不能当成同一目标。多个真实独立目标仍分单。operation ID 重放沿 D1 的原回执。这是宿主门禁，不替代 D1「先复用已确认目标」的模型路径。
+
+### 主 Bot 有界取消空重复草稿
+
+`Actor::Bot` 的主 Bot 可以取消自己误建的空重复草稿，而且只能取消这种草稿。宿主不采信模型自称「重复」或「误建」。调用者必须是这份任务书的创建者；Worker 没有 Matter 写工具，不能走这条路径。同一项目、同一已确认目标下必须仍有另一份未关闭任务书，取消不得拿走最后一份。
+
+在此之上，下列四项安全前置必须同时成立：
+
+1. `status == Pending`。
+2. `runs.is_empty()`。
+3. 没有未决用户决定。
+4. 没有外部副作用，也没有资源 Claim。
+
+请求还要附带非空 `reason`。`reason` 写入取消活动，供审计。任一条件不成立就拒绝，并且不改变状态。
+
+取消仍走既有取消交易，不新开写工具，原活动保留。已经启动过 Run，或带有外部副作用、资源 Claim、未决用户决定的任务书，取消权仍只在用户或既有授权策略。这条路径不能完成 D2 的交付，也不能把未知执行效果写成已取消。未知执行效果沿 [ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md) 与 [ADR 127](./127-unknown-outcome-reconciliation-and-delegated-resolution.md)。

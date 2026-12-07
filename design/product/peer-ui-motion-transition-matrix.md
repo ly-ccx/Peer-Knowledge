@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## 2026-12-07 · Item #230：右浮卡同容器宽度与层级过渡
+
+P06/P10、U10/U13、T02/T04。工作现场总览与任务书详情共用同一个右侧浮卡，不在切换时换挂容器。宽度在两个目标宽度之间过渡 240ms；层级推进与退回为 slide + fade，220ms。两条过渡使用同一曲线 `cubic-bezier(0.2, 0.8, 0.2, 1)`，沿共享动效 seam。快速反向取消未完成过渡并落到最新目标。`prefers-reduced-motion` 取消位移、淡化和宽度补间，直接呈现终态；焦点、读位和草稿不依赖动画结束。Paper 为纯白，Obsidian 为黑曜石，详情不再用泛灰底，顶栏无硬边框按钮，底栏与主 Composer 同源。动效不表示权限、执行或验收已经完成。Item #230（`e3528`）已由项目主人于 2026-12-07 批准设计稿并启动施工，代码与发布验收另记。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#item-230-unified-panel-2026-12-07)
+
 ## RC.54 桌面安全与连接（Items #155、#158、#194）
 
 P06/P39/P79、T04/T07/T08。两页沿单层 Frost 纸面和水平细线分组，状态用圆点和文字，控件用中性焦点，保存冲突时保留输入并重读。验证码倒计时只投影有效期。设备确认和吊销取 Core 回执。停稳成功反馈有界，清理待确认时保留急停入口，减少动效时状态与操作一致。双主题截图按实际设置和隔离 Core 取证，运行中急停条的活动事实由测试注入。生产执行助手、活跃会话投影、真机与已配置中继的覆盖独立验收。 隔离桌面候选通过六景像素、对比度、键盘焦点和本机扫码解码检查。 [桌面 PR #572](https://github.com/ly-ccx/Peer-Agent/pull/572) [ADR 155](../../knowledge/decisions/155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) · [ADR 156](../../knowledge/decisions/156-os-level-execution-sandbox-and-deterministic-hooks.md) · [ADR 157](../../knowledge/decisions/157-computer-use-hybrid-cua-driver-and-peer-control-plane.md)
@@ -1027,4 +1031,4 @@ P13 / RC 51 Trace：沿 Frost 既有三浮卡与共享图标。活动呼吸点�
 
 ## RC.54 Item #215 · 薄账本与工作现场
 
-P06/P10、U10/U13、T02/T04：快捷键与工作现场按钮共用开合，关闭归焦。工作现场到任务书保持聊天实例与读位；决定锚点在详情可用后聚焦，Run 返回原触发点。分栏与全宽保留专属草稿；退出遵守共享焦点与减少动效规则。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#thin-ledger-desktop-2026-12-06)。
+P06/P10、U10/U13、T02/T04：快捷键与工作现场按钮共用开合，关闭归焦。工作现场到任务书保持聊天实例与读位；决定锚点在详情可用后聚焦，Run 返回原触发点。分栏与全宽保留专属草稿；退出遵守共享焦点与减少动效规则。2026-12-07 Item #230 的同容器宽度 240ms 与层级 slide + fade 220ms 以文首登记为准。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#thin-ledger-desktop-2026-12-06)。
