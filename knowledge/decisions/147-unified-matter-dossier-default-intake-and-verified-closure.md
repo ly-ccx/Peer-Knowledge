@@ -4,7 +4,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-05（ADR 152 修订 D2/D3/D5 的核对和交付物来源，保留 2026-12-03 的 ADR 149 衔接）
+最后更新：2026-12-07（Item #228 方案 B 退役主对话顶栏横向任务书条，任务书与统一历史归右侧工作现场；前次为 2026-12-06 Item #215 薄账本与 2026-12-05 ADR 152。代码与发布验收另记）
 
 状态：Accepted（项目主人在 Item #148 `e2040` 批准方案 B、D1–D7 与 `v0.1.0-rc.51` 三期计划。代码实现、候选验收与发布另行登记）
 
@@ -83,7 +83,9 @@ System Context 的通用角色指令及 Runner 最后工具轮提醒明确改为
 
 ## D4 · 整个产品从 Matter 寻址，Run 为子视图
 
-Desktop 左栏 Bot 任务树、右侧工作现场及其「历史」、主聊天 Touch Bar「进行中／历史任务」、系统及产品通知、交付轻卡，与 TUI 对应入口统一消费 Core 的权威 owner。经确认存在 `matterId` 时主入口统一打开 `MatterDetailView` 或 `FrostPage::Matter`，可附 decision/activity 锚点。计数及分页先按 Matter 汇总，普通 Session 保留其真实唯一身份。已知绑定的行在详情暂不可读时显示失败/重试，禁止回退打开裸会话或暴露已撤权内容。审批通知仍回到原宿主审批门，经任务手册定位只改变导航。已公开的无主旧 Session 按原身份只读回看。兼容入口中新产生的显式无单执行仍可通过其原合法运行时和审批入口处理。 [Desktop 侧栏](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/BotSidebarTasks.tsx#L22-L65) · [工作现场](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/conversation/BotWorkPanel.tsx#L39) · [Touch Bar](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/conversation/TouchBarTray.tsx#L45-L110) · [Matter 详情](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/matter/MatterDetailView.tsx#L80-L141) · [TUI 入口模型](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-tui/src/frost/mod.rs#L28-L49)
+> **2026-12-07 Item #228 方案 B。** 下文「主聊天 Touch Bar」不再作为可见入口。主对话顶栏横向任务书条退役。任务书在右侧「工作现场」只展示一份。见 [文末修订](#item-228-plan-b-2026-12-07)。代码与发布验收另记。
+
+Desktop 左栏 Bot 任务树、右侧工作现场及其「历史」、~~主聊天 Touch Bar「进行中／历史任务」、~~系统及产品通知、交付轻卡，与 TUI 对应入口统一消费 Core 的权威 owner。经确认存在 `matterId` 时主入口统一打开 `MatterDetailView` 或 `FrostPage::Matter`，可附 decision/activity 锚点。计数及分页先按 Matter 汇总，普通 Session 保留其真实唯一身份。已知绑定的行在详情暂不可读时显示失败/重试，禁止回退打开裸会话或暴露已撤权内容。审批通知仍回到原宿主审批门，经任务手册定位只改变导航。已公开的无主旧 Session 按原身份只读回看。兼容入口中新产生的显式无单执行仍可通过其原合法运行时和审批入口处理。 [Desktop 侧栏](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/BotSidebarTasks.tsx#L22-L65) · [工作现场](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/conversation/BotWorkPanel.tsx#L39) · [Touch Bar](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/conversation/TouchBarTray.tsx#L45-L110) · [Matter 详情](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/matter/MatterDetailView.tsx#L80-L141) · [TUI 入口模型](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-tui/src/frost/mod.rs#L28-L49)
 
 只有手册顶部和活动行的 Run 胶囊等显式下钻使用完整 `(matterId,sessionId,followUpEpoch)` 打开 `TaskWorkspaceView` 或对应 TUI Run 子页，面包屑 `Bot > 任务书 #N > 子 Agent #k`。工具流、终端记录、Scope、工作计划、Worktree 和 Evidence 保有原权限。epoch 不匹配的旧轮显示原可证只读详情，原记录缺失则解释原因。退回手册恢复该胶囊的焦点及阅读锚。若胶囊撤权，回到当前可访问的标题或行。两处底部输入均标明收件人是主 Bot 的当前独立任务书线程。Run 身份仅作为上下文，由主 Bot 决定是否下发。 [Run 执行现场](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/task-workspace/TaskWorkspaceView.tsx#L246-L280)
 
@@ -161,3 +163,14 @@ D2/D6 用 Tier 2 / Tier 3 和 Pages 承载同一任务手册，Run 沿原 epoch 
 Item #215（`e3191`）批准完成标准、原位决定与状态反馈、关联执行与外链、关键进展四区。D3 的宿主因果 seq 与决定身份仍为依据，回答保留在原问题位置，回灌按宿主已观察到的状态呈现。D4 的工作现场和联动入口传递决定锚点；运行链接以原 epoch 下钻，返回恢复触发点与读位。工具过程留在执行视图。
 
 逐项验收、结项门禁、冻结交付快照和 Worktree 生命周期仍消费原宿主事实。尚无宿主事实的 PR 状态、外部等待、回收、执行结果及关闭资格不由界面推断。输入沿 D6，普通发送只进入指定任务书线程，静默备注不触发执行。
+
+<a id="item-228-plan-b-2026-12-07"></a>
+## 2026-12-07 · Item #228 方案 B：工作现场是任务书的唯一可见总账
+
+项目主人于 2026-12-07 批准 1:1 Frost v2 设计稿并启动施工。本节修订 D4 的桌面可见入口。代码与发布验收另记。
+
+- 退役主对话顶栏横向任务书条。同一屏不并列两份任务书正文。
+- 活跃任务书、产出与文档、自动化与守望、统一历史归档只归右侧「工作现场」。
+- 工作现场收起时不回弹任何顶部横条，也不回弹输入框上方的 `1 个任务 / 历史任务 N` 汇总条。仅在聊天顶栏右上角「工作现场」图标的右上角显示极简中性数字徽标：不用蓝或红报警色；工作现场处于展开态，或活跃数为 0 时，徽标隐藏。
+- 点该图标、对话内联任务行或左侧栏子任务行，展开右侧工作现场并聚焦对应任务书。左栏活跃子行与对话内联行保留，它们是入口，不是第二份任务书。
+- D4 的 Matter 寻址、Run 下钻、计数先按 Matter 汇总，以及通知回到原审批门，继续有效。TUI 入口不因本节改写。立单、核对与关闭事务不变。
