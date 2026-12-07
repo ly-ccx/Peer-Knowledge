@@ -6,7 +6,7 @@
 
 创建时间：2026-11-25  
 最后更新：2026-12-07（§4 图与核验闭环去掉现行 `EvidenceIndexStore` 落点，改记会话或 Plan/Matter 宿主结算。整篇仍为 Accepted）
-状态：Accepted（阶段 1 桌面端视觉、侧栏与内联任务流体验授权立即实施；阶段 2–4 多 CLI 执行器适配按本 ADR 架构边界分期落地，代码实施与发布验收另记）  
+状态：Accepted（阶段 1 桌面端视觉、侧栏与内联任务流体验授权立即实施；阶段 2–4 多 CLI 执行器适配按本 ADR 架构边界分期落地，代码实施与发布验收另记）。局部修订范围：§4 的 `EvidenceIndexStore` 落点由 [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本) 改为所属会话或 Plan/Matter 宿主结算。形象、内联任务流和执行器隔离仍以本文为准，不把本篇整篇作废。  
 级别：A（产品核心视觉身份、Bot ↔ Worker 跨区域流转契约、Rust Core Control Plane 与外部 Coding Agent CLI 执行器隔离与核验边界）  
 关联：
 - [ADR 133：全端统一 Rust Core 与双宿主融合终局架构](./133-unified-rust-core-and-dual-host-architecture.md)

@@ -3,16 +3,16 @@
 > **2026-12-03 · Browser Use 2.0**　条款一至六的自动展开及独占 IPC。显式查看进入同一目标的 Tier 2；幂等 reveal、并发合流、同会话可见 ack 和后台不夺焦点继续适用。无 GUI 返回不可见，打开面板不授联网许可。 见[ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。
 
 创建时间：2026-08-03
-最后更新：2026-12-03（衔接 ADR 149）。原记录 2026-11-15（补充重号消歧说明，并标注受 ADR 66 / 72 / 85 / 109 收窄的适用范围）
+最后更新：2026-12-07（页头改为 Partially Superseded by ADR 149。旧 webview reveal 与可见回执路径只保留历史）
 
 > [!NOTE] 重号消歧
 > 历史并发编写导致编号 `59` 同时对应 [59-browser-panel-reveal-capability.md](59-browser-panel-reveal-capability.md)（本篇，Browser 面板主动打开与可见工作现场闭环）与 [59-appshots-capability-boundary.md](59-appshots-capability-boundary.md)（Appshots 能力边界）。外部引用 `ADR 59` 时必须附带完整文件名以免混指。
 
 ## 状态
 
-Accepted，进入实现。
+Partially Superseded by [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。旧 `<webview>` reveal 与可见回执路径只保留历史。显式 reveal 与可见回执以 ADR 149 为准。~~Accepted，进入实现。~~ 当时新增的 `browser_open_panel`、Browser Control Registry 和 reveal IPC 不再是现行执行路径。幂等、同会话确认、后台不夺焦点仍可阅读，但不通过这套旧通道实现。
 
-本决策新增 `local.web.control.openPanel` capability、`browser_open_panel` 工具，以及 Main 与 Renderer 之间的 Browser Workbench reveal/ack 通道。它改变能力暴露、跨进程契约和可见 Browser 工具的前置条件，属于 A 级变更。
+历史级别是 A 级：它曾新增 `local.web.control.openPanel`、`browser_open_panel`，以及 Main 与 Renderer 之间的 reveal/ack 通道。
 
 ## 背景
 
@@ -41,7 +41,11 @@ Agent 调用 browser_navigate
 
 ## 决策
 
-### 一、增加显式 `browser_open_panel` 工具
+> **历史执行条款（2026-12-07）。** 下面一至六、跨层契约和验证要求中的 `<webview>` reveal、`browser_open_panel`、Browser Control Registry 与 reveal IPC 只保留历史。显式查看与可见回执改按 ADR 149。
+
+### 一、~~增加显式 `browser_open_panel` 工具~~ 历史路径
+
+~~以下能力链是当时的现行执行路径。~~
 
 新增正式能力链：
 
@@ -94,9 +98,7 @@ Capability Provider(local.web.control)
 - `no_active_browser`
 - `browser_unavailable`
 
-> **被后续 ADR 部分取代说明（2026-11-15 对齐）**：
-> 1. 在经典前台会话中，“Workbench 面板未展开 / reveal 超时即返回 `no_active_browser` / `browser_reveal_timeout` / `renderer_unavailable` 失败”已被 [ADR 66](66-browser-headless-fallback-execution.md) 取代——reveal 降级为尽力而为副作用，未挂载可见视图时退回同分区 headless `<webview>` 执行（`status: 'background', headless: true`）。
-> 2. 在 0.1.0 **Project Bot 模式**（[ADR 85](85-project-agent-hosts-inputs-and-surfaces.md) 决策 5）下，`work_session` 不投影 L1 `browser_*`、也不触发 L1 面板 reveal（网页执行走 L2 `browser_external_*` 与 `web_fetch`）；L1 `BrowserSession` 专属于用户打开的右侧资源窗口网页标签、独立浏览器窗口与经典前台对话（[ADR 109](109-resource-reference-preview-and-artifact-collaboration.md) / [ADR 125](125-resource-window-directory-tabs.md)）。
+> ~~**被后续 ADR 部分取代说明（2026-11-15 对齐）**：用 ADR 66 的隐藏窗，或用 ADR 71 / ADR 85 的 L2 Playwright 补 reveal。~~ 这两条也不再执行。后台与可见回执以 ADR 149 为准，不恢复 headless 静默降级，也不改走 Playwright。
 
 ### 三、Main 负责协调，Renderer 负责表达
 
@@ -140,7 +142,7 @@ browser_navigate(url)
 
 ### 五、前台表达与后台调度分离
 
-后台 Task 可以把本会话浏览器当作一等可调度能力：即使用户当前没有打开该会话的 Browser 面板、也没有切到该会话，任务仍应拉起本会话 WebContents 并完成打开标签、导航和验证。
+~~后台 Task 仍应拉起本会话 WebContents 并完成打开标签、导航和验证。~~ 后台执行改按 ADR 149 的 managed 目标，不把离屏 `<webview>` 写成现行路径。
 
 主动 reveal 只在「请求会话就是当前前台会话，并且明确要求 focus」时打开/切到 Browser 面板。后台调度不得抢当前前台会话的工作台，也不得改窗口菜单绑定的前台 Browser 目标。
 
@@ -148,7 +150,9 @@ browser_navigate(url)
 
 ### 六、Conversation 与 Session 隔离不变
 
-Browser 目标仍严格使用：
+~~Browser 目标仍严格使用下面这组旧身份：~~ 不得跨会话命中仍然有效。唯一目标身份不再是这三元组，见 ADR 149。
+
+~~历史身份：~~
 
 ```text
 conversationId + browserTabId + webContentsId
@@ -158,7 +162,7 @@ conversationId + browserTabId + webContentsId
 - reveal ack 必须携带请求的 conversationId；
 - Registry 等待也必须按 conversationId；
 - BrowserSession 的标签集合、活跃标签和 URL 继续由 WorkbenchContext 的会话桶管理；
-- Cookie/Profile 继续遵循 ADR 46 的共享 `persist:peer-browser` 决策。
+- ~~Cookie/Profile 继续遵循 ADR 46 的共享 `persist:peer-browser` 决策。~~ 登录态与 Profile 以 ADR 149 为准。
 
 ## 跨层契约
 
@@ -245,7 +249,7 @@ Renderer / Preload：
 ## 非目标
 
 - 不用系统默认浏览器作为可见工具失败时的自动回退；
-- 不新增独立无头浏览器运行时；后台 Task 仍复用同一套会话级 `<webview>`，只是可以离屏挂载；
+- ~~不新增独立无头浏览器运行时；后台 Task 仍复用同一套会话级 `<webview>`，只是可以离屏挂载。~~ 后台目标以 ADR 149 的 managed 为准，不把离屏 `<webview>` 写成现行执行面。
 - 不自动把用户切到其他 Conversation 的工作台；
 - 不把 Workbench UI 状态复制到 Main；
 - 不模拟用户点击 Browser 标签；

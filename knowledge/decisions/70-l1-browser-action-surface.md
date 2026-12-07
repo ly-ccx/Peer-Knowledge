@@ -11,7 +11,7 @@ Partially Superseded by [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multi
 
 ## 级别
 
-A 级 —— 新增四个 `local.web.control.*` capability 与四个 `browser_*` 工具，扩张 Desktop-only 契约面、权限门、Evidence 与 CLI/Desktop parity 排除列表。
+A 级 —— 当时新增四个 `local.web.control.*` capability 与四个 `browser_*` 工具。~~扩张 Desktop-only 契约面、权限门、Evidence 与 CLI/Desktop parity 排除列表。~~ 这四项动作的现行投影以 ADR 149 为准，不再写成只扩 Desktop、CLI 一律不适用。
 
 ## 背景
 
@@ -34,6 +34,8 @@ Playwright 不接手 L1 执行面（见能力阶梯与缺口文档）。P1 只�
 
 ## 决策
 
+> **历史基线（2026-12-07）。** hover / scroll / key / drag 的分动作语义可以继续阅读。把这四个 `browser_*` 写成 Desktop-only 现行扩张、并用 WebContents 当执行器的句子不再执行。动作与投影以 ADR 149 为准。
+
 ### 决策一：四个独立 capability，不合成一个 `browser_act`
 
 新增：
@@ -53,9 +55,11 @@ Playwright 不接手 L1 执行面（见能力阶梯与缺口文档）。P1 只�
 
 不做第五个 `browser_wait`：P0 的 `waitForElementStable` 已内嵌在动作前；显式 wait 留到后续，避免再扩契约。
 
-### 决策二：必须显式登记 Desktop-only 契约
+### 决策二：~~必须显式登记 Desktop-only 契约~~ 历史登记
 
-`DESKTOP_ONLY_LOCAL_TOOL_CONTRACTS` 的注释写明：parity **只能排除这份显式列表**，不能按 `browser_` 前缀通配。实现时必须同步：
+~~四个动作按 Desktop-only 扩张登记，CLI 诚实投影为不适用。~~ 这不是现行投影规则。是否向某个宿主投影，按 ADR 149，不再把 hover / scroll / key / drag 写成只属于 Desktop 的现行扩张。
+
+当时的登记清单只留作历史，不再作为现行施工单：
 
 1. `packages/runtime-core/src/local-tool-contracts.ts` 增加四条 `defineToolContract`；
 2. `local-tool-contracts.test.ts` 的精确数组断言一并更新；
@@ -63,7 +67,7 @@ Playwright 不接手 L1 执行面（见能力阶梯与缺口文档）。P1 只�
 4. `capabilities/local.web.control.{hover,scroll,key,drag}.json`；
 5. provider `CONTROL_CAPABILITIES` + 分发分支 + `permissionReason`；
 6. renderer `shouldRevealBrowserPanel` 白名单（当前只列 navigate/click/type/screenshot/read_dom）；
-7. `desktop-cli-local-capability-parity.md` 与相关测试：四者仍是 Desktop 专属，CLI 诚实投影为「不适用」。
+7. ~~`desktop-cli-local-capability-parity.md`：四者仍是 Desktop 专属，CLI 诚实投影为「不适用」。~~
 
 漏登任何一项，都会被当成未知 browser 工具，parity 失败或模型看不到工具。
 
@@ -82,7 +86,7 @@ Capability Provider(local.web.control.*)
 
 定位一律 `parseFrameSelector` + `buildElementJs` + `waitForElementStable`；坐标仍用观察时的**逻辑坐标**（不乘 DPR）。点坐标继续作为 selector 的兜底，与 click 一致。
 
-执行器仍是当前 WebContents：`executeJavaScript` + `sendInputEvent`。不引入 Playwright，不向模型暴露 CDP command。
+~~执行器仍是当前 WebContents：`executeJavaScript` + `sendInputEvent`。~~ 执行器改按 ADR 149 的 Rust 受限 CDP。不向模型暴露任意 CDP command 仍然成立。不把补 Playwright 当成现行路径。
 
 ### 决策四：各动作技术选型
 
@@ -153,7 +157,7 @@ Permission UI 展示 host + 动作摘要；key 的 `keys` 可展示键名，不�
 ## 后果
 
 - 模型在 L1 获得与 Playwright 单页相近的动作词汇，仍看不到 Playwright/CDP。
-- Desktop-only 列表从 6 条扩到 10 条；CLI 继续不投影这些工具。
+- ~~Desktop-only 列表从 6 条扩到 10 条；CLI 继续不投影这些工具。~~ 宿主投影以 ADR 149 为准。
 - provider 与 tool-definitions 会变长，但继续按 capabilityId 分发，不在中心 host 加 `browser_*` 分支。
 - `browser_read_dom` 的 role/AX 观测（缺口文档第 6 项）**不在本 ADR**；那是观察面，不是动作面。
 
@@ -166,7 +170,9 @@ Permission UI 展示 host + 动作摘要；key 的 `keys` 可展示键名，不�
 - 不做 HTML5 文件拖入 / OS 级 DnD。
 - 本轮不改 `peer_agent` 产品代码。
 
-## 实现时必改文件（评审通过后）
+## ~~实现时必改文件~~ 历史清单
+
+下面不是现行施工单。动作落地以 ADR 149 为准。
 
 - `packages/runtime-core/src/local-tool-contracts.ts` + `.test.ts`
 - `apps/desktop/electron/main/tools/browser-tool-definitions.mjs` + `.test.mjs`

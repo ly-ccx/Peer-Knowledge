@@ -11,7 +11,7 @@
 
 ## 状态
 
-Accepted（2026-09-26，P0-2。2026-12-01 项目主人确认 Item #92，退役范围见[修订决议](#2026-12-01-退役快速会话)，代码实施与发布验收另记）。Amended by [ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md)：已配对的原生 iOS / Android 按 ADR 155 支持远程查看、派发、审批与停止，最终 CAS 授权仍在宿主机 Daemon。~~批准只在电脑上。~~ 未配对的旧远程网页仍不能批准。四项选择中仍然维持的是：受管文件夹 `~/Peer/<名字>/`；桌面与 TUI 用宿主租约；未归属旧会话进「我 → 历史对话」。
+Accepted（2026-09-26，P0-2。2026-12-01 项目主人确认 Item #92，退役范围见[修订决议](#2026-12-01-退役快速会话)，代码实施与发布验收另记）。局部修订范围：决策 3 与「不做什么」由 [ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) 修订，已配对的原生 iOS / Android 可远程查看、派发、审批与停止，最终 CAS 授权仍在宿主机 Daemon；决策 5 的浏览器执行面改按 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)。~~批准只在电脑上。~~ 未配对的旧远程网页仍不能批准。宿主租约、输入队列和其余入口仍以本文为准。四项选择中仍然维持的是：受管文件夹 `~/Peer/<名字>/`；桌面与 TUI 用宿主租约；未归属旧会话进「我 → 历史对话」。
 
 时限按本文执行，不另开一轮：租约心跳 5 秒、20 秒未心跳视为失效；同一项目的事件 2 秒合并成一次唤醒；`stale` 批准不自动重放，用户点「批准并继续」后只对同一 `capabilityId + argsDigest` 放行一次，30 分钟内有效。
 
