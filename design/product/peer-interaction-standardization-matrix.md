@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## 2026-12-07 · Item #228 方案 B：工作现场减法与连续过程时间轴
+
+P06/P10/P13、C216–C218。主对话顶栏不再挂横向任务书条，输入框上方不再渲染 `1 个任务 / 历史任务 N` 汇总条。任务书、产出与文档、自动化与守望、统一历史只在右侧「工作现场」出现一份。收起时不回弹横条；仅在顶栏「工作现场」图标右上角显示极简中性数字徽标，展开或活跃数为 0 时隐藏，不用蓝或红报警色。点图标、对话内联任务行或左侧栏子任务行展开右侧并聚焦对应任务书。同一可见回复的多段执行（公平调度切片自动续跑或重试续接）并入一条连续时间轴，段间用无边框分隔行标明换段原因；底部「这次回复的其他过程 (N) → 查看过程 1」退役。过程全量开关为「全部事件」/「All events」，去掉无定义缩写 `DSH`。Item #228 方案 B 已由项目主人于 2026-12-07 批准设计稿并启动施工，代码与发布验收另记。 [ADR 87](../../knowledge/decisions/87-user-turn-live-process-presentation.md#item-228-continuous-trace-2026-12-07) · [ADR 134](../../knowledge/decisions/134-sidebar-tasks-fullwidth-workspace-and-composer-touchbar.md#item-228-plan-b-2026-12-07) · [ADR 135](../../knowledge/decisions/135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md#item-228-plan-b-2026-12-07) · [ADR 147](../../knowledge/decisions/147-unified-matter-dossier-default-intake-and-verified-closure.md#item-228-plan-b-2026-12-07) · [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#item-228-plan-b-2026-12-07)
+
 ## RC.54 执行引擎管理（Item #192 Phase 4）
 
 P28、P06、C137、C161。设置的执行引擎页从 Core 的 Manifest、实例目录与池快照投影。详情分总览、权限和诊断。添加、克隆、编辑、默认及删除等操作等待 CAS 结果。冲突显式重载，删除默认后的 Peer 回落显示 Core 回执。对话选择写入本轮草稿，项目 Bot 可保存具体实例或继承全局默认。全局 Peer 的本机原生作用域沿现有准入规则。实例切换清空旧引擎模型选择，已经入队的输入保留原身份。最终列车仍按 E13 验收。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)
@@ -324,7 +328,7 @@ P06、C210/C218/C219/C220，代码 [PR251](https://github.com/ly-ccx/Peer-Agent/
 
 代码：[PR251](https://github.com/ly-ccx/Peer-Agent/pull/251)，接入 `46e51a11`，动效补齐 `ffc9e71c`；当前为草稿交付，不表示合入或发布。
 
-P06/P10，新增 C216–C218。用户已确认交互 Demo，要求把任务、子 Agent 进度与产出资料接入真实界面。C 级 renderer/i18n 表达改动，替换 Composer 上方的当前任务条；主对话与 Composer 在面板开合、宽窄切换时保持同一挂载身份。
+P06/P10，新增 C216–C218。用户已确认交互 Demo，要求把任务、子 Agent 进度与产出资料接入真实界面。C 级 renderer/i18n 表达改动，替换 Composer 上方的当前任务条；主对话与 Composer 在面板开合、宽窄切换时保持同一挂载身份。2026-12-07 Item #228 方案 B 进一步退役残留的输入框上方汇总条和主对话顶栏横向任务书条，收起工作现场时不回弹；见本页文首。代码与发布验收另记。
 
 C216–C218 悬停留白（`86093d86`）：任务、Agent 与资料行统一左右 12px、上下 8px token 内距，底色与焦点边界包住内容，正文/进度条仍与标题对齐；默认与 hover 几何不变。仅样式 C 级改动，未更换事实源、操作、焦点或恢复责任；本次仅内容/diff 审阅与 CSS 热更新，测试及截图/交互回归留待发布。
 
@@ -1538,8 +1542,8 @@ NR-04 共享执行与模式投影（2026-11-18，1fb27901/a942b36e）：用户�
 
 2026-11-18 NR-04 native terminal Store (fcfee273): stable conversation/message/source CAS keeps streaming provisional until canonical body, metadata and matched marker cleanup complete. Interrupted publication preserves known call/grant/result facts; fresh-source Store-only recovery and explicit isolated offline orphan-lock maintenance do not replay execution. TS streaming participates in the same locks.98 Rust/148 Node and26 actual TS/Bun/native roots66 checks are implementer self-review. No renderer/focus/draft/motion change; motion N/A. Ordinary send, P4 final gate and P5-P7 remain open. See [receipt](../../playbook/native-cli/evidence/p4-native-terminal-store-20261118.json).
 
-P13 / ReplyContext、ReplyDetails、BotProcess（RC 51）：默认单行活动或完成概要，纯问答沿原回复动作；窄栏与模态宽画布使用选中回复的公开 Activity、持久工具回执和可测请求段。失败筛选与时间段定位只影响阅读；记忆策略变更重读，返回原回复与宽画布触发器。旧记录无模型计时保持不可用。发布验收待核。
+P13 / ReplyContext、ReplyDetails、BotProcess（RC 51）：默认单行活动或完成概要，纯问答沿原回复动作；窄栏与模态宽画布使用选中回复的公开 Activity、持久工具回执和可测请求段。失败筛选与时间段定位只影响阅读；记忆策略变更重读，返回原回复与宽画布触发器。旧记录无模型计时保持不可用。发布验收待核。2026-12-07 Item #228 将同一可见回复的多段执行改为一条连续时间轴，退役底部「这次回复的其他过程」跳转栏；全量开关为「全部事件」/「All events」。设计稿已批准并启动施工，代码与发布验收另记。
 
 ## RC.54 Item #215 · 薄账本与工作现场
 
-P06/P10、C216–C218：首屏以任务书和活跃计数开场，零事项空态不受旧历史干扰。宿主替代链驱动可展开归档。真实任务书的决定、验收、运行与交付来源保持可追溯。顶部三动作各有归属，机器人设置始终选择四个页签之一。验证范围登记于实际代码候选。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#thin-ledger-desktop-2026-12-06)。
+P06/P10、C216–C218：首屏以任务书和活跃计数开场，零事项空态不受旧历史干扰。宿主替代链驱动可展开归档。真实任务书的决定、验收、运行与交付来源保持可追溯。顶部三动作各有归属，机器人设置始终选择四个页签之一。验证范围登记于实际代码候选。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#thin-ledger-desktop-2026-12-06)。2026-12-07 Item #228 方案 B 在此之上退役主对话顶栏横向任务书条和输入框上方汇总条；收起工作现场时不回弹横条，活跃提示只留在「工作现场」图标上的中性数字徽标。代码与发布验收另记。
