@@ -145,6 +145,12 @@ ADR 116 的 claim 解决两个问题：
 
 > 补充（2026-11-15，与 ADR 127 对齐）：按已接受的 [ADR 127](127-unknown-outcome-reconciliation-and-delegated-resolution.md)，闭包确认除 `ask` 档下由 `user_panel` 卡片逐条确认外，还可在用户预先委托的 `bot_verified` 策略档下，由主 Bot 请求对账探针后交宿主校验证据与风险包络并签发受控收口；两者共用 `RetainedUnknown`、计划镜像、死亡证明与审计边界，`auto` 档保持取消。
 
+### 2026-12-07 · Item #221 补充直接回合恢复入口
+
+旧 Node 写者生成的 `legacy:<planId>:<generation 或 createdAt>` 是既有持久身份。Rust 对账从规范 Plan 重建同一身份；历史 Claim 引用只有在宿主核对工作区、Plan、session、执行代次与调用方原会话作用域后，才可解析为可读义务。超出原会话作用域的请求只提示由宿主处置。
+
+ADR 145 的直接工具失败投影可携带旧 Claim 的不透明引用。Desktop 从受阻回复发起已有用户面板闭包请求，宿主从账本复核资源、当前执行身份和授权主体。同一目录可按现行每卡 20 条上限分批展示可核对的历史 Claim。确认和应用继续走原授权、证据 revision 和闭包事务。无登记进程证明的旧 Claim 即使没有登记调用，也要求用户确认；活体、未停稳句柄和证据变化继续阻止释放。保持原能力暴露、凭据、效果登记、授权和账本格式。
+
 ### 5.5 资源等待不是终态
 
 - `execution_resource_unavailable` / `resource_protection` / `coordination_reconciliation_required` 只产生排队或 blocked 的资源等待事实，不写 `work.end = fatal`。
