@@ -177,3 +177,11 @@ interface ModelSelectionSnapshot {
 - 同一读取 Module 保留原有 Context Accounting window 投影。Renderer 继续使用既有 conversations:get 契约，不新增能力入口或权限路径。
 - 无快照的历史任务保留既有 metadata；普通会话和选区子会话的显式偏好不变。角色快照不是 Provider 实际执行证明；请求编码与回合记录仍应分别核对。
 - 验证：父级 high / worker max / verifier low；冻结后改 Bot 配置；重启加载；旧会话 high 投影为冻结 max；跨任务/跨项目不得串配置；Provider 编码仍保留原生 max。
+
+## 2026-12-08 补充：按执行引擎与模型分工
+
+Item #276 属于 A 级。路由目标由本机 Runtime Instance ID、该实例的模型 ID 和可选思考力度组成。Peer Core 的模型仍用连接条目 ID，快速通道仍由既有 OAuth Provider gate 准入。使用原有 settings.json 和 model-routing IPC。旧档位、固定模型、自动池及项目限制继续生效。写入新目标时同时投影 Peer Core 兼容字段，当外部引擎排首选时，兼容字段指向首个 Peer Core 备选或既有默认。
+
+协作角色按目标顺序选择符合角色、项目范围和实例准入的目标。复核优先不同实例或模型家族，视觉路径要求已声明的图像输入能力。后台四个单次角色只调用 Peer Core，跟随以外部实例为首选的档位时按 Peer Core 备选、默认模型的顺序降级。预览回传解析来源与降级信息。
+
+会话首轮及新派工在既有 RuntimeBinding、实例准入和冻结边界内应用路由。显式选择、Bot 绑定及既有会话锁拥有优先级。实例就绪信息沿 RuntimeInstanceStore 和 harness probe 投影，设置界面不授予执行权限、不替代实际准入，不生成 Evidence。外部会话仍受当次权限、工作树和驱动能力约束。
