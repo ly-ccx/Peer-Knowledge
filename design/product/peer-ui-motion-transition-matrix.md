@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## 2026-12-08 · Item #263 执行引擎接入向导
+
+P28、P06、C137、C161，U02/U08/U14、T02/T04/T05。设置顶栏按钮统一 30 px，次动作静态无填充。向导复用 Overlay、归焦、Frost 焦点环和 SVG 品牌图标。步骤在一个浮层内横滑并过渡内容高度，搜索和草稿保留，非当前步骤退出焦点顺序。减少动效直接落到同一终态。候选另附隐藏 Electron 双主题全壳证据。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)
+
 ## 2026-12-07 · ADR 158：内联画布高度、预览切换与离屏占位
 
 P06、T05/T08。内联 HTML 画布的高度只动画单个容器的 `height` 与内容的 `opacity`。宿主采用已校验高度，流式增长期间不对全部可见行做同步测量。预览、源码与全宽切换保持该气泡的阅读位置；切回源码不跳到消息顶部。离屏冻结换成记住高度的占位，滑回时按原高度恢复。快速反向时取消未完成过渡并落到最新目标。`prefers-reduced-motion` 取消高度和透明度补间，直接呈现终态。动效不表示沙箱已隔离、权限已批准或执行已成功。状态为 ADR 158 Accepted · Phase 1/2 实施中。Phase 1 为零视觉改动；Phase 2 的过渡要等 1:1 交互稿签收后才实现。 [ADR 158](../../knowledge/decisions/158-conversation-rendering-2-0-inline-sandbox-html-and-100x-streaming.md) · [动效](../../knowledge/specifications/motion-system.md) · [过渡](../../knowledge/specifications/transition-system.md)

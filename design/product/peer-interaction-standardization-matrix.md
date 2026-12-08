@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## 2026-12-08 · Item #263 执行引擎接入向导
+
+P28、P06、C137、C161。接入向导从同一随包目录筛选官方与自定义条目，发现状态读取 Core，实例 CAS 成功后才进入探测结果。安装、认证和探测分别反馈，未准入的已保存实例留在设置中继续修复。配置冲突重读修订并保留草稿，完成后选中新实例，默认快捷操作消费 Core 回执。发布验收仍按 E13。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)
+
 ## 2026-12-08 · ADR 159：交付卡、报告与 diff
 
 P06/P10。架构已接受，代码与像素验收未完成。右侧工作现场的任务书详情展示三段：主 Bot 短结论、可打开的 `report.md`、默认折叠的 Git 清单。`report.md` 的 Markdown 走 ADR 158 Layer 0，可执行 HTML 只走 `allow-scripts` 沙箱。`+add -del` 只来自宿主 `diff.json`。`truncated` 与 `unavailable` 必须可见。验收和同帖追改是原生按钮。不恢复输入框任务条。列表与详情继续共用 Item #230 的 `MatterDisplayState`，并增加 ADR 159 派生的 `lifecycleState` 与 `waitingOn`。 [ADR 159](../../knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md)

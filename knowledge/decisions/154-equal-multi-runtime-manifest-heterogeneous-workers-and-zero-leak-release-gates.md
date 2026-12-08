@@ -2,7 +2,7 @@
 
 创建时间：2026-12-06
 
-最后更新：2026-12-08（ADR 159 修订 D4 交接包与 MCP 工具。Gate 1–5 不改号。前次 2026-12-07 Item #218）
+最后更新：2026-12-08（Item #263 修订 D2 随包目录和接入向导。ADR 159 同日修订 D4 交接包与 MCP 工具，Gate 1–5 不改号。前次 2026-12-07 Item #218）
 
 状态：Accepted。项目主人于 2026-12-06 在 Item #191（`e2906`）批准 M1–M5 全局定案。本篇登记 D1–D6 与 M1–M3，[ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) 承接 M4–M5。实现、存量恢复、实机与发布验收随实际候选登记。
 
@@ -56,6 +56,12 @@ Rust Core 在 `<data_home>/runtime-instances.json` 保存实例（默认数据�
 | `CodexAppServer` | 首选 App Server JSON-RPC stdio，支持线程启动和恢复、模型查询、审批、增量和中断。复用 `ManagedCli`、`CODEX_HOME` 隔离。rc.53 的直聊与旧版有限兼容继续依 ADR 150。 |
 | `ClaudeCode` | 双向 `stream-json`，实测 `claude -p --input-format stream-json --output-format stream-json --verbose` 与 `--resume`。私有一次性 token 绑定本次执行，用 Unix socket 或回环 `PreToolUse` Hook 进入 Core 审批。禁复用用户侧 fail-open Hook。支持 `CLAUDE_CONFIG_DIR` 隔离和真实 token 入账。 |
 | `GenericAcpClient` | `initialize` 优先协商 v2，仅在对端明确版本不兼容且共同支持 v1 时回落。未知错误、认证失败和已提交 prompt 禁止降级重放。接入 `session/new`、`session/load`、`session/prompt`、`session/update`（文本、思考、工具、diff）、`session/request_permission`（回传当次 `optionId`）、`session/cancel` 与受支持的用量。首批目录含 OpenCode、Gemini CLI、Qwen Code、Kimi CLI、Pi、Kiro、Cursor Agent 和自定义 stdio 命令。 |
+
+### 2026-12-08 · Item #263 离线目录与接入
+
+本节修订 D2 仅从 `manifests/*.json` 装载目录的表述。Rust 和 TypeScript 共享 `packages/runtime-manifest/` 的手写 Manifest 和固定的官方 ACP Registry 快照。手写入口优先，官方别名去重，剩余条目按同一规则投影，最后保留自定义 ACP。rc.55 候选的快照含 47 条，合并后共 48 项。共享摘要校验有序完整目录。启动和探测只读随包快照。维护者按需同步官方元数据并重新核对双端摘要。
+
+Core 继续负责本地可执行文件解析、实例 CAS、握手和准入。包管理器和启动器可显示为可复制的官方命令，`npx` / `uvx` 不作为引擎二进制候选。受管安装、外部进程参数、配置目录、审批和默认实例仍遵循 ADR 150 与现行实例契约。向导以实际回执区分配置已保存与探测通过，仅对已准入实例提供设为新对话默认引擎的快捷操作。
 
 ## D3 · Agent 运行时管理中心与 RuntimePool
 
