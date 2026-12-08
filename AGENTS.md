@@ -2,7 +2,7 @@
 
 创建时间：2026-06-25
 
-最后更新：2026-12-07（登记 ADR 156、ADR 157、ADR 158、Item #218 方案 B、遗留占用宿主自收口，以及本地真包构建与主人实机验收。下一可用 ADR 编号为 159+）
+最后更新：2026-12-08（登记 ADR 159：Matter-First 协作总线与文件化交接。前次 2026-12-07 登记 ADR 156、ADR 157、ADR 158、Item #218 方案 B、遗留占用宿主自收口，以及本地真包构建与主人实机验收。下一可用 ADR 编号为 160+）
 
 Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构决策、设计规范、开发经验和运维流程。
 
@@ -123,7 +123,7 @@ Browser Use 2.0 的 Rust CDP、三类目标、四线截图、Vault Origin 与量
 
 运行时退役全局 Evidence 账本、按进展持续执行、Bot 原生定时和总管 Peer 连续性见 [ADR 152](knowledge/decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md)（Accepted，Item #181（`e2738`，方案 B）与 Item #182（`e2745`），纳入 rc.52）。
 
-平权 Runtime Manifest、多实例、统一管理、异构 Worker 与五道发版防线见 [ADR 154](knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)（Accepted，Item #191 `e2906`，M1–M3）。2026-12-07 Item #218（`e3269`）方案 B 修订 ADR 150 D3、ADR 154 D1/D3/D4 与 ADR 155 D4：单个线程或 Run 锁定执行引擎，跨引擎续聊走显式交接，交接包不超过 8 KB UTF-8。这是已接受的契约修订，不表示对应代码已经发布验收。
+平权 Runtime Manifest、多实例、统一管理、异构 Worker 与五道发版防线见 [ADR 154](knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)（Accepted，Item #191 `e2906`，M1–M3）。2026-12-07 Item #218（`e3269`）方案 B 修订 ADR 150 D3、ADR 154 D1/D3/D4 与 ADR 155 D4：单个线程或 Run 锁定执行引擎，跨引擎续聊走显式交接。2026-12-08 ADR 159 将 `ContextHandoffPack` 收成不超过 8192 字节 UTF-8 的文件指针与 SHA-256，完整正文留在宿主文件。这是已接受的契约修订，不表示对应代码已经发布验收。
 
 原生双端 App、共享 Rust 客户端内核与零信任多宿主机远程连接见 [ADR 155](knowledge/decisions/155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md)（Accepted，Item #191 `e2906`，M4–M5）。
 
@@ -131,7 +131,9 @@ OS 级执行沙箱与确定性 Hooks 见 [ADR 156](knowledge/decisions/156-os-le
 
 Computer Use 混合控制面见 [ADR 157](knowledge/decisions/157-computer-use-hybrid-cua-driver-and-peer-control-plane.md)（Accepted）。它只增加 OS 像素路径，网页执行仍回 ADR 149。
 
-会话区渲染 2.0 见 [ADR 158](knowledge/decisions/158-conversation-rendering-2-0-inline-sandbox-html-and-100x-streaming.md)（Accepted，Item #236）。它是会话区四层渲染、内联沙箱 HTML/SVG、Mermaid/KaTeX 与流式性能的唯一权威，并扩展 ADR 134 / 135 / 147 / 148 的桌面呈现与右侧画布。架构已定案，Phase 1/2/3 的代码实现与发版验收未完成。内联 HTML 沙箱只允许 `sandbox="allow-scripts"`，不得放开 `allow-same-origin`，不得访问网络、宿主 IPC 或 `file://`。审批、提问、停止和其它权限决策卡由 Desktop / iOS / Android 原生绘制，不得塞进 HTML 沙箱。下一可用 ADR 编号见图谱，当前从 159+ 顺延。
+会话区渲染 2.0 见 [ADR 158](knowledge/decisions/158-conversation-rendering-2-0-inline-sandbox-html-and-100x-streaming.md)（Accepted，Item #236）。它是会话区四层渲染、内联沙箱 HTML/SVG、Mermaid/KaTeX 与流式性能的唯一权威，并扩展 ADR 134 / 135 / 147 / 148 的桌面呈现与右侧画布。架构已定案，Phase 1/2/3 的代码实现与发版验收未完成。内联 HTML 沙箱只允许 `sandbox="allow-scripts"`，不得放开 `allow-same-origin`，不得访问网络、宿主 IPC 或 `file://`。审批、提问、停止和其它权限决策卡由 Desktop / iOS / Android 原生绘制，不得塞进 HTML 沙箱。
+
+Matter-First 协作总线见 [ADR 159](knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md)（Accepted，Item #249）。设备级 `matters.sqlite` 继续持有身份、状态与事件序。`spec.md`、`report.md`、`diff.json` 与 `run-brief.md` 由宿主发布在数据根，不写入用户 Git 仓库。五个协作原语是 `matter_dispatch`、`matter_read`、`matter_post`、`matter_submit`、`matter_resolve`，另有显式换引擎动作 `matter_handoff_run`。它们不是 ADR 148 的五个产品原语。60 秒 Run 心跳只回收活跃运行态租约和第 1 类死占用，不释放第 2 类执行 Claim。架构已定案，Phase 1–3 的代码实现与发版验收未完成。下一可用 ADR 编号见图谱，当前从 160+ 顺延。
 
 ADR 目录见 [决策入口](knowledge/decisions/README.md)与 [ADR 文档图谱](knowledge/decisions/00-adr-map.md)。
 

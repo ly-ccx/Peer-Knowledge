@@ -4,7 +4,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-07（Item #230 `e3528`：右侧工作现场总览与任务书详情共享纯白/黑曜石浮卡，宽度 240ms、层级 slide + fade 220ms；前次为 Item #228 方案 B。代码与发布验收另记）
+最后更新：2026-12-08（ADR 159 只改协同记录的数据来源。D1 五个产品原语保持原名。前次 2026-12-07 Item #230。代码与发布验收另记）
 
 状态：Accepted（项目主人在 Item #150 `e2073` 批准完整架构立项与 rc.51 合批范围。Item #166 `e2384` 批准知情审核及决定按钮修订纳入 `v0.1.0-rc.51`。实现、候选验收与发布另行登记。2026-12-07 Item #230 `e3528` 已批准设计稿并启动施工，代码与发布验收另记）
 
@@ -23,7 +23,7 @@
 | 既有决定 | ADR 148 的接缝 |
 |---|---|
 | [ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md) · [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | 保留 Matter SQLite 真源、默认立单规则、逻辑线程、因果活动、逐条核验与关闭事务。D2 取代常驻工作现场、空闲任务条和手册顶层容器，D5 扩展类型化来源，D6 增加目录投影。 |
-| [ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md) | Worker→主 Bot 问询、升级、原问题回灌和独立预算仍在原协调链处理。群成员发言与 Worker 协同是两类事件，各自限流。 |
+| [ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md) | ~~Worker→主 Bot 问询、升级、原问题回灌和独立预算仍在原协调链处理。~~ 2026-12-08 ADR 159：新事件写入 `matter_events`，历史协调日志只读。一张 `needs_you` 卡和用户回执保持。群成员发言与 Worker 协同仍是两类事件，各自限流。 |
 | [ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) | 写任务照常绑定实际工作区、仓库、worktree、基线和 Claim。群身份及 Page 关联均无写工作区的效力。 |
 | [ADR 101](./101-bot-owned-access-policy.md) · [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) | Bot 策略、直接轮次／Worker 授权、实时复核、Claim 与 Evidence 继续有效。D4 仅在既有准入上增加人类可撤的精准持久规则。 |
 | [ADR 146](./146-builtin-global-peer-bot-and-cross-project-concierge.md) | D1–D2 承接保护单例、共享显隐和置顶、启动恢复、模型连接与无损新对话。只读跨项目摘要限制、全局用户记忆和强制本次代建审批持续有效。群成员使用自身权限。 |
@@ -51,7 +51,7 @@
 | Tier 2 · Split Preview | 点击 Page/Matter 卡、Run 胶囊或 Tier 1 后进入。后者展示当前目标并由用户选，单个目标可直开。默认 400px，常用 380–460px，拖拽域 340–560px，按可用对话宽度收缩。进场 220ms `cubic-bezier(0.2, 0.8, 0.2, 1)`，消费共享动效与焦点接口。Esc 或 28×28px `.pa-overlay-close` 收起。 |
 | Tier 3 · Full Takeover | 分栏标题栏「展开」接管主区，侧栏按原偏好。内容实例维持对象、修订和位置，为长文阅读、逐项 Evidence 核对、复杂 Diff 或人工接管提供空间。「回到分栏」退回同一 focus/scroll anchor；可用宽度不足时用同主区叠层呈现 Tier 2，缩放恢复并排。 |
 
-`MatterDossierView` 是 ADR 147 规划的同一个手册内容视图，嵌入 Tier 2/3。其 Run 下钻复用现有 `TaskWorkspaceView`，按 `matterId + sessionId + followUpEpoch` 打开对应 Diff、Terminal、协同记录或结果。Pages 的 `matter_dossier` 条目解析回同一目标。Run 人工接管、关单、预览或来源访问仍由原动作准入。切层、主题、缩放、重连不改变工作事实、草稿或输入路由。保存按来源与目标的阅读和焦点锚。撤权即移除旧正文，仍可返回原入口。
+`MatterDossierView` 是 ADR 147 规划的同一个手册内容视图，嵌入 Tier 2/3。其 Run 下钻复用现有 `TaskWorkspaceView`，按 `matterId + sessionId + followUpEpoch` 打开对应 Diff、Terminal、协同记录或结果。2026-12-08 ADR 159：Diff 与结果分别读取宿主 `diff.json` 与 `report.md`。Pages 的 `matter_dossier` 条目解析回同一目标。Run 人工接管、关单、预览或来源访问仍由原动作准入。切层、主题、缩放、重连不改变工作事实、草稿或输入路由。保存按来源与目标的阅读和焦点锚。撤权即移除旧正文，仍可返回原入口。
 
 > **2026-12-07 Item #230。** 右侧「工作现场」总览与任务书详情改为同一个纯白/黑曜石浮卡，顶栏去硬框，底栏与主 Composer 同源。总览与详情之间的宽度过渡为 240ms，层级推进与退回为 220ms 的 slide + fade。见 [文末修订](#item-230-unified-panel-2026-12-07)。代码与发布验收另记。
 
@@ -258,3 +258,9 @@ Item #230（`e3528`）已批准设计稿并启动施工，代码与发布验收�
 - 底栏与主 Composer 同源。去掉整宽粗灰条按钮和旧硬框底栏。
 - 同一容器在总览与详情的目标宽度之间做 240ms 宽度过渡。层级推进与退回为 slide + fade，220ms。两条过渡都使用 D2 进场已有的 `cubic-bezier(0.2, 0.8, 0.2, 1)`，走共享动效 seam，不另造曲线。目标宽度仍遵守 D2 的 Tier 2 宽度规则。
 - 快速反向取消未完成过渡，落到最新目标宽度和层级。`prefers-reduced-motion` 取消位移、淡化和宽度补间，直接呈现终态。焦点、读位和草稿不依赖动画结束。动效不表示权限、执行或验收已经完成。
+
+<a id="adr159-revision-2026-12-08"></a>
+
+## 2026-12-08 · ADR 159：不改五个产品原语
+
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 的五个协作原语不是本节 D1 的 Bots、Chats、Pages、Routines & Skills、Vault。完成态最多展示 60 秒的规则保持，它不是 Run 心跳租约。Item #228 的工作现场总账和 Item #230 的浮卡动效保持。

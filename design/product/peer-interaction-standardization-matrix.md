@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## 2026-12-08 · ADR 159：交付卡、报告与 diff
+
+P06/P10。架构已接受，代码与像素验收未完成。右侧工作现场的任务书详情展示三段：主 Bot 短结论、可打开的 `report.md`、默认折叠的 Git 清单。`report.md` 的 Markdown 走 ADR 158 Layer 0，可执行 HTML 只走 `allow-scripts` 沙箱。`+add -del` 只来自宿主 `diff.json`。`truncated` 与 `unavailable` 必须可见。验收和同帖追改是原生按钮。不恢复输入框任务条。列表与详情继续共用 Item #230 的 `MatterDisplayState`，并增加 ADR 159 派生的 `lifecycleState` 与 `waitingOn`。 [ADR 159](../../knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md)
+
 ## 2026-12-07 · ADR 158：会话区四层渲染与内联画布
 
 P06。主会话按四层绘制，状态为 ADR 158 Accepted · Phase 1/2 实施中。Layer 0 是增量富文本，含表格水平滚动与复制、Worker 高亮、懒加载 KaTeX 与净化后的静态 Mermaid / SVG。Layer 1 的审批、提问、停止、任务书内联行和已校验的声明式卡由 Desktop、iOS、Android 原生控件绘制，键盘焦点和读屏名称落在原生控件上。Layer 2 只接受 `::peer-canvas{file title height}` 或已闭合且符合有效文档启发式的 `html` / `svg` 围栏。顶栏是 Frost v2 无硬框分段，选项为 `预览` / `源码` / `全宽`，激活项为纯色块，不新造颜色，不加硬描边外框。`全宽` 打开右侧同一画布文件。未闭合围栏保持源码或骨架。Layer 3 的 `ui://` 反向动作仍走宿主授权。Phase 2 的可见表面要先有主人签收的 1:1 交互稿。本条不表示代码或像素验收已经完成。 [ADR 158](../../knowledge/decisions/158-conversation-rendering-2-0-inline-sandbox-html-and-100x-streaming.md)

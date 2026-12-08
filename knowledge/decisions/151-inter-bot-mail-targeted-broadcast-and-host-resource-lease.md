@@ -2,7 +2,7 @@
 
 创建时间：2026-12-04
 
-最后更新：2026-12-05（ADR 152 修订 §3、§5 的产物校验来源与全局 Peer 观察衔接）
+最后更新：2026-12-08（ADR 159 复用本节 fencing 做 Run 活跃租约。邮箱、广播和防环保持。前次 2026-12-05 ADR 152）
 
 状态：Accepted。项目主人于 2026-12-04 在 Item #178（`e2573`）批准架构及默认通信权限、宿主机清场策略、实施排期。先登记 Peer-Knowledge 决策，待 `v0.1.0-rc.51` 发版后，在 `v0.1.0-rc.52` 与 [ADR 150 Phase R1](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md#d6--实施列车与既有条款承接) 并行启动 Phase B1/B2。实现、恢复和发布验收随代码候选登记。
 
@@ -287,7 +287,7 @@ sequenceDiagram
    - **三重超时防死锁**：
      1. 协商清场阶段 `draining_timeout`（默认 `90s`）：若冲突 Bot 未按期回执，Core 转为 `drain_timed_out`，解除该预留和闸门并通知申请方。申请方可继续等候下一次准入、改期或请主人决定，禁止对他人进程使用 `kill -9`；
      2. 活跃租约硬顶 `ttl_ms`（默认 `10m`，无审批上限 `15m`，系统绝对硬顶 `30m`）：单调定时器到期必定自动释放并唤醒排队任务；
-     3. 持有者活体心跳（`lease_heartbeat_ttl = 60s`）：持有者按 `30s` 间隔从仍有效的执行上下文续报。持有者退出或自末次有效心跳起 `60s` 未续报，Core 自动回收租约。
+     3. 持有者活体心跳（`lease_heartbeat_ttl = 60s`）：持有者按 `30s` 间隔从仍有效的执行上下文续报。持有者退出或自末次有效心跳起 `60s` 未续报，Core 自动回收租约。2026-12-08 ADR 159 的 `matter_run_leases` 复用同一 fencing 与 30 秒续报、60 秒超时。它只回收 Run 活跃租约和这里的 `HostResourceLease`，以及 ADR 126 第 1 类死占用。它不释放第 2 类执行 Claim，也不另设一套 60 秒时钟。
    - **Daemon 重启自愈**：`peer-core` 启动时自动执行 `bus_recover()`——已过期投递标 `expired`、未完成 `delivering` 回退为 `pending` 重投（`attempt + 1`）、持有者 Run 不复存在的孤儿租约立即释放并广播 `host.lease.released`。
 
 3. **身份与不可信数据隔离**
@@ -393,3 +393,9 @@ B1/B2 在 rc.51 发版后进入 rc.52，与 ADR 150 R1 并行。总线投递、�
 | Routine RPC 入口 | `crates/peer-core-rpc/src/routines.rs` | [`handle`](https://github.com/ly-ccx/Peer-Agent/blob/cdd6a529608364539da2c0162490ad328058b3f5/crates/peer-core-rpc/src/routines.rs#L9) |
 | Core RPC 模块装配与 unsafe 禁令 | `crates/peer-core-rpc/src/lib.rs` | [`forbid(unsafe_code)`](https://github.com/ly-ccx/Peer-Agent/blob/cdd6a529608364539da2c0162490ad328058b3f5/crates/peer-core-rpc/src/lib.rs#L1) |
 | 工作区 Rust MSRV | `Cargo.toml` | [`rust-version`](https://github.com/ly-ccx/Peer-Agent/blob/cdd6a529608364539da2c0162490ad328058b3f5/Cargo.toml#L17) |
+
+<a id="adr159-revision-2026-12-08"></a>
+
+## 2026-12-08 · ADR 159：租约复用
+
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 不改 D1–D4 与 D6–D8。邮件种类 `handoff` 仍是跨 Bot 邮件，不是 `run-brief.md`。64 KiB 信封、6 轮/60 秒防环和收件方重新审批保持。

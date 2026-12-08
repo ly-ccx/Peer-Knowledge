@@ -6,7 +6,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-07（Item #218 `e3269`，D3 对齐方案 B；2026-12-06 Item #188 `e2889`，补充 `v0.1.0-rc.53` Unix 实用收容与 Codex CLI 直聊准入；2026-12-05 补充 rc.52 Desktop 额度与用量及按日投影，ADR 152 修订 D1、R01–R06 和宿主执行回执来源，前次衔接 ADR 151）
+最后更新：2026-12-08（ADR 159 将交接包改为文件指针。前次 2026-12-07 Item #218 `e3269`，D3 对齐方案 B）
 
 状态：Accepted。项目主人于 Item #156（`e2150`）与 Item #157（`e2152`）批准方案及优先级。ADR 146–149 随 `v0.1.0-rc.51` 收尾发版后，`v0.1.0-rc.52` 优先交付 Phase R1。代码实施、数据恢复、实机互操作与发布验收随各自代码候选登记。
 
@@ -77,7 +77,7 @@ Rust 与 TS 的 `BotProfile.runtimeBinding` 为可选对象，含 `kind`、`mode
 
 旧 `profile.json` 缺字段时按 `peer` 和原角色策略解释，缺省字段序列化省略，仅读取后原文件逐字节稳定。显式未知 kind、损坏或不可用引擎返回诊断，禁止隐式改跑其他引擎。Desktop 从抽屉经 typed preload、IPC、Main application service 到 Core 完整传递 PATCH。区分省略、显式恢复默认和更新。Core 在档案锁内重读并合并，或以 revision 做比较交换，原子校验引擎、模型、强度组合；与头像、记忆、角色并发更新时保留双方数据。旧宿主无法保存时报告不可配置。
 
-2026-12-07 Item #218（`e3269`）修订本节，原单轮引擎覆盖条款由 [ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) D1、D3、D4 取代。档案绑定是新对话与缺省派单的引擎默认值。新建或空对话可选择已准入实例，Core 首个有效输入持久接收后锁定会话的引擎、实例和账号代次。同实例下按能力逐轮校验模型和强度。已开始会话跨引擎续聊经统一 Core 显式「交接上下文」新开线程，复用最多 8 KB UTF-8 的 `ContextHandoffPack` 与宿主回执。
+2026-12-07 Item #218（`e3269`）修订本节，原单轮引擎覆盖条款由 [ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) D1、D3、D4 取代。档案绑定是新对话与缺省派单的引擎默认值。新建或空对话可选择已准入实例，Core 首个有效输入持久接收后锁定会话的引擎、实例和账号代次。同实例下按能力逐轮校验模型和强度。~~已开始会话跨引擎续聊经统一 Core 显式「交接上下文」新开线程，复用最多 8 KB UTF-8 的 `ContextHandoffPack` 与宿主回执。~~ 已开始会话跨引擎续聊仍经统一 Core 显式「交接上下文」新开线程。2026-12-08 ADR 159：`ContextHandoffPack` 仍不超过 8192 字节 UTF-8，内容改为 `spec.md`、`report.md`、`diff.json`、`run-brief.md` 的相对路径与 SHA-256，并带宿主回执。
 
 每个 Run 继续冻结 `runRuntimeKind`、实例、实际 model/effort、档案修订、`accountScope` 与准入时的 `accountUsageRevision`、工作树与 run/turn/attempt 身份。历史、在途、恢复、回执、账本与任务徽标都读这份快照。Matter 跨引擎续跑另建有来源链接的 Attempt 并冻结新身份。
 
@@ -198,3 +198,9 @@ Item #188 将 R1 的 Codex CLI 真实直聊准入纳入 `v0.1.0-rc.53`，按 [D2
 | 设置分区与 Bot 抽屉的持久化入口、角色模型控件与强度选择器 | [LlmSettingsPanel.tsx L1258–1275](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/apps/desktop/renderer/src/app/components/LlmSettingsPanel.tsx#L1258-L1275) · [BotSettingsTab.tsx L88–91](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/apps/desktop/renderer/src/project-agent/drawer/BotSettingsTab.tsx#L88-L91) · [BotPolicyFields.tsx L42–55](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/apps/desktop/renderer/src/project-agent/drawer/BotPolicyFields.tsx#L42-L55) · [BotModelControls.tsx L128–153](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/apps/desktop/renderer/src/project-agent/BotModelControls.tsx#L128-L153) · [ModelPicker.tsx L306–327](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/apps/desktop/renderer/src/ui/model-picker/ModelPicker.tsx#L306-L327) |
 | 头像的外部微标与定位、已有外部产品 kind、任务行的默认执行图标 | [BotAvatar.tsx L26–34](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/apps/desktop/renderer/src/project-agent/BotAvatar.tsx#L26-L34) · [bot-list.css L722–730](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/apps/desktop/renderer/src/project-agent/styles/bot-list.css#L722-L730) · [ExecutorIcon.tsx L3–25](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/apps/desktop/renderer/src/project-agent/ExecutorIcon.tsx#L3-L25) · [BotSidebarTasks.tsx L58–66](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/apps/desktop/renderer/src/project-agent/BotSidebarTasks.tsx#L58-L66) |
 | 统计页、账号详情、既有 classic RPC 与 CLI Usage 语法提示分支 | [UsageStatsPanel.tsx L695–720](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/apps/desktop/renderer/src/settings/UsageStatsPanel.tsx#L695-L720) · [AccountUsageDetails.tsx L7–21](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/apps/desktop/renderer/src/app/components/AccountUsageDetails.tsx#L7-L21) · [server.rs L1207–1214](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/crates/peer-core-rpc/src/server.rs#L1207-L1214) · [lib.rs L238–251](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/crates/peer-cli/src/lib.rs#L238-L251) · [main.rs L105–111](https://github.com/ly-ccx/Peer-Agent/blob/694b1e4d6554d0edbe4fb8d9e31c84919947bb37/crates/peer-cli/src/main.rs#L105-L111) |
+
+<a id="adr159-revision-2026-12-08"></a>
+
+## 2026-12-08 · ADR 159：指针包
+
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 只改 D3 交接包的内容。引擎锁定、显式新线程、旧线程只读，以及用量和 Harness 准入保持。包内仍然排除密钥、旧 Grant 和隐藏推理。

@@ -2,7 +2,7 @@
 
 创建时间：2026-11-30
 
-最后更新：2026-12-07（Item #230 `e3528` 登记单一 `MatterDisplayState`、同目标去重与主 Bot 有界取消空重复草稿；前次为 2026-12-06 Item #215 与 2026-12-03 ADR 147 衔接。代码与发布验收另记）
+最后更新：2026-12-08（ADR 159 修订 D1、D2、D6：SQLite 仍是身份真源，无损正文改由宿主文件发布。前次 2026-12-07 Item #230。代码与发布验收另记）
 
 状态：Accepted（2026-11-30 项目主人拍板。架构与体验约束生效，Phase 2A/2B 已合入开发线，发布验收另记。2026-12-07 Item #230 `e3528` 已批准设计稿并启动施工，代码与发布验收另记）
 
@@ -40,11 +40,11 @@
 
 Rust Core 独占 `project-runtime/matters.sqlite`（SQLite WAL），`peer-store` 持有并以 `PRAGMA user_version` 管理 schema。创建、编辑、状态、活动、幂等回执与出站意图在同事务提交。按 scope 单调分配 `#N`，以 `UNIQUE(scope, number)` 约束，号码永不重用。整体 `revision` 和约定 `briefRevision` 用 CAS 保持当前性。每事项以唯一 `seq` 排活动。`(scope, operationId)` 重投相同请求返回原回执，异内容拒绝；编辑冲突返回现行版本并保留草稿。
 
-按 `DATA_STORE_ENTRIES` 登记为 `device`，与 `memory-governance.sqlite`、`execution-resources.sqlite`、`bot-access.sqlite` 同类。普通便携复制排除数据库及 WAL/SHM。用户可显式导出或复制经授权和脱敏的只读 Markdown 快照。Matter 只写事务库，禁止双写和自动向用户 Git 仓库落文件。ADR 140 v2 的人可直接编辑 Markdown 是长期记忆正文真源，事务与治理状态沿各自 SQLite。
+按 `DATA_STORE_ENTRIES` 登记为 `device`，与 `memory-governance.sqlite`、`execution-resources.sqlite`、`bot-access.sqlite` 同类。普通便携复制排除数据库及 WAL/SHM。用户可显式导出或复制经授权和脱敏的只读 Markdown 快照。~~Matter 只写事务库，禁止双写和自动向用户 Git 仓库落文件。~~ 2026-12-08 ADR 159：身份、五态、CAS 与事件序仍只写事务库。无损正文由 Core 发布在宿主数据根并登记 SHA-256。仍然禁止向用户 Git 仓库自动落交接文件。ADR 140 v2 的人可直接编辑 Markdown 是长期记忆正文真源，事务与治理状态沿各自 SQLite。
 
 ### D2 · 同 Bot 逻辑独立线程与共享稳定前缀
 
-主聊天与每个 Matter 共用同一项目主 Bot 的身份、记忆、权限、队列与宿主租约。宿主按主聊天或 `matterId` 路由持久输入、活动、自然回复、唤醒与历史投影，独立取回、独立压缩。旧输入默认主聊天。Matter 内有界 `WakeEnvelope` 按宿主确认的来源匹配轮次，继承 ADR 138 的事实围栏、总预算和 Failure Hold。
+主聊天与每个 Matter 共用同一项目主 Bot 的身份、记忆、权限、队列与宿主租约。宿主按主聊天或 `matterId` 路由持久输入、活动、自然回复、唤醒与历史投影，独立取回、独立压缩。旧输入默认主聊天。Matter 内有界 `WakeEnvelope` 按宿主确认的来源匹配轮次，继承 ADR 138 的事实围栏、32 KiB 总预算和 Failure Hold。2026-12-08 ADR 159 起，尾区携带文件指针与 SHA-256，不内联被截断的正文。
 
 **Prompt-Cache 优先。** 同一已准入配置、策略和记忆版本下，主聊天与全部 Matter 回合共享字节级一致的 System Prompt 前缀（Persona + 项目规则 + ADR 140 `L7_CONTINUITY` 的 `MEMORY.md` 索引）。Matter brief、`doneMeans`、近期评论/活动、唤醒事件及其索引放在独立线程首条上下文块或当轮尾区。发送前复核当前准入及记忆撤销代次。缓存收益用 Provider 实际计量。
 
@@ -183,3 +183,9 @@ Item #230（`e3528`）已批准设计稿并启动施工，代码与发布验收�
 请求还要附带非空 `reason`。`reason` 写入取消活动，供审计。任一条件不成立就拒绝，并且不改变状态。
 
 取消仍走既有取消交易，不新开写工具，原活动保留。已经启动过 Run，或带有外部副作用、资源 Claim、未决用户决定的任务书，取消权仍只在用户或既有授权策略。未知执行效果沿 [ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md) 与 [ADR 127](./127-unknown-outcome-reconciliation-and-delegated-resolution.md)，不能靠这条路径抹掉。
+
+<a id="adr159-revision-2026-12-08"></a>
+
+## 2026-12-08 · ADR 159：双层真源与五个协作原语
+
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 修订 D1、D2、D6。D6 的 `create_matter`、`update_matter`、`comment_matter`、`dispatch_matter_run` 在新路径由五个协作原语取代，旧名保留为兼容适配层，并继续执行 Item #230 的同目标去重与空草稿取消。D3 的串行和 1 写 + 1 冻结审阅、D4 的原生 Needs You、D5 的不批量回填保持。存储五态不新增 CHECK 值。统一 6 态 `lifecycleState` 由 Core 派生。
