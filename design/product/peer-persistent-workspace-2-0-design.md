@@ -2,11 +2,11 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-03（登记 Browser Use 2.0）
+最后更新：2026-12-08（ADR 159 不改五个产品原语。协同记录改读 `matter_events` 与文件指针。前次 2026-12-03 登记 Browser Use 2.0）
 
 状态：Item #150 `e2073` 批准立项。本页给出 RC.51 双宿主实施标尺。实现与实机验收待登记。
 
-看同事现在在做什么，进入同一条对话，下钻当前工作，回到原位置。用户选择观察深度。Bots、Chats、Pages、Routines & Skills、Vault 共用导航。决定和动作用 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 的事实与权限。Matter 正文、输入和逐项核对沿用 [Matter 2.0 设计](./peer-matter-dossier-2-0-design.md)，全局身份和连接入口沿用 [全局 Bot 设计](./peer-global-bot-design.md)。遵守 [Frost v2](../visual/peer-frost-2-design-system.md)、[产品体验](../../knowledge/specifications/peer-product-experience-standard.md)、[人机交互](../../knowledge/specifications/peer-human-agent-interaction-contract.md)、[动效](../../knowledge/specifications/motion-system.md)和[过渡](../../knowledge/specifications/transition-system.md)。
+看同事现在在做什么，进入同一条对话，下钻当前工作，回到原位置。用户选择观察深度。Bots、Chats、Pages、Routines & Skills、Vault 共用导航。这五个产品原语不改名。ADR 159 的五个协作原语只描述任务书上的派发、阅读、回帖、交卷和收口。决定和动作用 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 的事实与权限。Matter 正文、输入和逐项核对沿用 [Matter 2.0 设计](./peer-matter-dossier-2-0-design.md)，全局身份和连接入口沿用 [全局 Bot 设计](./peer-global-bot-design.md)。遵守 [Frost v2](../visual/peer-frost-2-design-system.md)、[产品体验](../../knowledge/specifications/peer-product-experience-standard.md)、[人机交互](../../knowledge/specifications/peer-human-agent-interaction-contract.md)、[动效](../../knowledge/specifications/motion-system.md)和[过渡](../../knowledge/specifications/transition-system.md)。
 
 ## 1 · Paper 与 Obsidian 标尺
 

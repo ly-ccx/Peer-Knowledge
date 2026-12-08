@@ -2,7 +2,7 @@
 
 创建时间：2026-12-06
 
-最后更新：2026-12-07（Item #194 Wave B2.5 细化 D3 宿主分发；Item #218 `e3269`，D4 对齐方案 B）
+最后更新：2026-12-08（ADR 159 将对话行的交接包改为文件指针。前次 2026-12-07 Item #194 与 Item #218）
 
 状态：Accepted。项目主人于 2026-12-06 在 Item #191（`e2906`）批准 M1–M5 全局定案。本篇登记 D1–D5、M4 原生双端 Beta 与 M5 正式上架。实现、真机与发布验收随实际候选登记。
 
@@ -64,7 +64,7 @@
 | 主 Tab | 内容与动作 |
 |---|---|
 | 同事 | 切换单台或全部宿主机，显示待拍板条、总管战报、无边框置顶小猫宫格与 Bot/群聊进度列表。群聊复用三猫叠头像，显示 9 px 状态点、宿主机标识与外部引擎角标。无待办时隐藏待拍板条。长按排序或取消置顶，按住语音可指定 Bot 与 Runtime 派发。 |
-| 对话 | 按 Bot 或群继续聊天，呈现流式消息、折叠工具轨迹和真实产物卡。新建或空对话可从引擎胶囊选择已准入实例，首个有效输入持久接收后会话锁定引擎。跨引擎续聊拉起原生「交接上下文」BottomSheet，由宿主执行 [ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) D4 的 Core 预览与提交，复用最多 8 KB UTF-8 的 `ContextHandoffPack`，按宿主回执打开同一 Bot 下的新线程。工作现场以半屏/全屏原生 BottomSheet 呈现 Matter、产物、Diff 和 Routines。运行中常驻 500 ms 远程 Stop。 |
+| 对话 | 按 Bot 或群继续聊天，呈现流式消息、折叠工具轨迹和真实产物卡。新建或空对话可从引擎胶囊选择已准入实例，首个有效输入持久接收后会话锁定引擎。跨引擎续聊拉起原生「交接上下文」BottomSheet，由宿主执行 [ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) D4 的 Core 预览与提交。~~复用最多 8 KB UTF-8 的 `ContextHandoffPack`，按宿主回执打开同一 Bot 下的新线程。~~ 2026-12-08 ADR 159：包仍不超过 8192 字节 UTF-8，只含文件指针与 SHA-256，按宿主回执打开同一 Bot 下的新线程。工作现场以半屏/全屏原生 BottomSheet 呈现 Matter、产物、Diff 和 Routines。运行中常驻 500 ms 远程 Stop。 |
 | 审批 | 多宿主机统一收件箱，按待处理、提问与已完成查看。显示命令、路径、影响范围及实际 Runtime，收到其他端的处理回执后归档。 |
 | 宿主机与引擎 | 连接通道、延迟、CPU、RSS 和受管进程，支持释放空闲 CLI 进程。平权展示每台宿主机的引擎、版本与认证态，以及同源多币种额度、订阅参考与可展开用量。入口含扫码配对、已绑定设备、外观与安全锁。 |
 
@@ -88,3 +88,9 @@
 |---|---|
 | M4 · `rc.56` 原生双端 Beta | Wave 1 抽取共享 Rust、UniFFI 和宿主远程接入，交付 Desktop/CLI 扫码配对与 LAN/Tailscale 等直连。Wave 2 并行交付 iOS TestFlight、Android 直装 APK / Internal Testing，完成四个主 Tab、切引擎、工作现场 Sheet、生物识别审批、原生 Diff、宿主机一览及真实 Stop。 |
 | M5 · `rc.57+` 原生双端正式上架 | 正式提供可托管/自托管 `peer-relay`、APNs/FCM E2EE 离线推送与无 GMS 直连、iOS 灵动岛 / Live Activities / WidgetKit / Action Button、Android Live Updates / Glance / 语音磁贴。Coach 复盘、OS 内核沙箱（#158）、Computer Use（#155）沿各自决策验收。中继密文、推送内存及长期压测有界均须有实测回执。 |
+
+<a id="adr159-revision-2026-12-08"></a>
+
+## 2026-12-08 · ADR 159：移动端读同一投影
+
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 修订对话行的交接包。Matter 半屏继续原生绘制，并读取同一 `lifecycleState`、文件指针和 SHA-256。原生壳、零信任远程和真机门禁保持。

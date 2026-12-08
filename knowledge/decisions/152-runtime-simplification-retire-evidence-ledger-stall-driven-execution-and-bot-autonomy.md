@@ -2,7 +2,7 @@
 
 创建时间：2026-12-05
 
-最后更新：2026-12-07（D2 护栏 4 对齐 ADR 126：空未知且无活句柄的 legacy / unproven 死占用由宿主自收口，不另设 `user_panel` 默认门）
+最后更新：2026-12-08（ADR 159 确认相同调用指纹取代问答轮次硬顶，压缩保留文件指针。D1 与护栏 4 保持。前次 2026-12-07）
 
 状态：Accepted。项目主人于 2026-12-05 在 Item #181（`e2738`，方案 B）批准退役全局 Evidence 账本，并在 Item #182（`e2745`）批准框架核心可用性改进。D1–D5 纳入 `v0.1.0-rc.52`。代码实施、存量恢复和发布验收随实际候选登记。
 
@@ -39,7 +39,7 @@ Peer-Agent 源码基线固定为 `PeerAgent/rc-52-train @ fa9fd91bd8f0f4949ce1d5
 | 护栏 | 宿主契约 |
 |---|---|
 | 1 · 停滞与死循环检测 | 各驱动消费同一宿主进展策略。按 Run/attempt 记录有界窗口，规范化 `(tool, canonical_args)`，比对实际返回对象身份、结果或错误指纹。读取新文件、产生可验证的代码变更或推进真实状态可续跑。连续相同调用且相同错误或结果（例如 3 次），或同类失败且连续多轮零有效进展（例如 5 轮），先给一次结构化软提醒，引导转换方法或基于现有结果收尾。提醒后仍无进展，以 `execution_stalled` 终止出问题的执行分支，持久记录卡点、最后进展和可核对的执行身份，并向用户或父 Bot 如实报告。随机 ID、时间、重启、换叙述、换执行者和重复结果不重置窗口。 |
-| 2 · 自动无损上下文压缩 | 沿用并完善上下文容量 **85%** 阈值的自动压缩，在长链路中可反复触发。摘要与窗口管理保持用户意图、未决事项、当前目标版本、Grant、已结算工具配对及可续接引用。原始会话记录和真实用量保持可读。撤销或禁止发送的内容不得因压缩重新取得准入。 |
+| 2 · 自动无损上下文压缩 | 沿用并完善上下文容量 **85%** 阈值的自动压缩，在长链路中可反复触发。摘要与窗口管理保持用户意图、未决事项、当前目标版本、Grant、已结算工具配对及可续接引用。2026-12-08 ADR 159：压缩保留 `spec.md`、`report.md`、`diff.json`、`run-brief.md` 的路径与 SHA-256，不把整份任务书压进摘要。原始会话记录和真实用量保持可读。撤销或禁止发送的内容不得因压缩重新取得准入。 |
 | 3 · 用户花费主权与无人值守保险丝 | 用户显式配置的月度/单次 Spend Budget 和上游 Provider 限额严格执行。无人值守的 Routine/Wake 叠加宽松的墙钟保险丝，以单次 30 分钟为实施参考。墙钟到限走原超时、停稳及结果对账，用户交互回合不套用该后台时限。没有显式预算时继续记真实用量，未知用量仍按原预算准入契约处理。 |
 | 4 · 真实物理和安全边界 | 权限审批、单条 Shell 超时、子任务递归深度上限和 ADR 151 同一关联线程 60 秒内同一对 Bot 往返超过 6 轮的熔断均保持。用户 Stop 优先，正常等待输入、审批、队列或推进中的子任务沿各自既有生命周期，排除于执行空转判断。效果未知继续按 [ADR 126](126-execution-resource-claim-closure-and-unknown-retention.md) / [ADR 127](127-unknown-outcome-reconciliation-and-delegated-resolution.md) 对账。无活句柄且 `unknownCalls` 为空的 legacy / unproven 僵尸占用由宿主自收口，不另设 `user_panel` 默认门；含未知副作用或无法排除活句柄的占用才走受控闭包。`auto` 重放仍禁止。 |
 
@@ -121,3 +121,9 @@ rc.52 先迁移宿主结算读写者并绑定各依赖面的回归，再停用�
 | D4 · 技术文本误杀、当前列表摘要与总线列表 | [global_tools.rs L455–491](https://github.com/ly-ccx/Peer-Agent/blob/fa9fd91bd8f0f4949ce1d5a13e8e6f665ebe1927/crates/peer-project-agent/src/runner/global_tools.rs#L455-L491) · [global_tools.rs L546–626](https://github.com/ly-ccx/Peer-Agent/blob/fa9fd91bd8f0f4949ce1d5a13e8e6f665ebe1927/crates/peer-project-agent/src/runner/global_tools.rs#L546-L626) · [tools.rs L91–104](https://github.com/ly-ccx/Peer-Agent/blob/fa9fd91bd8f0f4949ce1d5a13e8e6f665ebe1927/crates/peer-project-agent/src/bot_bus/tools.rs#L91-L104) |
 | D5 · 单路文件遍历与批量 lane 重扫 | [scan.rs L176–224](https://github.com/ly-ccx/Peer-Agent/blob/fa9fd91bd8f0f4949ce1d5a13e8e6f665ebe1927/crates/peer-runtime/src/providers/file/scan.rs#L176-L224) · [scan.rs L237–251](https://github.com/ly-ccx/Peer-Agent/blob/fa9fd91bd8f0f4949ce1d5a13e8e6f665ebe1927/crates/peer-runtime/src/providers/file/scan.rs#L237-L251) · [batch.rs L233–257](https://github.com/ly-ccx/Peer-Agent/blob/fa9fd91bd8f0f4949ce1d5a13e8e6f665ebe1927/crates/peer-runtime/src/providers/file/batch.rs#L233-L257) |
 | D5 · Git 未绑定诊断与 Desktop 模糊样式接缝 | [git_read.rs L219–231](https://github.com/ly-ccx/Peer-Agent/blob/fa9fd91bd8f0f4949ce1d5a13e8e6f665ebe1927/crates/peer-runtime/src/git_read.rs#L219-L231) · [task-artifact-preview-overlay.css L23–34](https://github.com/ly-ccx/Peer-Agent/blob/fa9fd91bd8f0f4949ce1d5a13e8e6f665ebe1927/apps/desktop/renderer/src/styles/task-artifact-preview-overlay.css#L23-L34) · [task-artifact-preview-overlay.css L92–102](https://github.com/ly-ccx/Peer-Agent/blob/fa9fd91bd8f0f4949ce1d5a13e8e6f665ebe1927/apps/desktop/renderer/src/styles/task-artifact-preview-overlay.css#L92-L102) |
+
+<a id="adr159-revision-2026-12-08"></a>
+
+## 2026-12-08 · ADR 159：停滞取代轮次硬顶
+
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 用本节护栏 1 取代 ADR 143 D4 的 `MAX_PARENT_QA_ROUNDS`。护栏 4、D1 的无全局 Evidence 账本，以及 D3–D5 保持。`report.md` 本身不是证据。

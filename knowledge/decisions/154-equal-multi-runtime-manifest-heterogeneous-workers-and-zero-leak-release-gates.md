@@ -2,7 +2,7 @@
 
 创建时间：2026-12-06
 
-最后更新：2026-12-07（Item #218 `e3269`，方案 B 与 P0 修复，纳入 `v0.1.0-rc.54`）
+最后更新：2026-12-08（ADR 159 修订 D4 交接包与 MCP 工具。Gate 1–5 不改号。前次 2026-12-07 Item #218）
 
 状态：Accepted。项目主人于 2026-12-06 在 Item #191（`e2906`）批准 M1–M5 全局定案。本篇登记 D1–D6 与 M1–M3，[ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) 承接 M4–M5。实现、存量恢复、实机与发布验收随实际候选登记。
 
@@ -79,8 +79,8 @@ Rust Core 在 `<data_home>/runtime-instances.json` 保存实例（默认数据�
 2. **执行与核验。** `SessionSupervisor` 统一冻结身份与实际仓库基线，按 [ADR 144](144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 建独立 Git Worktree 并取得写范围 Claim，复核宿主机租约。外部驱动的文本、工具进展及审批经同一 `WorkerEvent` 进入 [Matter 2.0](147-unified-matter-dossier-default-intake-and-verified-closure.md)，执行器标识来自冻结的 `runRuntimeKind`。独立 Verifier 使用实际 diff、定向测试及宿主结算事实逐项核验，退出码、自述和候选产物只供核对。真实用量按 `bot_id + matter_id + runtime_instance_id`、Run/attempt 与账号归因到 `UsageLedger`，保留原币种、来源与费用性质，订阅参考、预算和厂商实账分别呈现。经网关及驱动重复观察同一调用须可证去重。进展、显式预算、权限和停滞决定执行边界，禁对子 Agent 设置累计回合、步数或工具调用硬顶。
 3. **显式交接上下文。** 跨引擎续聊统一经版本化 Core RPC `project.conversation.handoff.preview` 和 `project.conversation.handoff.commit`。预览核验来源读取权限、来源修订与目标准入，列出会携带及省略的信息。提交携带幂等 `operationId` 与待核对的来源/目标修订，重新核对权限、旧进程树和已派发动作已停稳且无 `unknown_outcome`，目标首次执行前持久记录结果并返回宿主回执。成功后在同一 Bot 下新开线程，持久化可双向访问的来源链接，原线程保留完整记录并转为只读。Matter 跨引擎续跑在同一 Matter 下创建重新准入、重新 Claim 的 Attempt，并保留旧 Attempt 的执行事实。断连后按 `operationId` 查询或重放同一提交；未知效果保持原身份、Claim 和 Worktree，按 [ADR 126](126-execution-resource-claim-closure-and-unknown-retention.md) / [ADR 127](127-unknown-outcome-reconciliation-and-delegated-resolution.md) 对账。
 
-   Core 将获准的 `currentGoal`、`decisions`、`touchedFiles`（工作区相对引用与实际 revision）、`recentTurnsSummary`、`openQuestions` 序列化为最多 8 KB UTF-8 的 `ContextHandoffPack`，标明来源和截断情况。目标首轮将包作为带来源的上下文，沿当前权限重读项目规则与记忆。包排除密钥、凭据、旧 Grant、审批票、隐藏推理、原生工具/会话快照和未获准内容。回执展示真实目标线程及其来源，后台结果保留当前焦点、草稿和阅读位置。
-4. **受控反哺。** `PeerControlMcpServer` 仅为支持 MCP 的受管实例按需挂载，按 Bot、回合、能力上限与资源范围裁剪 `memory_read/propose`、`matter_update`、`inter_bot_mail`、`browser_use`、`routine_manage`；外部 Agent 可获准协作、读有限状态或调用宿主能力。所有动作走各自的 Core 权限、准入和验收入口。按 [ADR 140](140-bot-layered-readable-memory-and-long-term-governance.md) 隔离外部进程、网页、工具输出和同伴正文来源，禁止外部内容改写 `SOUL.md`、自动进入长期记忆、自批权限或绕过 Vault。撤权立即撤去相应能力。
+   ~~Core 将获准的 `currentGoal`、`decisions`、`touchedFiles`（工作区相对引用与实际 revision）、`recentTurnsSummary`、`openQuestions` 序列化为最多 8 KB UTF-8 的 `ContextHandoffPack`，标明来源和截断情况。~~ 2026-12-08 ADR 159：Core 把 `spec.md`、`report.md`、`diff.json`、`run-brief.md` 的安全相对路径与 SHA-256 序列化为最多 8192 字节 UTF-8 的 `ContextHandoffPack`。目标首轮将包作为带来源的上下文，沿当前权限按哈希读回文件，并重读项目规则与记忆。包排除密钥、凭据、旧 Grant、审批票、隐藏推理、原生工具/会话快照、未获准内容和文件正文。回执展示真实目标线程及其来源，后台结果保留当前焦点、草稿和阅读位置。
+4. **受控反哺。** `PeerControlMcpServer` 仅为支持 MCP 的受管实例按需挂载，按 Bot、回合、能力上限与资源范围裁剪 `memory_read/propose`、`matter_update`、`inter_bot_mail`、`browser_use`、`routine_manage`。2026-12-08 ADR 159 另增 `matter_read`、`matter_post`、`matter_submit`。`matter_id` 与 `run_id` 由宿主绑定，不接受工具参数改写。外部 Agent 可获准协作、读有限状态或调用宿主能力。所有动作走各自的 Core 权限、准入和验收入口。按 [ADR 140](140-bot-layered-readable-memory-and-long-term-governance.md) 隔离外部进程、网页、工具输出和同伴正文来源，禁止外部内容改写 `SOUL.md`、自动进入长期记忆、自批权限或绕过 Vault。撤权立即撤去相应能力。
 
 ## D5 · 全驱动权限透传与三按钮审批桥
 
@@ -116,3 +116,9 @@ Rust Core 在 `<data_home>/runtime-instances.json` 保存实例（默认数据�
 | M3 · `rc.55` | 交付异构 Worker、Matter 跨引擎接棒、`PeerControlMcpServer` 和 `LoopbackGatewayBridge` 闭环。在隔离 Worktree 实证派单→独立 Verifier→多币种账本，实测切换后续写及撤权，审计子进程环境零明文 Key。旧 Classic Shell 退役（#187）及 [ADR 113](113-checkpoint-content-addressed-storage-and-retention.md) 磁盘治理沿各自候选验收。 |
 
 Computer Use（#155）、OS 级沙箱（#158）及后续 Hooks 按各自 ADR 实施。各阶段保留实际候选 SHA/文件树、平台、驱动和 wire 版本、数据夹具及版本、检查输出、阈值、截图和恢复证据，沿 ADR 150 的候选回执要求登记。
+
+<a id="adr159-revision-2026-12-08"></a>
+
+## 2026-12-08 · ADR 159：交接包与控制面
+
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 修订 D4 第 3、4 点。预览/提交 RPC、`operationId`、停稳后才提交、新线程、旧线程只读和新 Attempt 重新 Claim 保持。D6 的 Gate 1–5 编号、含义和通过标准不变。60 分钟空闲回收与 Gate 3 的 60 秒热空闲不是 Run 心跳租约。

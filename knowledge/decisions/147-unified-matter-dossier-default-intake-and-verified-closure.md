@@ -4,7 +4,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-07（Item #230 `e3528` 登记单一 `MatterDisplayState`、同目标 `create_matter` 去重，以及主 Bot 有界取消未启动零 Run 空重复草稿；前次为 Item #228 方案 B。代码与发布验收另记）
+最后更新：2026-12-08（ADR 159 修订立单工具与报告载体。四阶段关闭和 `MATTER_REQUIRED` 保持。前次 2026-12-07 Item #230。代码与发布验收另记）
 
 状态：Accepted（项目主人在 Item #148 `e2040` 批准方案 B、D1–D7 与 `v0.1.0-rc.51` 三期计划。代码实现、候选验收与发布另行登记。2026-12-07 Item #230 `e3528` 已批准设计稿并启动施工，代码与发布验收另记）
 
@@ -21,7 +21,7 @@
 | 当前受准意图 | 主 Bot 路径 |
 |---|---|
 | 直接答复、顺手只读查阅，或者无需独立验收和后续推进的单轮短直做 | 留在主聊天。直接工具、审批及 Evidence 归原回合，工作现场无新增任务行或计数。 |
-| 用户明确要求立项跟进，或主 Bot 判定需要独立可验交付、跨回合推进、委派子 Agent 中任一项 | 先复用已确认目标的 Matter，缺少时先 `create_matter`；如需子 Agent，随后按创建回执 `dispatch_matter_run`。同一目标一个 Matter，区分任务目标含混与多个真实独立目标；既有回合只有一个冻结写目标，多个独立目标分回合各自准入。 |
+| 用户明确要求立项跟进，或主 Bot 判定需要独立可验交付、跨回合推进、委派子 Agent 中任一项 | 先复用已确认目标的 Matter。~~缺少时先 `create_matter`；如需子 Agent，随后按创建回执 `dispatch_matter_run`。~~ 2026-12-08 ADR 159：新路径由 `matter_dispatch` 在一个事务里发布完整 `spec.md` 并创建 Run。旧工具名保留为适配层。同一目标一个 Matter。 |
 | 用户明确要求为主 Bot 自己完成的工作留档 | 仍先立单，运行期间可为 0 Run。D2 以该 Matter 线程内的宿主 Direct Tool Evidence 形成交付。主聊天的既有工具结果可作为追溯上下文，单内真实核查须产生新 Evidence。 |
 | 已确认在既有 Matter 续作、纠偏或追加审阅 | 用原 `matterId`。以当前 `revision` 派发，续同会话附 `sessionId + expectedEpoch`，新会话通过可信 Run 绑定入单；轮内回答或纠偏沿既有协调与控制工具。 |
 | 明确提出无需立单，或兼容及已接受的非 Matter 低层入口 | 按原授权使用 `spawn_session`。显式「无需立单」与同一目标的立单请求冲突时请用户澄清。普通兼容 Session 保持原有结算和历史身份。 |
@@ -89,7 +89,7 @@ System Context 的通用角色指令及 Runner 最后工具轮提醒明确改为
 
 Desktop 左栏 Bot 任务树、右侧工作现场及其「历史」、~~主聊天 Touch Bar「进行中／历史任务」、~~系统及产品通知、交付轻卡，与 TUI 对应入口统一消费 Core 的权威 owner。经确认存在 `matterId` 时主入口统一打开 `MatterDetailView` 或 `FrostPage::Matter`，可附 decision/activity 锚点。计数及分页先按 Matter 汇总，普通 Session 保留其真实唯一身份。已知绑定的行在详情暂不可读时显示失败/重试，禁止回退打开裸会话或暴露已撤权内容。审批通知仍回到原宿主审批门，经任务手册定位只改变导航。已公开的无主旧 Session 按原身份只读回看。兼容入口中新产生的显式无单执行仍可通过其原合法运行时和审批入口处理。 [Desktop 侧栏](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/BotSidebarTasks.tsx#L22-L65) · [工作现场](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/conversation/BotWorkPanel.tsx#L39) · [Touch Bar](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/conversation/TouchBarTray.tsx#L45-L110) · [Matter 详情](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/matter/MatterDetailView.tsx#L80-L141) · [TUI 入口模型](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/crates/peer-tui/src/frost/mod.rs#L28-L49)
 
-只有手册顶部和活动行的 Run 胶囊等显式下钻使用完整 `(matterId,sessionId,followUpEpoch)` 打开 `TaskWorkspaceView` 或对应 TUI Run 子页，面包屑 `Bot > 任务书 #N > 子 Agent #k`。工具流、终端记录、Scope、工作计划、Worktree 和 Evidence 保有原权限。epoch 不匹配的旧轮显示原可证只读详情，原记录缺失则解释原因。退回手册恢复该胶囊的焦点及阅读锚。若胶囊撤权，回到当前可访问的标题或行。两处底部输入均标明收件人是主 Bot 的当前独立任务书线程。Run 身份仅作为上下文，由主 Bot 决定是否下发。 [Run 执行现场](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/task-workspace/TaskWorkspaceView.tsx#L246-L280)
+只有手册顶部和活动行的 Run 胶囊等显式下钻使用完整 `(matterId,sessionId,followUpEpoch)` 打开 `TaskWorkspaceView` 或对应 TUI Run 子页，面包屑 `Bot > 任务书 #N > 子 Agent #k`。2026-12-08 ADR 159：该视图只读打开已发布的 `report.md` 与 `diff.json`，不把模型自述当成 diff。工具流、终端记录、Scope、工作计划、Worktree 和 Evidence 保有原权限。epoch 不匹配的旧轮显示原可证只读详情，原记录缺失则解释原因。退回手册恢复该胶囊的焦点及阅读锚。若胶囊撤权，回到当前可访问的标题或行。两处底部输入均标明收件人是主 Bot 的当前独立任务书线程。Run 身份仅作为上下文，由主 Bot 决定是否下发。 [Run 执行现场](https://github.com/ly-ccx/Peer-Agent/blob/04de69985abde23221a5cd74eab5acede5dab7eb/apps/desktop/renderer/src/project-agent/task-workspace/TaskWorkspaceView.tsx#L246-L280)
 
 ## D5 · 可点击的类型化交付物
 
@@ -217,3 +217,9 @@ Item #230（`e3528`）已批准设计稿并启动施工，代码与发布验收�
 请求还要附带非空 `reason`。`reason` 写入取消活动，供审计。任一条件不成立就拒绝，并且不改变状态。
 
 取消仍走既有取消交易，不新开写工具，原活动保留。已经启动过 Run，或带有外部副作用、资源 Claim、未决用户决定的任务书，取消权仍只在用户或既有授权策略。这条路径不能完成 D2 的交付，也不能把未知执行效果写成已取消。未知执行效果沿 [ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md) 与 [ADR 127](./127-unknown-outcome-reconciliation-and-delegated-resolution.md)。
+
+<a id="adr159-revision-2026-12-08"></a>
+
+## 2026-12-08 · ADR 159：报告不是验收
+
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 修订 D1 的工具名、D2 的候选载体、D3 的协同活动来源和 D4 的下钻文件。`report.md` 是候选叙述，单独存在不能把标准写成 `met`，也不能跳过四阶段。文书缺漏进入 `in_review` 或返回可恢复错误，不把 Worker 判成失败。`DELIVERY_CRITERION_UNVERIFIED`、标准上限 1..8，以及关单不 merge、不 push、不删 Worktree，全部保持。短直做仍留主聊天。

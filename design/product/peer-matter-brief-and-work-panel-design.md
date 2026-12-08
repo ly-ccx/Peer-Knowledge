@@ -2,7 +2,7 @@
 
 创建时间：2026-11-30
 
-最后更新：2026-12-03（登记 ADR 147 与 Matter 2.0 接续。2026-12-02 工作树安全与分期对齐 ADR 144，Item #126 统一工作现场清单。2026-12-01 同步 Phase 2B 实施与专项验证）
+最后更新：2026-12-08（ADR 159 修订宿主文件与协作原语。前次 2026-12-03 登记 ADR 147）
 
 状态：项目主人于 `e1614` 接受统一工作现场设计，待 Peer-Agent 实施与候选验收。Phase 2A/2B 的既有实现已合入开发线 `fdeb9e6a097c91716f476eff71c0f4dec3c2ec63`。[ADR 141 修订增补](../../knowledge/decisions/141-bot-matter-brief-work-panel-and-thread-architecture.md#unified-work-panel-2026-12-02) · [Peer-Agent PR #411](https://github.com/ly-ccx/Peer-Agent/pull/411)
 
@@ -97,9 +97,9 @@ Matter 详情分为三段。
 
 | 产品行为 | 工程承载 |
 |---|---|
-| 稳定编号、活动和可读导出 | Rust Core 独占 SQLite WAL `project-runtime/matters.sqlite`，由 `peer-store` 持有，`PRAGMA user_version` 管 schema。单调 `#N`、`UNIQUE(scope, number)`、CAS `revision` / `briefRevision`、有序 `seq`、幂等 `operationId` 与事务 outbox 同源。按 `DATA_STORE_ENTRIES` 登记为 `device`，与 `memory-governance.sqlite`、`execution-resources.sqlite`、`bot-access.sqlite` 同类，普通便携复制排除库和 WAL/SHM。用户显式导出或复制脱敏只读 Markdown，禁止双写或向用户 Git 仓自动写文件。ADR 140 v2 的长期记忆正文使用可直接编辑的 Markdown 真源。 |
+| 稳定编号、活动和可读导出 | Rust Core 独占 SQLite WAL `project-runtime/matters.sqlite`，由 `peer-store` 持有，`PRAGMA user_version` 管 schema。单调 `#N`、`UNIQUE(scope, number)`、CAS `revision` / `briefRevision`、有序 `seq`、幂等 `operationId` 与事务 outbox 同源。按 `DATA_STORE_ENTRIES` 登记为 `device`，与 `memory-governance.sqlite`、`execution-resources.sqlite`、`bot-access.sqlite` 同类，普通便携复制排除库和 WAL/SHM。用户显式导出或复制脱敏只读 Markdown。~~禁止双写或向用户 Git 仓自动写文件。~~ 2026-12-08 ADR 159：身份仍只在 SQLite。`spec.md` 等正文由宿主写在数据根。仍然禁止自动写入用户 Git 仓。ADR 140 v2 的长期记忆正文使用可直接编辑的 Markdown 真源。 |
 | 同 Bot 内的独立事项讨论 | 单一主 Bot 共享身份、记忆、权限、统一队列与租约。Prompt-Cache 优先，同一已准入配置、策略及记忆版本下主聊天和全部 Matter 回合共享字节级一致的 System Prompt 前缀（Persona + 项目规则 + ADR 140 `L7_CONTINUITY` 的 `MEMORY.md` 索引）。动态 brief、完成标准和近期活动仅在独立线程首条块或尾区。并行事项可见一行有界活跃目录，或用只读 `list_matters` / `read_matter`。写入绑定当前回合宿主授予的单一目标，冻结 `(botScope, matterId, sourceRef, revision)`。自然回复、`NO_REPLY`、有界唤醒及 Failure Hold 沿 [ADR 138](../../knowledge/decisions/138-project-bot-unified-scheduling-followup-and-natural-reply.md)。 |
-| 调度和跟进 | 四个原子写工具 `create_matter`、`update_matter`（brief、`doneMeans`、状态、`needs-you` 问题）、`comment_matter` 和 `dispatch_matter_run`。同 Worker 续作用 `message_session`，新任务用 `spawn_session`。派发、等待、停止、核验和交付分别看宿主回执。 |
+| 调度和跟进 | ~~四个原子写工具 `create_matter`、`update_matter`（brief、`doneMeans`、状态、`needs-you` 问题）、`comment_matter` 和 `dispatch_matter_run`。同 Worker 续作用 `message_session`，新任务用 `spawn_session`。~~ 2026-12-08 ADR 159：新路径使用五个协作原语。旧名保留为适配层。派发、等待、停止、核验和交付分别看宿主回执。 |
 | 工作树安全 | 无独立 worktree 时，单事项写 Run 严格串行，写完再串行审阅/补测。只允许完全不碰变动文件及相关共享活工作树状态的纯调研并行。有宿主核实的隔离时，最多 1 写 + 1 只读审阅/补测。只读针对冻结提交，需检出或跑测试时用独立 worktree。绑定、阻塞及阶段诊断按 [ADR 144](../../knowledge/decisions/144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 投影。单 Matter 多写须另经独立 Accepted ADR。全部服从 Bot/宿主全局配额与同写目标互斥。 |
 | 历史与自动来源 | 普通委派直接进入统一视图，原记录和回执可读。存量按原身份显示，`adopt_legacy_session` 保留后台和 CLI 兼容用途。Automation / Objective Watch 自动建单默认关闭，Phase 3 按单条规则开关，按 `(scope, sourceDefinitionId, sourceEventId)` 去重并设冷却窗口，默认追加给同类未关闭事项。来源、时间和回链可查看。 |
 | 跨端使用与记忆 | Desktop、Native CLI 与 TUI 共用 `peer-core-rpc` 的 `project.matter.*`。Native CLI 保留 `peer bots matter list/show/comment`，TUI 2.0 从 `F4` 或 `F6` 进入同一个工作现场，Enter 进入选中项详情或原决策交互。交付的已验证结论与架构裁决经 Channel B 与 Read-Before-Write 准入长期记忆，保留原信任级别。G09 硬擦除同步墓碑化 Matter 引用并脱敏受管正文与派生。[ADR 140 v2](../../knowledge/decisions/140-bot-layered-readable-memory-and-long-term-governance.md) |

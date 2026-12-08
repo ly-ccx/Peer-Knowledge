@@ -2,7 +2,7 @@
 
 创建时间：2026-11-30
 
-最后更新：2026-12-03（增补与 ADR 147 的衔接）
+最后更新：2026-12-08（ADR 159 修订 §2、D1、D4、D6：外部引擎使用同一协作原语，废止长度上限与问答轮次硬顶。D2、D3、D5 保持）
 
 状态：Accepted（2026-11-30 项目主人正式接受 D1–D7，批准待当前 RC.47 发版完成后按 Phase 1–3 分期实施；实现、合流与发布验收另记）
 
@@ -31,7 +31,7 @@
 
 ## 2. 决策范围与权威
 
-适用首期为使用 Peer 原生运行时的 Delegated Worker 及其直属项目主 Bot，包括已绑定 Matter Run 的 Worker。外部 CLI 执行器须经自身能力准入另行实现。主 Bot 持有协调判断，Rust Core 校验作用域、版本、权限、资源、预算并记录提交事实。Worker 的方法选择仍由原执行约定管理。派辅助任务沿现有 `spawn_session`、mandate、资源 claim 与工作树隔离；受保护的文件、工具和外部副作用沿原执行链。 [ADR 91](./91-project-bot-autonomous-coordination.md) · [ADR 135](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md) · [ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md)
+适用首期为使用 Peer 原生运行时的 Delegated Worker 及其直属项目主 Bot，包括已绑定 Matter Run 的 Worker。~~外部 CLI 执行器须经自身能力准入另行实现。~~ 2026-12-08 ADR 159：已准入的外部 CLI/ACP 与内置引擎使用同一套协作原语。能力准入、沙箱和审批仍按原引擎契约。主 Bot 持有协调判断，Rust Core 校验作用域、版本、权限、资源、预算并记录提交事实。Worker 的方法选择仍由原执行约定管理。派辅助任务沿现有 `spawn_session`、mandate、资源 claim 与工作树隔离；受保护的文件、工具和外部副作用沿原执行链。 [ADR 91](./91-project-bot-autonomous-coordination.md) · [ADR 135](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md) · [ADR 141](./141-bot-matter-brief-work-panel-and-thread-architecture.md)
 
 `peer-runtime` 接住能力和安全边界，`peer-project-agent` 的 Supervisor 负责协调转换，`peer-store` 负责唯一写入。沿 coordination-v2 日志维护监督事实，`agentMessages` 记录消息，`agentRequests` 记录问题归属和决策回执，`agentCommands` 记录受检控制与效果。Conversation 持有原生消息及检查点，GoalPlan 持有执行事实，Matter 持有自身状态与活动引用。派生索引仅供读取。 [ADR 104-progressive](./104-progressive-interaction-and-coordination-storage.md) · [ADR 111](./111-project-agent-duplex-supervision-and-continuity.md) · [终局 ADR 133](./133-unified-rust-core-and-dual-host-architecture.md)
 
@@ -45,7 +45,7 @@
 |---|---|---|
 | `notify_parent`（`local.interaction.notify_parent`，`riskLevel: "L0_inert"`） | `kind`、`summary` | 必填。 `kind` 为 `progress / advisory_blocker / escalation_notice`。 `summary` 单行，1–300 字符。 |
 | 同上 | `detail?`、`needsParentAction?` | `detail` 最多 2,000 字符。布尔值缺省为 `false`；`true` 提示希望尽快 steer 或分派辅助任务，唤醒优先级仍按 `kind`。 |
-| `request_parent_input`（`local.interaction.request_parent_input`） | `question`、`kind?` | `question` 必填，1–1,000 字符，保留旧输入的多行与去首尾空白行为。 `kind` 可取 `clarification / decision / blocker`，缺省 `clarification`。 |
+| `request_parent_input`（`local.interaction.request_parent_input`） | `question`、`kind?` | ~~`question` 必填，1–1,000 字符，保留旧输入的多行与去首尾空白行为。~~ 2026-12-08 ADR 159：新路径不再施加 1,000 或 2,000 字符上限。超长正文写入宿主文件。入参错误返回可恢复诊断。 `kind` 可取 `clarification / decision / blocker`，缺省 `clarification`。 |
 | 同上 | `context?`、`blockingImpact?` | `context` 最多 2,000 字符。 `blockingImpact` 最多 300 字符，指出等待期间卡在哪一步。 |
 | 两者 | `options?` | 最多 5 项。每项有区分大小写的稳定 `id`（1–64 个 ASCII 字母、数字、下划线或连字符）、单行 `label`（1–80 字符）、`summary`（1–300 字符）、可选 `recommended` 布尔。ID 去重，最多一项推荐。 |
 | 两者 | `artifactRefs?` | 最多 8 项，形状为 `{kind: "workspace_path", path}` 或 `{kind: "evidence", ref}`。路径及引用值至多 1,024 字符。仅存经现有 scope resolver 校验的相对路径或既有 Evidence 引用，拒绝绝对路径、路径穿越、符号链接越界、跨工作区或无读权限的引用。 |
@@ -105,7 +105,7 @@
 | 宿主预算 | 范围与耗尽行为 |
 |---|---|
 | `MAX_AUTONOMOUS_RESUMES = 2`、`MAX_AUTONOMOUS_RETRIES = 2` | 保留原技术故障/中断恢复语义。父级答复、用户决定回灌与 steer 不扣这两项，仍受本任务的工作回合、用量与资源硬门约束。 |
-| `MAX_PARENT_QA_ROUNDS` | 每 `(sessionId, followUpEpoch)` 缺省 6 轮。发布配置允许 1–6 的整数下调；宿主绝对硬顶 12，工具与模型无覆盖入口。有效上限在期次开始时冻结，缺省历史期次在首次登记本协议时冻结。 `roundIndex` 从 1 起，只对首次提交的有效阻塞请求递增。到第 `N+1` 轮登记守卫请求并转人工出口。 |
+| `MAX_PARENT_QA_ROUNDS` | ~~每 `(sessionId, followUpEpoch)` 缺省 6 轮。发布配置允许 1–6 的整数下调；宿主绝对硬顶 12，工具与模型无覆盖入口。有效上限在期次开始时冻结，缺省历史期次在首次登记本协议时冻结。 `roundIndex` 从 1 起，只对首次提交的有效阻塞请求递增。到第 `N+1` 轮登记守卫请求并转人工出口。~~ 2026-12-08 ADR 159 废止这一问答轮次硬顶。无进展改按 ADR 152 D2 的相同调用指纹。ADR 151 的跨 Bot 邮件 6 轮/60 秒熔断不在此列。 |
 | `MAX_PARENT_NOTICES_PER_EPOCH` | 每同一期次固定 12 条。每个新接受的 `notify_parent` 调用占一条，包括被合并的调用。重放同键返回原回执；第 13 条起返回 `throttled_budget_exhausted`、`ended: false`，不保存超额正文、不新增唤醒，也不建日志项。Worker 可收拢到最终报告或走独立阻塞问询。 |
 
 计数、窗口锚点与待投递状态随其首个受理事务提交并可重建。进程重启、上下文压缩、技术重试或同一期次的新 attempt 均不重置预算。只有 ADR 138 获准的显式新 `followUpEpoch` 开新额度；换辅助 Worker 仍受原目标协调预算、用户门及无进展事实约束。
@@ -197,3 +197,9 @@
 ## 2026-12-03 · 持久化同事工作台衔接
 
 群的发言调度、回合护栏见 D5。Worker 升级、独立预算与原决定回灌继续走本 ADR。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)
+
+<a id="adr159-revision-2026-12-08"></a>
+
+## 2026-12-08 · ADR 159：协作原语取代旧问答熔断
+
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 修订本节。`notify_parent` 与 `request_parent_input` 在新路径分别适配为 `matter_post(progress)` 与 `matter_post(question)`。`coordination_log` 对已有记录只读，新事件写入 `matter_events`。D7 里以第 N+1 轮问答熔断为通过条件的门，在新路径改为 ADR 152 的停滞结果，不继续当作现行门。D2 的宿主硬拦截、D3 的一张 `needs_you` 卡和不可变 `userDecisionReceipt`、D5 的不可信围栏与密钥拒写保持。

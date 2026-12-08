@@ -2,7 +2,7 @@
 
 创建时间：2026-12-07
 
-最后更新：2026-12-07（项目主人批准终局架构。本文只定契约，不登记已合入的代码或已测过的帧时间。）
+最后更新：2026-12-08（ADR 159 让 `report.md` 走本节四层渲染，交接包不内联正文。前次 2026-12-07。本文仍不登记已测帧时间。）
 
 状态：Accepted（架构已定案。项目主人于 2026-12-07 批准 Peer 会话区渲染 2.0。Phase 1、Phase 2、Phase 3 的代码实现与发版验收进行中，待合入。页头 Accepted 只表示本架构决定已被接受。）
 
@@ -80,7 +80,7 @@ Layer 2 让不可信、自包含的 HTML 或 SVG 在气泡里执行，同时把�
    ::peer-canvas{file="..." title="..." height="auto"}
    ```
 
-   `file` 必填，是工作区或指定 scratch 授权目录内的相对路径。`title` 可选，只作纯文本标题。`height` 可选，缺省 `auto`；显式像素仍要经过下面的高度门禁。Bot 或 Worker 把完整、自包含、不超过 512 KB 的 HTML 写入该文件，正文只留这一行。这样对话上下文不被整页 HTML 撑开，流式生成不被大段标记阻塞，文件可以复用和持久化，Peer、Codex、Claude 与 ACP 都只需要原样保留这一行。[ADR 154](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) 的显式交接包不超过 8 KB UTF-8。交接包携带这一行指令、文件身份和内容摘要，不内联 HTML 正文。会话转录仍保存用户可见的原文；交接缺正文时从已授权文件读取，不从模型记忆补造页面。
+   `file` 必填，是工作区或指定 scratch 授权目录内的相对路径。`title` 可选，只作纯文本标题。`height` 可选，缺省 `auto`；显式像素仍要经过下面的高度门禁。Bot 或 Worker 把完整、自包含、不超过 512 KB 的 HTML 写入该文件，正文只留这一行。这样对话上下文不被整页 HTML 撑开，流式生成不被大段标记阻塞，文件可以复用和持久化，Peer、Codex、Claude 与 ACP 都只需要原样保留这一行。[ADR 154](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) 的显式交接包不超过 8192 字节 UTF-8。~~交接包携带这一行指令、文件身份和内容摘要，不内联 HTML 正文。~~ 2026-12-08 ADR 159：交接包携带文件相对路径与 SHA-256，不内联 HTML 或 `report.md` 正文。会话转录仍保存用户可见的原文；交接缺正文时从已授权文件读取，不从模型记忆补造页面。
 
 2. 兼容入口是已闭合的 `html` 或 `svg` 围栏。流式未闭合阶段显示源码或轻量骨架，不挂 iframe。闭合后，同时满足下面条件才升级出顶栏：围栏语言是 `html` 或 `svg`；正文不超过 512 KB；并且要么信息串含显式标记 `canvas`，要么通过「有效文档 / 独立视觉」启发式。启发式对 `html` 要求去掉首尾空白后以 `<!doctype html`、`<html` 或 `<svg` 开头（ASCII 大小写不敏感）；对 `svg` 要求存在单一顶层 `<svg`。不满足的围栏保持代码块，可以复制。
 
@@ -179,7 +179,7 @@ Layer 0 在移动端可以降级为原生富文本：代码保持等宽，数学
 | [ADR 118](./118-openui-interactive-results-and-runtime-boundaries.md) | `interactive-result://` 与 OpenUI 特权渲染器保持原边界。任意 HTML 不进入该渲染器。 |
 | [ADR 87](./87-user-turn-live-process-presentation.md) | 过程时间轴、连续回复和「全部事件」开关仍归 ADR 87。本篇不把执行过程画进 HTML 沙箱。 |
 | [ADR 149](./149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | 网页执行仍走 Rust CDP。画布 HTML 是不可信展示，不是浏览器工具，也不能发外网请求。 |
-| [ADR 154](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) | 单线程或单个 Run 仍锁定执行引擎。跨引擎交接包不超过 8 KB UTF-8，画布正文留在文件里。 |
+| [ADR 154](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) | 单线程或单个 Run 仍锁定执行引擎。~~跨引擎交接包不超过 8 KB UTF-8，画布正文留在文件里。~~ 2026-12-08 ADR 159：交接包不超过 8192 字节 UTF-8，只含路径与 SHA-256。画布正文和 `report.md` 留在文件里。 |
 | [ADR 155](./155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) | 移动应用壳保持原生。Layer 2 的系统 WebView 只作单文档离线预览。 |
 | [ADR 156](./156-os-level-execution-sandbox-and-deterministic-hooks.md) | OS 执行沙箱约束命令进程。iframe 沙箱约束不可信页面。两者不互相替代，也不共享放行名单。 |
 | [ADR 157](./157-computer-use-hybrid-cua-driver-and-peer-control-plane.md) | 画布内的点击不是 OS 桌面操作。Computer Use 仍只走 ADR 157 的授权、租约和熔断。 |
@@ -189,3 +189,9 @@ Layer 0 在移动端可以降级为原生富文本：代码保持等宽，数学
 ## 7. 尚未发生的事
 
 截至本篇写入：Phase 1 的帧合批、Worker 高亮和测量改造没有作为已验收候选合入；Phase 2 的 1:1 交互稿没有主人签收记录，内联沙箱也没有会话气泡实现；Phase 3 的 `ui://` 桥、`BlockDelta` 和移动端画布预览没有实现。§4 的毫秒、倍数和帧率是目标，不是本知识库提交的实测值。后续代码 PR 必须把自己的证据绑定到当时的代码树，不能引用本篇的 Accepted 代替基准或像素验收。
+
+<a id="adr159-revision-2026-12-08"></a>
+
+## 2026-12-08 · ADR 159：报告的渲染层
+
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 的 `report.md` 使用本节 Layer 0。可执行 HTML/SVG 使用 Layer 2，沙箱只有 `allow-scripts`。审批、提问、停止和验收按钮留在 Layer 1。本节不因这份报告放宽网络、`file://` 或 `allow-same-origin`。

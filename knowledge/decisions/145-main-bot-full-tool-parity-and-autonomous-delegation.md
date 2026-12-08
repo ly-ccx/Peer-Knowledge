@@ -6,7 +6,7 @@
 
 创建时间：2026-12-02
 
-最后更新：2026-12-07（浏览器投影改按 ADR 149；远程审批限制收窄为未配对旧远程网页，已配对原生移动端按 ADR 155）
+最后更新：2026-12-08（ADR 159 将普通委派改为 `matter_dispatch`。前次 2026-12-07：浏览器投影改按 ADR 149；远程审批限制收窄为未配对旧远程网页，已配对原生移动端按 ADR 155）
 
 状态：Accepted（项目主人在 Item #127 `e1621` 接受主 Bot 工具权限平等、自主分流及工程和体验护栏。Peer-Agent 分期实现、合流和发布验收另记）。局部修订范围：浏览器投影准入按 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)；未配对旧远程网页不能批准，已配对原生移动端的审批和停止按 [ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md)。D1–D6 的主 Bot 全量工具与自主分流仍以本文为准。
 
@@ -34,7 +34,7 @@
 | 文件写、编辑、进程 | `write_file`、`edit_file`、前台和后台 `bash` 以及 `shell_stop`。停止绑定直接回合自有句柄，Git 共享元数据写仍按 D4 的受控路径。 | 按 Worker 投影和实际执行范围准入。Worker 只控制自有句柄。 |
 | 公网与挂载 | `web_search`、`web_fetch` 及当前已挂载且准入的 `local.skill.*`、`local.mcp.*`。Skill 读取正文和受管资源，其中提及的脚本须以对应能力独立准入。MCP 按挂载、风险、schema、凭证代次及连接归属治理。 | 普通 Worker 按实际能力清单执行。只读 Worker 的显式投影和 `web_research` 等预设仍收窄能力。 |
 | 主 Bot 调度、记忆、Matter、协同 | 保留既有调度、自然回复、记忆、Matter、协同和受控收口入口及其各自准入。 | Worker 沿明确的任务、Matter 及协同接口工作。 |
-| Worker 专属流程 | 主回合工具步骤归当前 turn，保持无 Worker Plan、无父级的直接执行身份。 | `update_plan`、`request_parent_input`、`notify_parent` 仅投影给具备相应 Plan 或父级及有效代次的 Worker。 |
+| Worker 专属流程 | 主回合工具步骤归当前 turn，保持无 Worker Plan、无父级的直接执行身份。 | ~~`update_plan`、`request_parent_input`、`notify_parent` 仅投影给具备相应 Plan 或父级及有效代次的 Worker。~~ 2026-12-08 ADR 159：Worker 的进展、提问和升级走 `matter_post`。旧工具名在过渡期适配到同一原语，不再携带字符上限。 |
 
 Verifier、Explorer、Automation 与未配对旧远程网页各自的专门上限继续适用。浏览器投影按 [ADR 149](149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) 准入。~~L2 浏览器适配能力遵守其独立实际投影。~~ 外部 CLI 继续作为 ADR 135 受隔离的 Worker adapter。Full 仍只作用于已准入调用的审批语义。委派预检使用目标 Worker 的实际投影与需求并集，落清单快照指纹并在建会话和实际执行时复核。 [ADR 85](./85-project-agent-hosts-inputs-and-surfaces.md) · [ADR 101](./101-bot-owned-access-policy.md) · [ADR 106](./106-readonly-git-and-delegation-capability-admission.md) · [ADR 135](./135-editorial-cat-avatars-inline-worker-stream-and-pluggable-cli-executors.md)
 
@@ -55,7 +55,7 @@ Verifier、Explorer、Automation 与未配对旧远程网页各自的专门上�
 
 ### D3 · 自主分流、软提示与安全点交接
 
-- **顺手直做。** 确定路径的数步读取、轻查询、短且已获准的命令、范围明确的单点小改动及快速验证，可在当前回合完成并自然回复。多文件开发、需要独立 Git worktree、长编译或测试、多线并行或用户明确要求后台执行，主 Bot 主动调用 `spawn_session`，或沿 `message_session(intent="followup")` 续作已有 Worker。已知派发范围时可以直接派发。分流由任务性质决定，权限由宿主判定。Wake 中 Worker 报告、网页和附件属于外部事实，不能授予额外写权限。保持自然回复、静默 `NO_REPLY`、线程级失败暂挂与防重复派发。 [ADR 138](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) · [ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md)
+- **顺手直做。** 确定路径的数步读取、轻查询、短且已获准的命令、范围明确的单点小改动及快速验证，可在当前回合完成并自然回复。~~多文件开发、需要独立 Git worktree、长编译或测试、多线并行或用户明确要求后台执行，主 Bot 主动调用 `spawn_session`，或沿 `message_session(intent="followup")` 续作已有 Worker。~~ 2026-12-08 ADR 159：这类独立委派使用 `matter_dispatch`，并发布完整 `spec.md`。显式「无需立单」才继续 `spawn_session`。同一 Worker 的续作优先 resume，跨引擎走 `matter_handoff_run`。已知派发范围时可以直接派发。分流由任务性质决定，权限由宿主判定。Wake 中 Worker 报告、网页和附件属于外部事实，不能授予额外写权限。保持自然回复、静默 `NO_REPLY`、线程级失败暂挂与防重复派发。 [ADR 138](./138-project-bot-unified-scheduling-followup-and-natural-reply.md) · [ADR 143](./143-worker-parent-autonomous-escalation-and-coordination.md)
 - **感知前台成本。** 按实际直接工具调用统计连续步数，从首个效果准入以 monotonic 时钟计时。软阈值可调，初值约 4 个连续直接工具或 15 秒。到达任一阈值时，在下一个安全模型请求经 typed Context 尾区注入一次非阻塞软提示，评估继续、立即收尾或安全点下放。长单工具期间继续支持输入和 Stop。每工具 timeout、可停止执行和硬回合预算保持独立。软提醒不修改固定前缀、用户输入或消费游标。
 - **交接以已结算边界为准。** 先停止派发新的直接写，持久记录已结算 Evidence、当前文件、实际 HEAD 及未提交改动。携带精确剩余范围、验证标准、获准目标及合法 Evidence / artifact refs 派发或续作。禁止重复已结算动作或把未知结果作为可重放输入。独立 worktree 按 ADR 144 的冻结基线准备，主目录未提交内容须显式说明其未进入隔离树。收到耐久派发回执后自然回复并让出前台。派发受阻时如实说明已完成部分及剩余范围。
 - **输入和停止。** 新输入先持久化，在安全点消费，用户输入沿原优先级使 wake 让路。Stop / Cancel 或租约失效立即关闭新准入及旧审批继续权，终止直接回合自有的执行句柄，保留已证实效果，未证实停稳或结果交对账。已持久派发的 Worker 保持独立取消域。用户可以显式重试，重试须先检查原操作结算与保护。已发生直接动作的用户回合仍须有基于原事实的答复或处置回执，模型静默或答复失败不能触发重放工具。 [ADR 85](./85-project-agent-hosts-inputs-and-surfaces.md) · [ADR 88](./88-project-agent-execution-continuity.md)
@@ -120,3 +120,9 @@ Verifier、Explorer、Automation 与未配对旧远程网页各自的专门上�
 ## 2026-12-03 · 持久化同事工作台衔接
 
 D4/D7 扩展同一审批入口与作用域规则。原直接回合、Worker Grant、偏好及 Evidence 继续有效，命中规则时照常复核当前作用域。 [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md)
+
+<a id="adr159-revision-2026-12-08"></a>
+
+## 2026-12-08 · ADR 159：派单动词
+
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 修订 D1 的 Worker 问询投影和 D3 的下放动词。D2 的审批与 Evidence、D4 的对称 Claim、D5 的短直做不进工作现场保持。直接回合仍然不创建 Matter。

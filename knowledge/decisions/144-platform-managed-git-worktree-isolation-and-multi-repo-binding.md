@@ -2,7 +2,7 @@
 
 创建时间：2026-12-02
 
-最后更新：2026-12-07（Item #229 `e3513` 将聊天输入框底栏收口为「工作树与基线」；前次为更新后续立项编号、D3 工作树 Shell 放行及逐次审批、D5 rc.51 验收）
+最后更新：2026-12-08（ADR 159 将可核验 diff 改为宿主直采的 `diff.json`。前次 2026-12-07 Item #229。隔离、Claim 与清理规则保持）
 
 状态：Accepted（2026-12-02 项目主人在 Item #120 `e1586` 批准 D1–D5。Item #166 `e2384` 批准工作树 Shell 放行与审批镜像修订纳入 `v0.1.0-rc.51`。2026-12-07 Item #229 `e3513` 批准聊天输入框「工作树与基线」弹窗设计并启动施工。实现、合流和发布验收另记）
 
@@ -82,7 +82,7 @@ Item #166 `e2384` 修订 rc.51 审计基线中无 OS 文件系统沙箱即要求
 
 **直接回合争用。** 直接写先占时，原地 Worker 保持排队并复验后继续。Worker 先占时，主 Bot 收到结构化资源冲突，可答复或显式请求独立 worktree。后者按 D2 记录 `requestedIsolation` 和已核实的 `effectiveIsolation`，准备受阻时禁止原地回退。未知结果沿本节及 ADR 126 / 127 保护原作用域。 [ADR 145 D4](./145-main-bot-full-tool-parity-and-autonomous-delegation.md#d4--写操作对称-claim-与-adr-144-worktree-协同)
 
-**合回。** 先为实际任务提交和冻结基准保存可核验的 diff 与测试 Evidence，再依既有 policy 或用户确认执行 handoff。持 Claim 复核目标 checkout 和命名分支、预期目标 tip、任务血统、权限和双方干净状态。分支或预期 tip 漂移、主树 dirty、出现 merge 冲突均停止本次合回，保留任务树和具体的脱敏原因。在本次操作开启 merge 并失败时安全 abort，核实主 checkout 恢复到操作前状态后才发出已回滚回执。无法证实 abort 或操作结果时进入原资源对账，保留保护和现场。禁止 force、覆盖主树、私自切换分支或将本地 handoff 当作 push 授权。结果可审阅、签收与已合回各有回执。 [ADR 141 D4](./141-bot-matter-brief-work-panel-and-thread-architecture.md#d4--有据交付与-needs-you-快捷决策)
+**合回。** ~~先为实际任务提交和冻结基准保存可核验的 diff 与测试 Evidence，再依既有 policy 或用户确认执行 handoff。~~ 2026-12-08 ADR 159：交卷时由宿主按冻结 `baseSha` 直采 `runs/<runId>/diff.json`。合回本身仍依既有 policy 或用户确认，关单交易不自动 merge、push 或删除 Worktree。持 Claim 复核目标 checkout 和命名分支、预期目标 tip、任务血统、权限和双方干净状态。分支或预期 tip 漂移、主树 dirty、出现 merge 冲突均停止本次合回，保留任务树和具体的脱敏原因。在本次操作开启 merge 并失败时安全 abort，核实主 checkout 恢复到操作前状态后才发出已回滚回执。无法证实 abort 或操作结果时进入原资源对账，保留保护和现场。禁止 force、覆盖主树、私自切换分支或将本地 handoff 当作 push 授权。结果可审阅、签收与已合回各有回执。 [ADR 141 D4](./141-bot-matter-brief-work-panel-and-thread-architecture.md#d4--有据交付与-needs-you-快捷决策)
 
 **生命周期。** 仅在执行已停稳、产物可审阅或已交付（或有明确弃置回执）、树中无未保存或未提交内容、且无需恢复时，才在宿主锁下执行清理。取消、流程终态或进程退出本身不足以证明可删除。脏树、清理结果未知或恢复待决保留现场。清理完整保留原 Evidence、交付回执与历史恢复记录。重启按原操作身份复核，避免重复建树、合回或清理。
 
@@ -139,3 +139,9 @@ Item #229（`e3513`）已批准设计稿并启动施工，代码与发布验收�
 底栏触发器随事实切换文案。有活跃工作树时显示 `{N} 个工作树`。空闲且只绑定一个仓库时显示该仓基线简称。空闲且绑定多个仓库时显示 `{N} 个仓库`。
 
 这份默认起点不授予 fetch、合回或主树写权限。确需解析远端 ref 时，仍走 D1 的现有 ref、网络和凭证授权。只读仓库身份继续沿用 [ADR 106](./106-readonly-git-and-delegation-capability-admission.md) 的 `local.git.query`。
+
+<a id="adr159-revision-2026-12-08"></a>
+
+## 2026-12-08 · ADR 159：diff 载体
+
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 修订 D4 的可核验 diff 与 D5 里依赖该 diff 的验收观察。受管 Worktree、冻结 `baseSha`、稳定任务分支、脏树不删、Item #229 默认起点和执行 Claim 保持。模型不能作者冒充 `diff.json`。采集失败记 `diffStatus: unavailable`，不把 Run 判成失败。
