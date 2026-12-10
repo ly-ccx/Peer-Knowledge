@@ -2,7 +2,7 @@
 
 创建时间：2026-12-06
 
-最后更新：2026-12-08（ADR 159 将对话行的交接包改为文件指针。前次 2026-12-07 Item #194 与 Item #218）
+最后更新：2026-12-10（Item #327 修订 D4/D5：废除对话级引擎强锁定与手动「交接上下文」拆分只读新线程 BottomSheet，移动端对话改为引擎胶囊原地直接切换 + 宿主机 Core 后台静默续接；单 Worker Run 冻结、ADR 159 Matter 投影与零信任安全红线保持。前次 2026-12-08 ADR 159、2026-12-07 Item #194 与 Item #218）
 
 状态：Accepted。项目主人于 2026-12-06 在 Item #191（`e2906`）批准 M1–M5 全局定案。本篇登记 D1–D5、M4 原生双端 Beta 与 M5 正式上架。实现、真机与发布验收随实际候选登记。
 
@@ -64,7 +64,7 @@
 | 主 Tab | 内容与动作 |
 |---|---|
 | 同事 | 切换单台或全部宿主机，显示待拍板条、总管战报、无边框置顶小猫宫格与 Bot/群聊进度列表。群聊复用三猫叠头像，显示 9 px 状态点、宿主机标识与外部引擎角标。无待办时隐藏待拍板条。长按排序或取消置顶，按住语音可指定 Bot 与 Runtime 派发。 |
-| 对话 | 按 Bot 或群继续聊天，呈现流式消息、折叠工具轨迹和真实产物卡。新建或空对话可从引擎胶囊选择已准入实例，首个有效输入持久接收后会话锁定引擎。跨引擎续聊拉起原生「交接上下文」BottomSheet，由宿主执行 [ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) D4 的 Core 预览与提交。~~复用最多 8 KB UTF-8 的 `ContextHandoffPack`，按宿主回执打开同一 Bot 下的新线程。~~ 2026-12-08 ADR 159：包仍不超过 8192 字节 UTF-8，只含文件指针与 SHA-256，按宿主回执打开同一 Bot 下的新线程。工作现场以半屏/全屏原生 BottomSheet 呈现 Matter、产物、Diff 和 Routines。运行中常驻 500 ms 远程 Stop。 |
+| 对话 | 按 Bot 或群继续聊天，呈现流式消息、折叠工具轨迹和真实产物卡。~~新建或空对话可从引擎胶囊选择已准入实例，首个有效输入持久接收后会话锁定引擎。跨引擎续聊拉起原生「交接上下文」BottomSheet，由宿主执行 [ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) D4 的 Core 预览与提交。~~ ~~复用最多 8 KB UTF-8 的 `ContextHandoffPack`，按宿主回执打开同一 Bot 下的新线程。~~ ~~2026-12-08 ADR 159：包仍不超过 8192 字节 UTF-8，只含文件指针与 SHA-256，按宿主回执打开同一 Bot 下的新线程。~~ **2026-12-10 Item #327 修订**：单条对话不再锁死引擎，也废除手动交接拆分只读新线程的 BottomSheet；任意阶段点击引擎胶囊即可原地切换已准入就绪引擎并当场生效，头像右上角品牌角标跟随活跃引擎动态刷新（`Peer Core` 保持纯净原版猫），由宿主机 Core 按 [ADR 154 2026-12-10 修订](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10) 自动静默隔离会话并续接上下文（详见 [文末修订](#item-327-seamless-runtime-switch-2026-12-10)）。工作现场以半屏/全屏原生 BottomSheet 呈现 Matter、产物、Diff 和 Routines（仍读取 ADR 159 的 `lifecycleState`、文件指针与 SHA-256）。运行中常驻 500 ms 远程 Stop。 |
 | 审批 | 多宿主机统一收件箱，按待处理、提问与已完成查看。显示命令、路径、影响范围及实际 Runtime，收到其他端的处理回执后归档。 |
 | 宿主机与引擎 | 连接通道、延迟、CPU、RSS 和受管进程，支持释放空闲 CLI 进程。平权展示每台宿主机的引擎、版本与认证态，以及同源多币种额度、订阅参考与可展开用量。入口含扫码配对、已绑定设备、外观与安全锁。 |
 
@@ -81,7 +81,7 @@
 [ADR 154 的 Gate 1–5](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#d6--五道零泄漏发版防线)继续约束桌面发版。含移动端的 Beta 及正式候选额外通过下列移动准入，任一项失败、缺证据或候选漂移，阻断 TestFlight、APK、Internal Testing 或正式上架。按[发版流程](../../playbook/release-process.md#移动端原生发布门禁)记录受测候选、真机/OS、通道、阈值、截图和回执。
 
 1. **共享 Rust 协议和制品。** `cargo fmt`、`cargo clippy -- -D warnings`、`cargo test`、零 `unsafe`，CI 同源产出 `.xcframework` / `.aar`。实测未开启远程访问时零外部监听、扫码发现、过期/复用及吊销拒绝、Noise 篡改立即断开、LAN/Relay 抓包零明文、按序补拉和并发审批 CAS。中继审计日志零明文，单连接内存 `< 32 KB`，支持万级并发连接。iOS 解密扩展实机峰值 `< 12 MB` 且零超时截断。
-2. **双端双主题快照。** iOS 用 swift-snapshot-testing 与 XCUITest 真实模拟器截图，Android 用 Compose Roborazzi 并以真机复核。在两种主题下注入多宿主机非空重数据，覆盖置顶区、长命令审批、超长路径 Diff、USD/CNY 双币账本、工作现场/交接上下文 Sheet 和 Stop。截图逐张由主理人像素终审，核对 19° 小猫、≥ 4.5:1、零嵌套边框、窄屏及字体放大。验证 200 Bot 列表、支持 120 Hz 的真机滚动零掉帧及新线程承接后流式续写与双向来源连续。
+2. **双端双主题快照。** iOS 用 swift-snapshot-testing 与 XCUITest 真实模拟器截图，Android 用 Compose Roborazzi 并以真机复核。在两种主题下注入多宿主机非空重数据，覆盖置顶区、长命令审批、超长路径 Diff、USD/CNY 双币账本、工作现场/切引擎 Sheet 和 Stop（2026-12-10 Item #327：由原「交接上下文 Sheet」改为「原地切引擎 Sheet」，不再渲染锁标或拆分新线程）。截图逐张由主理人像素终审，核对 19° 小猫、≥ 4.5:1、零嵌套边框、窄屏及字体放大。验证 200 Bot 列表、支持 120 Hz 的真机滚动零掉帧，以及原地切换引擎后流式续写与上下文连续。
 3. **真机五项必验流。** iOS 与 Android 在真实 daemon 上分别完成：① 3 秒扫码配对及通道诊断；② Wi‑Fi ↔ 5G 无丢消息续流（恢复 `< 1.5 s`）；③ 锁屏收到加密审批推送，前往高危审批执行滑动和 Face ID/指纹，未验签必须拒绝，并发仅首个决定生效；④ 后台情况下 500 ms 内熔断远程 Codex 受管进程树；⑤ 杀后台后以飞行模式冷启（`< 300 ms`）查看缓存历史和 Diff，恢复联网 1 秒内增量补平。验证 Android 同时覆盖 FCM 设备和无 GMS 国内直装机。M4 在隔离测试通道完成推送与锁屏演练，公网中继和正式推送分发安排在 M5。
 
 | 里程碑 | 交付边界 |
@@ -93,4 +93,14 @@
 
 ## 2026-12-08 · ADR 159：移动端读同一投影
 
-[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 修订对话行的交接包。Matter 半屏继续原生绘制，并读取同一 `lifecycleState`、文件指针和 SHA-256。原生壳、零信任远程和真机门禁保持。
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 修订对话行的交接包（用户对话级的交接弹窗已由下方 2026-12-10 Item #327 废除）。Matter 半屏继续原生绘制，并读取同一 `lifecycleState`、文件指针和 SHA-256。原生壳、零信任远程和真机门禁保持。
+
+<a id="item-327-seamless-runtime-switch-2026-12-10"></a>
+
+## 2026-12-10 · Item #327 修订：移动端对话原地无缝切换引擎
+
+本节对齐 [ADR 154 · 2026-12-10 Item #327 修订](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10)，修订 D4 对话交互与 D5.2 快照断言：
+
+- **取代范围**：废除 2026-12-07 Item #218 在移动端对话中引入的首条消息锁定、锁标展示、原生「交接上下文」预览/提交 BottomSheet 及拆出只读新线程流程。
+- **现行移动端行为**：用户在对话页点击引擎胶囊，即可在原地直接切换当前宿主机上已准入的就绪引擎，当场生效并动态刷新头像右上角品牌角标（`Peer Core` 保持纯净原版猫）；历史 `handed_off` / `legacy_mixed_readonly` / `lockedRuntime` 对话同步解封可读可写。底层原生会话隔离、防 `A → B → A` 过期 `resume` 及切外部引擎首轮 `≤ 8 KB` 脱敏可读摘要注入完全由宿主机 Rust Core 静默完成，移动端不向任何引擎透传密钥、旧 Grant 或原生 session ID。
+- **保留范围**：D1 原生 SwiftUI / Compose 壳与零 WebView 套壳、D2 零信任 Noise 配对与多宿主机联邦、D3 加密离线推送与 CAS 审批、D4 高危生物识别审批与 500 ms 远程 Stop、D5 真机门禁，以及 Matter 半屏对 ADR 159 `lifecycleState` / 文件指针与单 Worker Run 冻结的投影全部保持不变。实现与真机验收随代码候选另记。

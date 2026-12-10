@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## 2026-12-10 · Item #327：对话原地无缝切引擎、后台静默续接与旧锁定态解封
+
+P06/P28、C137/C161。单条对话线程不再于首条消息后强锁死执行引擎；彻底废除锁标（`本对话已绑定`）、弹窗内的「交接上下文到其他引擎…」「使用其他引擎新开空白对话…」两行动作、底部切换确认卡、手写 8 KB 交接预览弹窗以及拆出只读新线程机制。用户在对话底栏引擎/模型弹窗点击任意就绪引擎当场原地生效，下一条消息直接在当前对话由新引擎响应；Bot 头像右上角品牌角标跟随活跃引擎动态刷新（`Peer Core` 保持纯净原版猫）。设置中心与 Bot 抽屉仍配置「新对话默认引擎」。后端对同引擎同实例指纹继续原生 `resume`，对跨引擎切换或指纹变更（含 `A → B → A` 切回）自动开启干净新原生会话并在有历史且目标为外部引擎时于切换首轮静默拼入 `≤ 8 KB` 脱敏可读摘要（零密钥/旧 Grant/隐藏推理/大体积原始工具日志；`Peer Core` 原生直读无需注入）。历史 `handed_off` / `legacy_mixed_readonly` / `lockedRuntime` 对话平滑解封可继续选引擎发消息。单次后台子 Worker Run/Attempt 仍冻结引擎。架构已定案，代码实现、存量解封与发布验收另记。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10) · [ADR 150](../../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md#item-327-seamless-runtime-switch-2026-12-10) · [ADR 155](../../knowledge/decisions/155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md#item-327-seamless-runtime-switch-2026-12-10)
+
 ## 2026-12-08 · ADR 159：交付卡、报告与 diff
 
 P06/P10。架构已接受，代码与像素验收未完成。右侧工作现场的任务书详情展示三段：主 Bot 短结论、可打开的 `report.md`、默认折叠的 Git 清单。`report.md` 的 Markdown 走 ADR 158 Layer 0，可执行 HTML 只走 `allow-scripts` 沙箱。`+add -del` 只来自宿主 `diff.json`。`truncated` 与 `unavailable` 必须可见。验收和同帖追改是原生按钮。不恢复输入框任务条。列表与详情继续共用 Item #230 的 `MatterDisplayState`，并增加 ADR 159 派生的 `lifecycleState` 与 `waitingOn`。 [ADR 159](../../knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md)

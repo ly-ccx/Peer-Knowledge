@@ -2,13 +2,13 @@
 
 创建时间：2026-12-06
 
-最后更新：2026-12-08（ADR 159 修订 D4 交接包与 MCP 工具。Gate 1–5 不改号。前次 2026-12-07 Item #218）
+最后更新：2026-12-10（Item #327 修订 D1/D3/D4：废除对话级引擎强锁定与手动「交接上下文」拆分只读新线程，确立原地无缝切换引擎与后台静默上下文续接，旧锁定态平滑解封；保留单次 Worker Run/Attempt 冻结、新对话默认引擎、权限与安全隔离红线及 Gate 1–5。前次 2026-12-08 ADR 159、2026-12-07 Item #218）
 
 状态：Accepted。项目主人于 2026-12-06 在 Item #191（`e2906`）批准 M1–M5 全局定案。本篇登记 D1–D6 与 M1–M3，[ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) 承接 M4–M5。实现、存量恢复、实机与发布验收随实际候选登记。
 
 级别：A。涉及运行时发现与执行、权限、实例持久化、进程生命周期及发版准入。
 
-项目主人于 2026-12-07 在 Item #218（`e3269`）批准方案 B 和 P0 修复。D1、D3、D4 的新条款取代原「对话中途切换目标」和单轮覆盖，明确线程与 Run 冻结及显式交接。
+项目主人于 2026-12-07 在 Item #218（`e3269`）曾批准方案 B（线程与 Run 冻结及显式交接）和 P0 探针修复。**2026-12-10 Item #327 局部推翻并取代上述方案 B 中「对话发首条消息即强锁引擎 + 手动『交接上下文』弹窗拆出只读新线程」的对话级锁定条款**，确立「原地无缝切换引擎 + 后台静默上下文续接 + 旧锁定态平滑解封」；同时保留 P0 探针可靠性修复、单次后台子 Worker Run/Attempt 引擎冻结、新对话默认引擎语义、Matter 跨引擎 `matter_handoff_run` 及全部安全隔离红线。详见文末 [2026-12-10 · Item #327 修订](#item-327-seamless-runtime-switch-2026-12-10)。实现、存量解封与发布验收随实际代码候选另行登记。
 
 ## 决策兼容面
 
@@ -29,11 +29,11 @@ Peer Rust Core 持有 Bot、Workspace、会话、Matter、记忆、权限、调�
 
 **L1 全局默认与 L2 Bot 默认**统一称为「新对话默认引擎」。只在初始化新建对话或派单缺省解析时应用，已有线程及 Run 的冻结身份保持原值。新建对话选路为显式选择、Bot 默认、全局 `defaultInstanceId`，全局初始值为 `peer-builtin`。D4 单独约定旧派单缺省行为。项目仍由一位长期 Bot 服务，Workspace、`SOUL.md`、记忆、Matter 与群成员身份归该 Bot。
 
-**L3 对话线程（Conversation / Thread）**在新建和空线程时可选择已准入实例。Core 首次持久接收有效输入时，在同一受锁事务或 CAS 中写入输入及冻结的 `(kind, instanceId, instanceGeneration / accountScope)`。冻结对该线程永久有效。同驱动、同实例及兼容账号代次内可按能力换模型和推理强度，每轮重新校验。废除会话中途在原线程上使用 `runtimeOverride` 的单轮路由。旧客户端向冻结线程请求异引擎时，Core 返回结构化拒绝码和显式交接指引。
+**L3 对话线程（Conversation / Thread）**~~在新建和空线程时可选择已准入实例。Core 首次持久接收有效输入时，在同一受锁事务或 CAS 中写入输入及冻结的 `(kind, instanceId, instanceGeneration / accountScope)`。冻结对该线程永久有效。同驱动、同实例及兼容账号代次内可按能力换模型和推理强度，每轮重新校验。废除会话中途在原线程上使用 `runtimeOverride` 的单轮路由。旧客户端向冻结线程请求异引擎时，Core 返回结构化拒绝码和显式交接指引。~~ **2026-12-10 Item #327 取代本段**：单条对话线程不再强锁死执行引擎，允许在任意阶段（空对话或已有历史对话）原地切换至任意已准入就绪引擎，并在后台自动完成会话隔离与静默上下文续接；详见 [2026-12-10 · Item #327 修订](#item-327-seamless-runtime-switch-2026-12-10)。
 
-**L4 Run / Attempt**继续冻结实际模型、强度、实例、账号代次、授权、执行及资源身份。实例更换账号时须重新准入，旧线程无法在新账号下静默恢复。
+**L4 Run / Attempt**继续冻结实际模型、强度、实例、账号代次、授权、执行及资源身份。单次后台子 Worker Run/Attempt 在执行生命周期内仍固定由派发时选定的单个引擎跑完，不中途热切子进程。实例更换账号或实例指纹变更时须重新准入，禁止静默复用不兼容旧原生会话。
 
-**存量迁移。** 单运行时且可证唯一账号归属的旧线程可惰性补锁，继续沿原身份恢复。混用、多账号或证据不足的旧线程保留原 ID 和完整可读历史，转为只读并经 D4 显式交接新开线程。已入队输入及未结算 Run 沿原记录核对，保留原角色模型策略与冻结的 `coordinationBinding`。
+**存量迁移。** ~~单运行时且可证唯一账号归属的旧线程可惰性补锁，继续沿原身份恢复。混用、多账号或证据不足的旧线程保留原 ID 和完整可读历史，转为只读并经 D4 显式交接新开线程。~~ **2026-12-10 Item #327 取代本段**：磁盘上历史上曾标记为 `handed_off`、`legacy_mixed_readonly` 或带有旧 `lockedRuntime` 指纹的对话均平滑解封，允许用户直接继续选引擎、发消息，不再因历史锁定态变为只读死胡同。已入队输入及未结算 Run 仍沿原记录核对，保留原角色模型策略与冻结的 `coordinationBinding`。
 
 ## D2 · 统一 RuntimeManifest、多实例与四个协议驱动
 
@@ -59,7 +59,7 @@ Rust Core 在 `<data_home>/runtime-instances.json` 保存实例（默认数据�
 
 ## D3 · Agent 运行时管理中心与 RuntimePool
 
-桌面「设置 → Agent 运行时」为独立一级入口。参照 T3 Code 的实例管理、Orca 的引擎接入和 Paseo 的进程观察，沿用 [Frost v2](../specifications/peer-product-experience-standard.md) 单层纸面、发丝分隔、朴素去框、双主题和渐进披露。设置与 Bot 抽屉统一呈现「新对话默认引擎」。对话底栏在空线程提供引擎选择，首个有效输入持久接收后显示固定引擎及同引擎模型/强度选择，并提供显式「交接上下文…」。持续复用原版 19° 小猫和外部 `ExecutorIcon`。选择器复用既有模型选择、焦点恢复和减动效规则。内置、已安装和 ACP 扩展目录同屏可达，呈现实测认证态、能力和失败原因。
+桌面「设置 → Agent 运行时」为独立一级入口。参照 T3 Code 的实例管理、Orca 的引擎接入和 Paseo 的进程观察，沿用 [Frost v2](../specifications/peer-product-experience-standard.md) 单层纸面、发丝分隔、朴素去框、双主题和渐进披露。设置与 Bot 抽屉统一呈现「新对话默认引擎」。~~对话底栏在空线程提供引擎选择，首个有效输入持久接收后显示固定引擎及同引擎模型/强度选择，并提供显式「交接上下文…」。~~ **2026-12-10 Item #327 修订**：对话底栏引擎/模型弹窗在任意阶段直接原地切换就绪引擎并当场生效，彻底废除锁标（`本对话已绑定`）、手动「交接上下文…」与新开空白对话两行动作、底部切换确认卡及 8 KB 交接预览弹窗；Bot 头像右上角品牌角标跟随当前活跃引擎动态刷新（`Peer Core` 保持纯净原版猫），详见 [文末修订](#item-327-seamless-runtime-switch-2026-12-10)。持续复用原版 19° 小猫和外部 `ExecutorIcon`。选择器复用既有模型选择、焦点恢复和减动效规则。内置、已安装和 ACP 扩展目录同屏可达，呈现实测认证态、能力和失败原因。
 
 | 详情页签 | 设置与可观察事实 |
 |---|---|
@@ -77,9 +77,9 @@ Rust Core 在 `<data_home>/runtime-instances.json` 保存实例（默认数据�
 
 1. **派发。** `DelegatedTaskContract` 增加可选 `runtime_spec: Option<WorkerRuntimeSpec>`（`instance_id`、可选 `model` / `effort`）。`dispatch_worker` 可选 Peer 内置及指定模型、外部 CLI 或任意已准入 ACP。缺省使用目标 Bot 的新对话默认 `runtimeBinding`，再按 D1 解析全局默认；旧派单契约缺省仍沿 `peer-builtin`，保留旧数据与冻结 Run 的读取和恢复语义。
 2. **执行与核验。** `SessionSupervisor` 统一冻结身份与实际仓库基线，按 [ADR 144](144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 建独立 Git Worktree 并取得写范围 Claim，复核宿主机租约。外部驱动的文本、工具进展及审批经同一 `WorkerEvent` 进入 [Matter 2.0](147-unified-matter-dossier-default-intake-and-verified-closure.md)，执行器标识来自冻结的 `runRuntimeKind`。独立 Verifier 使用实际 diff、定向测试及宿主结算事实逐项核验，退出码、自述和候选产物只供核对。真实用量按 `bot_id + matter_id + runtime_instance_id`、Run/attempt 与账号归因到 `UsageLedger`，保留原币种、来源与费用性质，订阅参考、预算和厂商实账分别呈现。经网关及驱动重复观察同一调用须可证去重。进展、显式预算、权限和停滞决定执行边界，禁对子 Agent 设置累计回合、步数或工具调用硬顶。
-3. **显式交接上下文。** 跨引擎续聊统一经版本化 Core RPC `project.conversation.handoff.preview` 和 `project.conversation.handoff.commit`。预览核验来源读取权限、来源修订与目标准入，列出会携带及省略的信息。提交携带幂等 `operationId` 与待核对的来源/目标修订，重新核对权限、旧进程树和已派发动作已停稳且无 `unknown_outcome`，目标首次执行前持久记录结果并返回宿主回执。成功后在同一 Bot 下新开线程，持久化可双向访问的来源链接，原线程保留完整记录并转为只读。Matter 跨引擎续跑在同一 Matter 下创建重新准入、重新 Claim 的 Attempt，并保留旧 Attempt 的执行事实。断连后按 `operationId` 查询或重放同一提交；未知效果保持原身份、Claim 和 Worktree，按 [ADR 126](126-execution-resource-claim-closure-and-unknown-retention.md) / [ADR 127](127-unknown-outcome-reconciliation-and-delegated-resolution.md) 对账。
+3. **显式交接上下文（2026-12-10 Item #327 修订范围）。** ~~跨引擎续聊统一经版本化 Core RPC `project.conversation.handoff.preview` 和 `project.conversation.handoff.commit`。预览核验来源读取权限、来源修订与目标准入，列出会携带及省略的信息。提交携带幂等 `operationId` 与待核对的来源/目标修订，重新核对权限、旧进程树和已派发动作已停稳且无 `unknown_outcome`，目标首次执行前持久记录结果并返回宿主回执。成功后在同一 Bot 下新开线程，持久化可双向访问的来源链接，原线程保留完整记录并转为只读。~~ **2026-12-10 Item #327 废除面向用户对话线程的强制显式交接 RPC 仪式、交接预览弹窗与拆分只读新线程机制**，改为原地无缝切换 + 后端静默自动上下文续接（见 [文末修订](#item-327-seamless-runtime-switch-2026-12-10)）。Matter 跨引擎续跑仍保留在同一 Matter 下创建重新准入、重新 Claim 的 Attempt（[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) `matter_handoff_run`），并保留旧 Attempt 的执行事实。未知效果继续保持原身份、Claim 和 Worktree，按 [ADR 126](126-execution-resource-claim-closure-and-unknown-retention.md) / [ADR 127](127-unknown-outcome-reconciliation-and-delegated-resolution.md) 对账。
 
-   ~~Core 将获准的 `currentGoal`、`decisions`、`touchedFiles`（工作区相对引用与实际 revision）、`recentTurnsSummary`、`openQuestions` 序列化为最多 8 KB UTF-8 的 `ContextHandoffPack`，标明来源和截断情况。~~ 2026-12-08 ADR 159：Core 把 `spec.md`、`report.md`、`diff.json`、`run-brief.md` 的安全相对路径与 SHA-256 序列化为最多 8192 字节 UTF-8 的 `ContextHandoffPack`。目标首轮将包作为带来源的上下文，沿当前权限按哈希读回文件，并重读项目规则与记忆。包排除密钥、凭据、旧 Grant、审批票、隐藏推理、原生工具/会话快照、未获准内容和文件正文。回执展示真实目标线程及其来源，后台结果保留当前焦点、草稿和阅读位置。
+   ~~Core 将获准的 `currentGoal`、`decisions`、`touchedFiles`（工作区相对引用与实际 revision）、`recentTurnsSummary`、`openQuestions` 序列化为最多 8 KB UTF-8 的 `ContextHandoffPack`，标明来源和截断情况。~~ 2026-12-08 ADR 159：针对 Matter/Worker Run 跨引擎接棒，Core 把 `spec.md`、`report.md`、`diff.json`、`run-brief.md` 的安全相对路径与 SHA-256 序列化为最多 8192 字节 UTF-8 的 `ContextHandoffPack`，目标首轮沿当前权限按哈希读回文件并重读项目规则与记忆。2026-12-10 Item #327：针对用户对话线程的原地切引擎，当对话已有历史且目标为外部引擎时，后端在切引擎后的首轮静默拼入 `≤ 8 KB` 脱敏可读上下文摘要（`Peer Core` 原生直读对话历史，无需额外注入）。两类路径共同遵守安全红线：排除密钥、API Key、凭据、旧 Grant 长期授权、审批票、隐藏推理链、原生工具/会话快照与大体积原始工具日志。
 4. **受控反哺。** `PeerControlMcpServer` 仅为支持 MCP 的受管实例按需挂载，按 Bot、回合、能力上限与资源范围裁剪 `memory_read/propose`、`matter_update`、`inter_bot_mail`、`browser_use`、`routine_manage`。2026-12-08 ADR 159 另增 `matter_read`、`matter_post`、`matter_submit`。`matter_id` 与 `run_id` 由宿主绑定，不接受工具参数改写。外部 Agent 可获准协作、读有限状态或调用宿主能力。所有动作走各自的 Core 权限、准入和验收入口。按 [ADR 140](140-bot-layered-readable-memory-and-long-term-governance.md) 隔离外部进程、网页、工具输出和同伴正文来源，禁止外部内容改写 `SOUL.md`、自动进入长期记忆、自批权限或绕过 Vault。撤权立即撤去相应能力。
 
 ## D5 · 全驱动权限透传与三按钮审批桥
@@ -121,4 +121,48 @@ Computer Use（#155）、OS 级沙箱（#158）及后续 Hooks 按各自 ADR 实
 
 ## 2026-12-08 · ADR 159：交接包与控制面
 
-[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 修订 D4 第 3、4 点。预览/提交 RPC、`operationId`、停稳后才提交、新线程、旧线程只读和新 Attempt 重新 Claim 保持。D6 的 Gate 1–5 编号、含义和通过标准不变。60 分钟空闲回收与 Gate 3 的 60 秒热空闲不是 Run 心跳租约。
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 修订 D4 第 3、4 点。~~预览/提交 RPC、`operationId`、停稳后才提交、新线程、旧线程只读和新 Attempt 重新 Claim 保持。~~（2026-12-10 Item #327 废除其中用户对话线程的手动交接 RPC、拆分新线程与旧线程只读；Matter/Worker Run 的 `matter_handoff_run`、停稳后才提交、文件指针包与新 Attempt 重新 Claim 保持。）D6 的 Gate 1–5 编号、含义和通过标准不变。60 分钟空闲回收与 Gate 3 的 60 秒热空闲不是 Run 心跳租约。
+
+<a id="item-327-seamless-runtime-switch-2026-12-10"></a>
+
+## 2026-12-10 · Item #327 修订：废除对话级引擎强锁定与手动交接弹窗，确立原地无缝切换与后台静默上下文续接
+
+项目主人于 2026-12-10 在 Item #327 明确拍板推翻 2026-12-07 方案 B（Item #218 `e3269`）中「对话发首条消息即强锁引擎 + 必须走手动『交接上下文』弹窗拆出只读新线程」的交互模型。该仪式过度暴露底层 session 隔离细节、显著增加用户心智负担并引发锁死副作用。本修订节自 2026-12-10 起生效，为对话级引擎切换的现行权威；代码实现、存量解封与真包验收随实际代码候选登记。
+
+### 1. 前端零负担原地直接切换执行引擎
+
+- **Bot 归属与默认配置保持**：保留「一个项目一位长期 Bot（Workspace / `SOUL.md` / 记忆 / Matter / 群身份归 Bot）」。桌面「设置 → Agent 运行时」与机器人设置抽屉的引擎配置继续作为「新对话默认引擎」（用于新建对话及派单缺省解析）。
+- **彻底废除对话级锁定与手动交接仪式**：单条对话线程不再在首条消息后强锁死执行引擎。彻底废除：
+  1. 锁标与锁定提示（`本对话已绑定`）；
+  2. 引擎弹窗内的「交接上下文到其他引擎…」「使用其他引擎新开空白对话…」两行动作；
+  3. 底部切换确认卡与手写 8 KB 交接预览弹窗；
+  4. 因切换引擎而拆出新线程并把旧对话置为只读残片的机制。
+- **原地即点即生效与动态头像角标**：用户在对话输入框底栏引擎/模型弹窗中点击任意已准入就绪引擎（`Peer Core` / `Codex CLI` / `Claude Code` / `Google Antigravity` / `Cursor Agent` / `OpenCode` / 其他 ACP），**当场原地生效**，下一条消息直接在当前对话内由新引擎响应。Bot 头像右上角品牌角标跟随当前活跃引擎动态刷新；切换回 `Peer Core` 时不叠加外部角标，保持纯净原版猫。模型与推理强度随当前所选引擎实例联动校验，保留当前输入框草稿、焦点与阅读位置。
+
+### 2. 后端静默自动上下文续接与安全隔离红线
+
+后端在隐藏 session 隔离细节的同时，100% 保留多引擎安全边界：
+
+| 场景 | 后端会话与上下文处理 | 安全与隔离铁律 |
+|---|---|---|
+| **同引擎、同实例指纹连续回合** | 继续原生 `resume` 该引擎自己的 `sessionId` / `threadId`，零额外上下文注入、保留完整 prompt cache。 | 仅在引擎种类、实例 ID 与二进制/配置/账号指纹一致，且中间未插入其他引擎回合时允许原生 `resume`。 |
+| **原地跨引擎切换（如 `Peer Core ↔ Codex ↔ Antigravity`）或同引擎二进制/配置指纹变更（如 `par → agy`）** | 后端自动为目标引擎开启干净的新原生会话。若对话已有历史内容且目标为外部引擎，则在切换后的首轮静默拼入 `≤ 8 KB`（≤ 8192 字节 UTF-8）脱敏可读上下文摘要（复原当前目标、关键决定、涉及文件、最近几轮可读对话摘要）。目标为 `Peer Core` 时直接原生读取对话历史，无需额外注入摘要。 | **严格禁止**把旧引擎原生 `sessionId` / `threadId` 传给新引擎；**严格禁止**在切回旧引擎（如 `A → B → A` 中间已插入 `B` 的回合）时盲目 `resume` 已过时的旧原生会话。摘要与续接载荷**绝不透传**密钥、API Key、凭据、隐藏推理链、旧 `PermissionGrant` 长期授权、审批票或大体积原始工具日志。切引擎后所有工具与写入仍按 Core `BotAccessPolicy`、作用域和有效 `PermissionGrant` 重新核对。 |
+| **单次后台子 Worker Run / Attempt** | 单次执行生命周期内固定由派发时选定的单个引擎跑完，不中途热切子进程。 | 保留冻结的 `runRuntimeKind`、实例、模型/强度、账号代次、独立 Worktree、资源 Claim 与独立 Verifier。Matter 跨引擎续跑继续沿 [ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 的 `matter_handoff_run` 新建重新准入与 Claim 的 Run/Attempt，并保留旧 Run 事实。 |
+
+### 3. 旧数据平滑兼容与解封
+
+- 磁盘上历史上曾被标记为 `handed_off`、`legacy_mixed_readonly` 或带有旧 `lockedRuntime` 指纹的对话均**平滑解封**：
+  - 保留原有对话 ID、完整历史消息及可追溯来源元数据（不删毁历史事实）；
+  - 解除只读与引擎强锁拦截，允许用户在原对话中直接继续选择就绪引擎并发送消息；
+  - 首次由新引擎或指纹变更后的实例接续时，按上表第 2 行的干净新原生会话 + 静默脱敏摘要（外部引擎）规则处理，不再因历史锁定态形成死胡同。
+- 已入队的输入、在途 Run、未结算副作用及第 2 类未知效果（`unknownCalls`）仍按原记录与 [ADR 126](./126-execution-resource-claim-closure-and-unknown-retention.md) / [ADR 127](./127-unknown-outcome-reconciliation-and-delegated-resolution.md) 保护与对账，不因解封而重放或丢失保护。
+
+### 4. 取代与保留边界对照
+
+| 范围 | 2026-12-10 判定 |
+|---|---|
+| 2026-12-07 Item #218 方案 B 的对话线程首条消息强锁、`本对话已绑定` 锁标、手动「交接上下文」弹窗与两行动作、底部切换确认卡、拆分只读新线程、旧混用对话强制转只读 | **废除并取代**（以本节第 1–3 点为准）。 |
+| D1 控制面归属、一个项目一位长期 Bot、L1/L2「新对话默认引擎」、内置全局 Peer Bot 仅内置引擎、L4 单次后台子 Worker Run/Attempt 冻结 | **保留**。 |
+| D2 统一 RuntimeManifest、多实例 CAS 与四驱动；D3 设置一级入口、`RuntimePool` 60 分钟空闲回收、P0 探针可靠性与 `LoopbackGatewayBridge` | **保留**。 |
+| D4 异构 Worker 派发/核验、`PeerControlMcpServer` 与 ADR 159 Matter 跨引擎 `matter_handoff_run` 文件化交接 | **保留**（明确限定于后台 Matter/Worker Run，不强加于用户对话线程）。 |
+| D5 全驱动权限透传、三按钮审批桥与零密钥/零旧 Grant 透传红线；D6 五道零泄漏发版防线（Gate 1–5） | **保留**（M2 及后续候选的对话切引擎验收改按本节原地无缝切换、静默续接、防 `A → B → A` 过期 resume 与旧锁定态解封核对）。 |

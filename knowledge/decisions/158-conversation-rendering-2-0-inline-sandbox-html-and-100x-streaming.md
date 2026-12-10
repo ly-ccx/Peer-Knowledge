@@ -2,7 +2,7 @@
 
 创建时间：2026-12-07
 
-最后更新：2026-12-08（ADR 159 让 `report.md` 走本节四层渲染，交接包不内联正文。前次 2026-12-07。本文仍不登记已测帧时间。）
+最后更新：2026-12-10（Item #327 对齐 ADR 154 修订：用户对话线程改为原地无缝切换引擎 + 后台静默续接，仅单次 Worker Run 保持冻结；`::peer-canvas` 与 `report.md` 正文仍留在文件里，不内联进 ≤ 8 KB 静默摘要或 Matter 指针包。前次 2026-12-08 ADR 159。本文仍不登记已测帧时间。）
 
 状态：Accepted（架构已定案。项目主人于 2026-12-07 批准 Peer 会话区渲染 2.0。Phase 1、Phase 2、Phase 3 的代码实现与发版验收进行中，待合入。页头 Accepted 只表示本架构决定已被接受。）
 
@@ -80,7 +80,7 @@ Layer 2 让不可信、自包含的 HTML 或 SVG 在气泡里执行，同时把�
    ::peer-canvas{file="..." title="..." height="auto"}
    ```
 
-   `file` 必填，是工作区或指定 scratch 授权目录内的相对路径。`title` 可选，只作纯文本标题。`height` 可选，缺省 `auto`；显式像素仍要经过下面的高度门禁。Bot 或 Worker 把完整、自包含、不超过 512 KB 的 HTML 写入该文件，正文只留这一行。这样对话上下文不被整页 HTML 撑开，流式生成不被大段标记阻塞，文件可以复用和持久化，Peer、Codex、Claude 与 ACP 都只需要原样保留这一行。[ADR 154](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) 的显式交接包不超过 8192 字节 UTF-8。~~交接包携带这一行指令、文件身份和内容摘要，不内联 HTML 正文。~~ 2026-12-08 ADR 159：交接包携带文件相对路径与 SHA-256，不内联 HTML 或 `report.md` 正文。会话转录仍保存用户可见的原文；交接缺正文时从已授权文件读取，不从模型记忆补造页面。
+   `file` 必填，是工作区或指定 scratch 授权目录内的相对路径。`title` 可选，只作纯文本标题。`height` 可选，缺省 `auto`；显式像素仍要经过下面的高度门禁。Bot 或 Worker 把完整、自包含、不超过 512 KB 的 HTML 写入该文件，正文只留这一行。这样对话上下文不被整页 HTML 撑开，流式生成不被大段标记阻塞，文件可以复用和持久化，Peer、Codex、Claude 与 ACP 都只需要原样保留这一行。~~[ADR 154](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) 的显式交接包不超过 8192 字节 UTF-8。交接包携带这一行指令、文件身份和内容摘要，不内联 HTML 正文。~~ 2026-12-08 ADR 159：Matter/Worker Run 交接包携带文件相对路径与 SHA-256，不内联 HTML 或 `report.md` 正文。2026-12-10 Item #327：用户对话线程改为原地无缝切引擎后，外部引擎首轮静默拼入的 `≤ 8 KB` 脱敏可读上下文摘要同样只保留指令/文件引用，不内联整页 HTML 正文。会话转录仍保存用户可见的原文；缺正文时从已授权文件读取，不从模型记忆补造页面。
 
 2. 兼容入口是已闭合的 `html` 或 `svg` 围栏。流式未闭合阶段显示源码或轻量骨架，不挂 iframe。闭合后，同时满足下面条件才升级出顶栏：围栏语言是 `html` 或 `svg`；正文不超过 512 KB；并且要么信息串含显式标记 `canvas`，要么通过「有效文档 / 独立视觉」启发式。启发式对 `html` 要求去掉首尾空白后以 `<!doctype html`、`<html` 或 `<svg` 开头（ASCII 大小写不敏感）；对 `svg` 要求存在单一顶层 `<svg`。不满足的围栏保持代码块，可以复制。
 
@@ -179,7 +179,7 @@ Layer 0 在移动端可以降级为原生富文本：代码保持等宽，数学
 | [ADR 118](./118-openui-interactive-results-and-runtime-boundaries.md) | `interactive-result://` 与 OpenUI 特权渲染器保持原边界。任意 HTML 不进入该渲染器。 |
 | [ADR 87](./87-user-turn-live-process-presentation.md) | 过程时间轴、连续回复和「全部事件」开关仍归 ADR 87。本篇不把执行过程画进 HTML 沙箱。 |
 | [ADR 149](./149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md) | 网页执行仍走 Rust CDP。画布 HTML 是不可信展示，不是浏览器工具，也不能发外网请求。 |
-| [ADR 154](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) | 单线程或单个 Run 仍锁定执行引擎。~~跨引擎交接包不超过 8 KB UTF-8，画布正文留在文件里。~~ 2026-12-08 ADR 159：交接包不超过 8192 字节 UTF-8，只含路径与 SHA-256。画布正文和 `report.md` 留在文件里。 |
+| [ADR 154](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) | ~~单线程或单个 Run 仍锁定执行引擎。跨引擎交接包不超过 8 KB UTF-8，画布正文留在文件里。~~ 2026-12-08 ADR 159：Matter 交接包不超过 8192 字节 UTF-8，只含路径与 SHA-256。2026-12-10 Item #327：用户对话线程废除强锁定并改为原地无缝切换引擎 + 后台静默续接（仅单次后台子 Worker Run/Attempt 冻结引擎）；静默摘要（≤ 8 KB）与 Matter 指针包均不内联画布正文与 `report.md`。 |
 | [ADR 155](./155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) | 移动应用壳保持原生。Layer 2 的系统 WebView 只作单文档离线预览。 |
 | [ADR 156](./156-os-level-execution-sandbox-and-deterministic-hooks.md) | OS 执行沙箱约束命令进程。iframe 沙箱约束不可信页面。两者不互相替代，也不共享放行名单。 |
 | [ADR 157](./157-computer-use-hybrid-cua-driver-and-peer-control-plane.md) | 画布内的点击不是 OS 桌面操作。Computer Use 仍只走 ADR 157 的授权、租约和熔断。 |
@@ -195,3 +195,9 @@ Layer 0 在移动端可以降级为原生富文本：代码保持等宽，数学
 ## 2026-12-08 · ADR 159：报告的渲染层
 
 [ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 的 `report.md` 使用本节 Layer 0。可执行 HTML/SVG 使用 Layer 2，沙箱只有 `allow-scripts`。审批、提问、停止和验收按钮留在 Layer 1。本节不因这份报告放宽网络、`file://` 或 `allow-same-origin`。
+
+<a id="item-327-seamless-runtime-switch-2026-12-10"></a>
+
+## 2026-12-10 · Item #327 修订：对话原地切引擎下的画布边界
+
+[ADR 154 · 2026-12-10 Item #327 修订](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10) 废除用户对话级引擎强锁定与拆分只读新线程，改为原地无缝切引擎与后台静默上下文续接（单次后台子 Worker Run/Attempt 仍冻结引擎）。本篇四层渲染、安全红线（仅 `sandbox="allow-scripts"`、零网络、零 `file://`、零 `allow-same-origin`、审批与决策卡留在 Layer 1）和五刀流式提速保持不变。对话内原地切引擎时，外部引擎首轮静默拼入的 `≤ 8 KB` 脱敏可读上下文摘要只携带 `::peer-canvas` 指令或受权文件引用，不内联画布 HTML/SVG 正文，也不把沙箱页面状态冒充为宿主授权。

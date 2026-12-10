@@ -2,7 +2,7 @@
 
 创建时间：2026-06-25
 
-最后更新：2026-12-08（登记 ADR 159：Matter-First 协作总线与文件化交接。前次 2026-12-07 登记 ADR 156、ADR 157、ADR 158、Item #218 方案 B、遗留占用宿主自收口，以及本地真包构建与主人实机验收。下一可用 ADR 编号为 160+）
+最后更新：2026-12-10（Item #327 修订 ADR 150 / 154 / 155 / 158 / 159：废除对话级引擎强锁定与手动「交接上下文」拆分只读新线程，确立原地无缝切换引擎 + 后台静默上下文续接 + 旧锁定态平滑解封，保留单次后台子 Worker Run/Attempt 冻结与安全隔离红线。前次 2026-12-08 登记 ADR 159，2026-12-07 登记 ADR 156、ADR 157、ADR 158、Item #218 方案 B、遗留占用宿主自收口，以及本地真包构建与主人实机验收。下一可用 ADR 编号为 160+）
 
 Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构决策、设计规范、开发经验和运维流程。
 
@@ -123,7 +123,7 @@ Browser Use 2.0 的 Rust CDP、三类目标、四线截图、Vault Origin 与量
 
 运行时退役全局 Evidence 账本、按进展持续执行、Bot 原生定时和总管 Peer 连续性见 [ADR 152](knowledge/decisions/152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md)（Accepted，Item #181（`e2738`，方案 B）与 Item #182（`e2745`），纳入 rc.52）。
 
-平权 Runtime Manifest、多实例、统一管理、异构 Worker 与五道发版防线见 [ADR 154](knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)（Accepted，Item #191 `e2906`，M1–M3）。2026-12-07 Item #218（`e3269`）方案 B 修订 ADR 150 D3、ADR 154 D1/D3/D4 与 ADR 155 D4：单个线程或 Run 锁定执行引擎，跨引擎续聊走显式交接。2026-12-08 ADR 159 将 `ContextHandoffPack` 收成不超过 8192 字节 UTF-8 的文件指针与 SHA-256，完整正文留在宿主文件。这是已接受的契约修订，不表示对应代码已经发布验收。
+平权 Runtime Manifest、多实例、统一管理、异构 Worker 与五道发版防线见 [ADR 154](knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)（Accepted，Item #191 `e2906`，M1–M3）。2026-12-07 Item #218（`e3269`）方案 B 曾引入对话级引擎锁定与手动显式交接；2026-12-08 ADR 159 将 Matter `ContextHandoffPack` 收成不超过 8192 字节 UTF-8 的文件指针与 SHA-256。**2026-12-10 Item #327 推翻对话级引擎强锁定与手动「交接上下文」拆分只读新线程模型**，修订 ADR 150 / 154 / 155 / 158 / 159：设置中心与 Bot 抽屉仍配置「新对话默认引擎」；单条对话线程不再锁死引擎，用户在底栏点选任意就绪引擎当场原地生效，彻底废除锁标（`本对话已绑定`）、交接弹窗与拆分只读新线程，Bot 头像右上角品牌角标跟随活跃引擎动态刷新（`Peer Core` 保持纯净原版猫）；后端对同引擎同实例指纹继续原生 `resume`，对跨引擎切换或实例指纹变更（含 `A → B → A` 切回）严禁复用旧原生 `sessionId`/`threadId`，自动开启干净新原生会话并在对话已有历史且目标为外部引擎时于切换首轮静默拼入 `≤ 8 KB` 脱敏可读摘要（绝不透传密钥、API Key、隐藏推理链、旧 Grant 或大体积原始工具日志；`Peer Core` 原生直读无需注入）；历史 `handed_off` / `legacy_mixed_readonly` / `lockedRuntime` 对话平滑解封；单次后台子 Worker Run/Attempt 仍冻结引擎，Matter 跨引擎接棒继续走 ADR 159 `matter_handoff_run` 与文件指针包。这是已接受的契约修订，不表示对应代码已经发布验收。
 
 原生双端 App、共享 Rust 客户端内核与零信任多宿主机远程连接见 [ADR 155](knowledge/decisions/155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md)（Accepted，Item #191 `e2906`，M4–M5）。
 
