@@ -6,7 +6,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-08（ADR 159 将交接包改为文件指针。前次 2026-12-07 Item #218 `e3269`，D3 对齐方案 B）
+最后更新：2026-12-10（Item #327 修订 D3/D5：废除对话级引擎强锁定与手动「交接上下文」拆分只读新线程，对齐 ADR 154 的原地无缝切换与后台静默上下文续接，保留单 Worker Run 冻结、新对话默认引擎与安全隔离红线。前次 2026-12-08 ADR 159、2026-12-07 Item #218）
 
 状态：Accepted。项目主人于 Item #156（`e2150`）与 Item #157（`e2152`）批准方案及优先级。ADR 146–149 随 `v0.1.0-rc.51` 收尾发版后，`v0.1.0-rc.52` 优先交付 Phase R1。代码实施、数据恢复、实机互操作与发布验收随各自代码候选登记。
 
@@ -77,7 +77,7 @@ Rust 与 TS 的 `BotProfile.runtimeBinding` 为可选对象，含 `kind`、`mode
 
 旧 `profile.json` 缺字段时按 `peer` 和原角色策略解释，缺省字段序列化省略，仅读取后原文件逐字节稳定。显式未知 kind、损坏或不可用引擎返回诊断，禁止隐式改跑其他引擎。Desktop 从抽屉经 typed preload、IPC、Main application service 到 Core 完整传递 PATCH。区分省略、显式恢复默认和更新。Core 在档案锁内重读并合并，或以 revision 做比较交换，原子校验引擎、模型、强度组合；与头像、记忆、角色并发更新时保留双方数据。旧宿主无法保存时报告不可配置。
 
-2026-12-07 Item #218（`e3269`）修订本节，原单轮引擎覆盖条款由 [ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) D1、D3、D4 取代。档案绑定是新对话与缺省派单的引擎默认值。新建或空对话可选择已准入实例，Core 首个有效输入持久接收后锁定会话的引擎、实例和账号代次。同实例下按能力逐轮校验模型和强度。~~已开始会话跨引擎续聊经统一 Core 显式「交接上下文」新开线程，复用最多 8 KB UTF-8 的 `ContextHandoffPack` 与宿主回执。~~ 已开始会话跨引擎续聊仍经统一 Core 显式「交接上下文」新开线程。2026-12-08 ADR 159：`ContextHandoffPack` 仍不超过 8192 字节 UTF-8，内容改为 `spec.md`、`report.md`、`diff.json`、`run-brief.md` 的相对路径与 SHA-256，并带宿主回执。
+2026-12-07 Item #218（`e3269`）曾修订本节，以线程级引擎锁定和显式交接新线程取代原单轮引擎覆盖。**2026-12-10 Item #327 推翻其中对话级强锁与手动交接拆分只读新线程的条款**，具体以 [ADR 154 · 2026-12-10 Item #327 修订](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10) 为准：档案绑定继续作为新对话与缺省派单的默认引擎；单条对话线程不再锁死引擎，用户在底栏选择任意就绪引擎当场原地生效；同引擎同实例指纹继续原生 `resume`，跨引擎切换或实例指纹变更（含 `A → B → A` 切回）严禁复用旧原生 `sessionId`/`threadId`，由后端自动开启干净新原生会话并在对话已有历史且目标为外部引擎时静默拼入 `≤ 8 KB` 脱敏可读上下文摘要（`Peer Core` 原生直读对话历史，无需额外注入）；历史上 `handed_off` / `legacy_mixed_readonly` / `lockedRuntime` 对话平滑解封。2026-12-08 ADR 159 的 `≤ 8192` 字节文件指针 `ContextHandoffPack` 继续适用于 Matter/Worker Run 跨引擎接棒（`matter_handoff_run`）。
 
 每个 Run 继续冻结 `runRuntimeKind`、实例、实际 model/effort、档案修订、`accountScope` 与准入时的 `accountUsageRevision`、工作树与 run/turn/attempt 身份。历史、在途、恢复、回执、账本与任务徽标都读这份快照。Matter 跨引擎续跑另建有来源链接的 Attempt 并冻结新身份。
 
@@ -120,7 +120,7 @@ Item #150（`e2134`）约束主壳和原版小猫。以下改动限既有挂点�
 |---|---|
 | 设置 → 模型渠道 | 在 `LlmSettingsPanel` 局部增加「执行引擎」。按实例显示名称、协议、版本、登录／健康态、可用模型与额度来源，支持用户显式检测、登录指引及 R2 Registry 安装。检测在临时目录握手，零推理、零项目写入。Renderer 只读 Core 结果。 |
 | Bot 抽屉与 Composer | `BotSettingsTab` → `BotPolicyFields` → `BotModelControls` → `ModelPicker` 联动「引擎 × 模型 × 强度」，注明使用本机哪个订阅或渠道。可用组合一次提交，保存失败保留草稿并提示原因。Composer 单次覆盖仅作用于新 Run。 |
-| 头像与任务现场 | Bot 名册传入当前档案 kind。保持 `BotAvatar` 绘图、配件和动效原样，复用右下 14px `ExecutorIcon`；仅外部引擎自动点亮，照片和生成头像同规则。历史及在途任务、审批、Matter 子 Run 从冻结 `runRuntimeKind` 取徽标。通用 ACP 用产品实例标识或通用外部图标。 |
+| 头像与任务现场 | Bot 名册传入当前档案 kind。保持 `BotAvatar` 绘图、配件和动效原样，复用外部 `ExecutorIcon`；仅外部引擎自动点亮，照片和生成头像同规则（2026-12-10 Item #327：对话内 Bot 头像右上角品牌角标跟随当前活跃引擎动态刷新，`Peer Core` 保持纯净原版猫）。历史及在途任务、审批、Matter 子 Run 仍从冻结 `runRuntimeKind` 取徽标。通用 ACP 用产品实例标识或通用外部图标。 |
 | 群聊、Matter 与 Routine | 同一 2–6 位同事群可由 Peer 总管、Claude 规划、Codex 构建等异构成员协作。群仍依 speaker 独立上下文串行发言，Routine 仍由 Core 调度，Matter 时间轴沿原调用展示步骤、审批、真实 diff、证据与逐条核验。遇 Browser 等仅内置支持的能力，提示显式交给 Peer 或已获准的受控 MCP，依原目标／授权重新准入。 |
 | 设置与对话用量 | `UsageStatsPanel` 提供按引擎、Bot、项目/Matter、provider 与周期筛选。`AccountUsageDetails` 及聊天的 `ContextAccountUsage` 同源呈现订阅窗口、reset 与 API 账单／预算，显示来源、覆盖和缺失原因。`ContextUsagePanel` 的上下文容量仍由单次容量观测提供。 |
 | Native CLI / TUI 2.0 | `peer runtime list [--json]`、`peer runtime probe <id>`、`peer runtime install <acp-registry-id>`，以及 `peer usage [--by runtime\|bot\|provider] [--window 5h\|daily\|weekly\|monthly] [--json]`。以真实 usage 子命令替换现有 `Command::Usage` 的用量占位，保留参数错误提示。TUI 状态行与 Ctrl+P 提供会话覆盖、Bot 默认绑定和额度查看，说明切换作用域。与 Desktop 使用同一 Core 服务、修订与可用性。 |
@@ -203,4 +203,14 @@ Item #188 将 R1 的 Codex CLI 真实直聊准入纳入 `v0.1.0-rc.53`，按 [D2
 
 ## 2026-12-08 · ADR 159：指针包
 
-[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 只改 D3 交接包的内容。引擎锁定、显式新线程、旧线程只读，以及用量和 Harness 准入保持。包内仍然排除密钥、旧 Grant 和隐藏推理。
+[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 只改 D3 交接包的内容。~~引擎锁定、显式新线程、旧线程只读~~（用户对话级的锁定与只读拆分已由下方 2026-12-10 Item #327 废除；Matter/Worker Run 冻结与文件指针交接包保持），以及用量和 Harness 准入保持。包内仍然排除密钥、旧 Grant 和隐藏推理。
+
+<a id="item-327-seamless-runtime-switch-2026-12-10"></a>
+
+## 2026-12-10 · Item #327 修订：废除对话级引擎强锁定，确立原地无缝切换与静默上下文续接
+
+本节对齐 [ADR 154 · 2026-12-10 Item #327 修订](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10)，取代本篇 D3 中 2026-12-07 Item #218 引入的对话级引擎强锁定与手动「交接上下文」拆分只读新线程条款：
+
+- **取代范围**：单条对话线程不再于首条消息后锁死引擎，不再要求弹窗手动交接或把旧对话置为只读；历史 `handed_off` / `legacy_mixed_readonly` / `lockedRuntime` 对话平滑解封。用户在对话底栏选择任意就绪引擎当场原地生效，Bot 头像右上角品牌角标随活跃引擎刷新（`Peer Core` 保持纯净原版猫）。
+- **静默续接与隔离红线**：同引擎同实例指纹连续回合继续原生 `resume`（零额外上下文注入、保留完整 prompt cache）；原地跨引擎切换或实例指纹变更（含 `A → B → A` 切回）严格禁止透传或盲目 `resume` 旧原生 `sessionId`/`threadId`，后端自动开启干净新原生会话，仅在对话已有历史且目标为外部引擎时于切换后首轮静默拼入 `≤ 8 KB` 脱敏可读上下文摘要（绝不透传密钥、API Key、隐藏推理链、旧 `PermissionGrant` 或大体积原始工具日志；`Peer Core` 原生直读对话历史无需注入）。
+- **保留范围**：D1 控制面与能力准入、D2 驱动与平台进程树收容、D3 `BotProfile.runtimeBinding` 作为「新对话默认引擎」以及单次后台子 Worker Run/Attempt 冻结 `runRuntimeKind`、D4 四层统一用量监控与账号代次隔离、D7 R01–R07 硬门及 D8 候选回执要求全部保持不变。实现与实机验收随代码候选另记。

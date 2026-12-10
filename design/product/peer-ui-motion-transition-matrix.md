@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## 2026-12-10 · Item #327：对话原地切引擎与动态头像角标
+
+P06/P28、C137/C161、T02/T04/T07。对话输入框底栏引擎/模型弹窗选择任意就绪引擎后在原对话容器内当场生效，不再弹出手动交接预览弹窗、底部切换确认卡或跨线程跳转，也不把原对话置为只读态。切换引擎保持当前输入框草稿、键盘焦点与消息阅读锚点，联动刷新可用模型与推理强度，并即时更新 Bot 头像右上角品牌角标（`Peer Core` 保持纯净原版猫，无外部角标叠加）。`prefers-reduced-motion` 下角标与选择器呈现静态终态，不引入额外动画或计时器。架构已定案，代码实现与发布验收另记。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10) · [ADR 155](../../knowledge/decisions/155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md#item-327-seamless-runtime-switch-2026-12-10)
+
 ## 2026-12-07 · ADR 158：内联画布高度、预览切换与离屏占位
 
 P06、T05/T08。内联 HTML 画布的高度只动画单个容器的 `height` 与内容的 `opacity`。宿主采用已校验高度，流式增长期间不对全部可见行做同步测量。预览、源码与全宽切换保持该气泡的阅读位置；切回源码不跳到消息顶部。离屏冻结换成记住高度的占位，滑回时按原高度恢复。快速反向时取消未完成过渡并落到最新目标。`prefers-reduced-motion` 取消高度和透明度补间，直接呈现终态。动效不表示沙箱已隔离、权限已批准或执行已成功。状态为 ADR 158 Accepted · Phase 1/2 实施中。Phase 1 为零视觉改动；Phase 2 的过渡要等 1:1 交互稿签收后才实现。 [ADR 158](../../knowledge/decisions/158-conversation-rendering-2-0-inline-sandbox-html-and-100x-streaming.md) · [动效](../../knowledge/specifications/motion-system.md) · [过渡](../../knowledge/specifications/transition-system.md)

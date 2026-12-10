@@ -2,7 +2,7 @@
 
 创建时间：2026-12-08
 
-最后更新：2026-12-08（基于主人 2026-12-08 拍板状态交接图、五角色泳道图与文件化交接范式定案，Item #249）
+最后更新：2026-12-10（Item #327 澄清兼容面边界：用户对话线程废除引擎强锁定与手动交接拆分只读新线程，改由 ADR 154 2026-12-10 修订执行原地无缝切换与后台静默摘要续接；本篇单次后台 Worker Run/Attempt 冻结、`matter_handoff_run`、宿主文件化交接及 159-G01–159-G14 全部保持。前次 2026-12-08 Item #249）
 
 状态：Accepted（架构方案已定案，Phase 1–3 代码实现、三端真包门禁与发布验收尚未完成，随候选版本登记）
 
@@ -27,7 +27,7 @@
 | [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) | **保持全量工具、审批、Claim 与短直做，修订 D1/D3 的派单动词。** 单轮短直做仍留主聊天，不立任务书。独立委派与中途转交统一为 `matter_dispatch` 加完整 `spec.md`。 |
 | [ADR 147](./147-unified-matter-dossier-default-intake-and-verified-closure.md) | **保持四阶段与缺证不关单，修订载体和工具名。** 短直做不立单。需要独立交付、跨回合或委派时仍先有 Matter 再有 Run，缺无单授权返回 `MATTER_REQUIRED`。`report.md` 是候选叙述，存在本身不是 `met`。文书缺漏返回可恢复错误或进入 `in_review` 并标缺失项，不把 Worker 判成失败。`TaskWorkspaceView` 只读打开 `report.md` 与 `diff.json`。 |
 | [ADR 148](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) | **保持 D1 五个产品原语、审批、群聊、Pages、Routines 与 Item #228/#230。** 本篇不复用「五个产品原语」这个名字。D2 的协同记录改为读取 `matter_events` 与文件指针。 |
-| [ADR 150](./150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) / [ADR 154](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) / [ADR 155](./155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) / [ADR 158](./158-conversation-rendering-2-0-inline-sandbox-html-and-100x-streaming.md) | **保持单线程与单 Run 的引擎冻结、三按钮审批、Gate 1–5 和沙箱红线。修订交接包。** `ContextHandoffPack` 仍 ≤ 8192 字节 UTF-8，仍排除密钥与旧 Grant。包内只放 `spec.md`、`report.md`、`diff.json`、`run-brief.md` 的安全相对路径与 SHA-256。`PeerControlMcpServer` 增挂 `matter_read` / `matter_post` / `matter_submit`。`report.md` 的 Markdown 走 ADR 158 Layer 0，可执行 HTML 走 Layer 2，拍板卡留在 Layer 1。 |
+| [ADR 150](./150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md) / [ADR 154](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) / [ADR 155](./155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) / [ADR 158](./158-conversation-rendering-2-0-inline-sandbox-html-and-100x-streaming.md) | ~~**保持单线程与单 Run 的引擎冻结**~~ **2026-12-10 Item #327 澄清：仅保持单次后台子 Worker Run/Attempt 的引擎冻结，用户对话线程不再强锁死引擎（改为原地无缝切换 + 后台静默续接，见 [ADR 154 2026-12-10 修订](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10)）。三按钮审批、Gate 1–5 和沙箱红线保持。修订 Matter/Worker Run 交接包。** 面向 Matter 跨引擎 `matter_handoff_run` 的 `ContextHandoffPack` 仍 ≤ 8192 字节 UTF-8，仍排除密钥与旧 Grant，包内只放 `spec.md`、`report.md`、`diff.json`、`run-brief.md` 的安全相对路径与 SHA-256。`PeerControlMcpServer` 增挂 `matter_read` / `matter_post` / `matter_submit`。`report.md` 的 Markdown 走 ADR 158 Layer 0，可执行 HTML 走 Layer 2，拍板卡留在 Layer 1。 |
 | [ADR 151](./151-inter-bot-mail-targeted-broadcast-and-host-resource-lease.md) | **保持邮箱、广播、64 KiB 信封与 6 轮/60 秒防环。** Run 活跃心跳租约表 `matter_run_leases` 复用 D5 的 fencing token 范式（30 秒续报，60 秒超时）。它只回收活跃运行态租约与 ADR 151 的 `HostResourceLease`，以及 ADR 126 第 1 类死进程空未知占用。 |
 | [ADR 152](./152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md) | **保持 D1 与 D2 护栏 4，修订压缩与停滞协同。** 相同调用指纹的停滞检测取代 ADR 143 D4 的问答轮次硬顶。上下文约 85% 的自动压缩保留文件指针与 SHA-256，不把整份 `spec.md` 压进摘要。 |
 
@@ -330,3 +330,12 @@ Mobile FFI、Native CLI 与 TUI 读取同一 `lifecycleState`、同一文件指�
 ## 尚未发生的事
 
 截至本篇写入：Phase 1 的 `collaboration_bus.sql`、五个协作原语、原子发布与租约表没有作为已验收代码合入。Phase 2 的 `PeerControlMcpServer` 新工具、外部 resume、自动交卷、桌面三段交付卡与主人签收的 1:1 交互稿没有实现记录。Phase 3 的 Mobile FFI、Native CLI/TUI 同源投影，以及旧工具投影的移除，没有候选回执。159-G01 至 159-G14 是今后候选必须满足的标准，不是本知识库提交已经测得的结果。后续代码 PR 必须把证据绑定到当时的代码树，不能用本篇的 Accepted 代替真包验收或发布批准。
+
+<a id="item-327-seamless-runtime-switch-2026-12-10"></a>
+
+## 2026-12-10 · Item #327 修订：区分用户对话原地切换与后台 Worker Run 交接
+
+[ADR 154 · 2026-12-10 Item #327 修订](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10) 废除了 2026-12-07 Item #218 方案 B 的「用户对话级引擎强锁定 + 手动『交接上下文』拆分只读新线程」交互模型，并明确两条职责边界，避免与本篇 Matter 协作总线混淆：
+
+1. **用户对话线程（Conversation / Thread）**：不再强锁死引擎，不再要求弹窗手动交接或把原对话置为只读；用户原地切引擎当场生效，后端自动保证原生会话隔离（严禁跨引擎传递或对 `A → B → A` 过期原生会话盲目 `resume`），并在对话已有历史且目标为外部引擎时于切换后首轮静默拼入 `≤ 8 KB` 脱敏可读上下文摘要（零密钥、零旧 Grant、零隐藏推理链、零大体积原始工具日志；`Peer Core` 原生直读历史无需注入）。
+2. **后台 Matter / Worker Run（本篇范围，全部保留）**：单次后台子 Worker Run / Attempt 在单次执行生命周期内仍固定由派发时选定的单个引擎跑完，不中途热切子进程。Matter 跨引擎续跑继续走本篇 D3 的 `matter_handoff_run`（确认旧树停稳且无 `unknown_outcome` → 在同一 Matter 下新建重新准入与 Claim 的 Run → 发布 `run-brief.md` 与 `≤ 8192` 字节文件指针 `ContextHandoffPack`）。本篇 D1–D7 及 159-G01–159-G14 均不因用户对话级解锁而弱化。
