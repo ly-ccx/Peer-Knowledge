@@ -2,7 +2,9 @@
 
 创建时间：2026-12-02
 
-最后更新：2026-12-08（ADR 159 将可核验 diff 改为宿主直采的 `diff.json`。前次 2026-12-07 Item #229。隔离、Claim 与清理规则保持）
+本次修订：2026-12-10（Item #345，显式弃置已停稳 Matter 的脏工作树）
+
+前次更新：2026-12-08（ADR 159 将可核验 diff 改为宿主直采的 `diff.json`。前次 2026-12-07 Item #229。隔离、Claim 与清理规则保持）
 
 状态：Accepted（2026-12-02 项目主人在 Item #120 `e1586` 批准 D1–D5。Item #166 `e2384` 批准工作树 Shell 放行与审批镜像修订纳入 `v0.1.0-rc.51`。2026-12-07 Item #229 `e3513` 批准聊天输入框「工作树与基线」弹窗设计并启动施工。实现、合流和发布验收另记）
 
@@ -145,3 +147,11 @@ Item #229（`e3513`）已批准设计稿并启动施工，代码与发布验收�
 ## 2026-12-08 · ADR 159：diff 载体
 
 [ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 修订 D4 的可核验 diff 与 D5 里依赖该 diff 的验收观察。受管 Worktree、冻结 `baseSha`、稳定任务分支、脏树不删、Item #229 默认起点和执行 Claim 保持。模型不能作者冒充 `diff.json`。采集失败记 `diffStatus: unavailable`，不把 Run 判成失败。
+
+## 2026-12-10 · Item #345 显式弃置脏工作树
+
+本节修订 D4 与 D5 的脏树清理例外，并补充 ADR 159 D3 的 Matter 工具契约。一般取消与普通清理继续保留脏树。仅 Matter 取消工具允许显式 `cleanupWorktree: true, force: true`（MCP 用 `cleanup_worktree`）。该调用作用于 `scope: matter`，仅在用户明确确认丢弃未提交改动后发起。只读拒绝，AskBeforeLocal 和 AutoWorkspace 必须逐次确认并提示未提交改动会丢弃。当前 FullLocal 可直接准入，既有角色、审批及租约边界同时生效。
+
+清理经过监督器停稳与未知副作用检查、主 checkout 与工作树身份核对、设备级 Claim 和 Git common-dir 锁。宿主在实际删除前复核受管路径与符号链接，严禁删除主 checkout。Git 已登记时定向删除该树。Git 登记缺失时，只有仍能从原宿主绑定验证残余目录归属且没有独立仓库元数据时才清理。仅原绑定的空临时分支可清理，含独有提交的分支保留。原有交付与恢复记录继续保留。
+
+已取消事项可用新的操作 ID 补清，保留既有取消状态并记清理回执和事件。相同操作 ID 与相同请求重放原回执。工具 Run 摘要只投影调度与排查所需标量，桌面详情继续由完整 Run 投影提供。Matter 列表时间来自同一存储条目的 `updatedAt`。
