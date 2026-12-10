@@ -789,3 +789,5 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 2026-12-08：新增 [ADR 159](159-matter-first-collaboration-bus-and-file-backed-handoff.md)。Matter-First 协作总线、宿主文件化交接与五个协作原语以该篇为权威。页头分桶合计 147，下一可用编号 160+。Phase 1–3 实现与发版验收未完成。同日修订 ADR 138、141、143、144、145、147、148、150、151、152、154、155、158。
 
 2026-12-10：[Item #327](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10) 修订 ADR 150、154、155、158、159：推翻 2026-12-07 Item #218 方案 B 的对话级引擎强锁定、锁标与手动「交接上下文」拆分只读新线程模型，确立「原地无缝切换引擎 + 后台静默上下文续接 + 旧锁定态平滑解封」；保留单次后台子 Worker Run/Attempt 冻结、新对话默认引擎、ADR 159 Matter 跨引擎 `matter_handoff_run`、安全隔离红线与 Gate 1–5。不新增决策文件，页头分桶仍为 147，下一可用编号仍为 160+。实现、存量解封与发布验收另记。
+
+2026-12-11：[Item #354 · ADR 87 外部引擎实时模型分段](87-user-turn-live-process-presentation.md#item-354-external-model-trace)为 ACP、Codex 和 Claude Code 定义实时与历史同源的事件推导计时及来源标注，延续 ADR 150、154 的宿主和计量边界。
