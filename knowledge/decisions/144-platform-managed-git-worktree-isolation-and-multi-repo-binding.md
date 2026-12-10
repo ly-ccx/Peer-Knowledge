@@ -2,7 +2,7 @@
 
 创建时间：2026-12-02
 
-最后更新：2026-12-08（ADR 159 将可核验 diff 改为宿主直采的 `diff.json`。前次 2026-12-07 Item #229。隔离、Claim 与清理规则保持）
+最后更新：2026-12-11（Item #356 明确初次 Matter 派发的 Git 准入拒单。）前次 2026-12-08（ADR 159 将可核验 diff 改为宿主直采的 `diff.json`。前次 2026-12-07 Item #229。隔离、Claim 与清理规则保持）
 
 状态：Accepted（2026-12-02 项目主人在 Item #120 `e1586` 批准 D1–D5。Item #166 `e2384` 批准工作树 Shell 放行与审批镜像修订纳入 `v0.1.0-rc.51`。2026-12-07 Item #229 `e3513` 批准聊天输入框「工作树与基线」弹窗设计并启动施工。实现、合流和发布验收另记）
 
@@ -45,6 +45,8 @@ Item #120 的 Bot 注册在含七个一级仓库或 linked worktree 的聚合目
 结构化目标绑定提供身份，实际动作仍走 capability 与权限准入。复用原只读 Git 的身份、脱敏和行动权约束。 [ADR 106](./106-readonly-git-and-delegation-capability-admission.md) · [ADR 92](./92-scoped-permission-inheritance.md) · [ADR 101](./101-bot-owned-access-policy.md)
 
 ### D2 · 隔离准备失败的可重试阻塞态
+
+初次 `matter_dispatch` 先按 [ADR 159 Item #356](159-matter-first-collaboration-bus-and-file-backed-handoff.md#item-356-dispatch-admission) 处理无副作用的 Git 准入拒单。下列阻塞和恢复规则适用于已准入的派发及已存在的 Run。
 
 显式 `worktree`、可信 Git 目标的默认 `auto`，以及其他必须隔离的情况，准备或执行前复核失败时保持任务 `blocked`。目标缺失或歧义时投影为待绑定目标（`needs-target`）。`git_not_repository`、未授权或失效目标、无有效基线、unborn `HEAD`、分支冲突、磁盘及权限错误都禁止降级原地写。宿主先落阻塞事实与回执，再继续接收输入。此时无 Worker 写执行、无成功隔离标记。若准备已有部分 Git 或文件系统副作用，原操作身份和保护由 D4 对账。
 
