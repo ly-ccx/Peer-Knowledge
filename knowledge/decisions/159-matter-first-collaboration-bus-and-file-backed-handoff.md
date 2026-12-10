@@ -2,7 +2,7 @@
 
 创建时间：2026-12-08
 
-最后更新：2026-12-10（Item #327 澄清兼容面边界：用户对话线程废除引擎强锁定与手动交接拆分只读新线程，改由 ADR 154 2026-12-10 修订执行原地无缝切换与后台静默摘要续接；本篇单次后台 Worker Run/Attempt 冻结、`matter_handoff_run`、宿主文件化交接及 159-G01–159-G14 全部保持。前次 2026-12-08 Item #249）
+最后更新：2026-12-10（Item #352 细化文件续读与活动 Run 投影，见 §3.2。Item #327 澄清兼容面边界：用户对话线程废除引擎强锁定与手动交接拆分只读新线程，改由 ADR 154 2026-12-10 修订执行原地无缝切换与后台静默摘要续接；本篇单次后台 Worker Run/Attempt 冻结、`matter_handoff_run`、宿主文件化交接及 159-G01–159-G14 全部保持。前次 2026-12-08 Item #249）
 
 状态：Accepted（架构方案已定案，Phase 1–3 代码实现、三端真包门禁与发布验收尚未完成，随候选版本登记）
 
@@ -204,6 +204,16 @@ Item #230 的可见文案继续从这一派生读取：`waiting_input` 且 `wait
 | `request_parent_input` | `matter_post(kind=question)`。不再截到 1000/2000 字符 |
 | `escalate_worker_question` | `matter_post(kind=needs_you)`。仍是一张卡、一个 `requestId`、一份用户回执 |
 | `get_session(detail=report)` | `matter_read` 返回 `report.md` 的路径与 SHA-256。唤醒包里的摘要不能代替这个文件 |
+
+<a id="item-352-read-contract"></a>
+
+### 3.2 Item #352 读取与续页契约（2026-12-10）
+
+本节细化 D3 的读取出参，并取代 Peer Control 超限工作区文件只返回截断正文的行为。原生和 MCP 的 `matter_read` 均回显报告与规格实际页首字节位置。请求落在 UTF-8 续字节时前进到下一个字符边界。到达或越过文件末尾时，回显该文件字节长度，正文为空，截断为 false，下一页游标为 null。继续沿已有 Matter 产物指针和版本读取。超出权限参数摘要安全整数范围的偏移，在能力准备阶段收敛到安全整数上限。该上限高于受管产物文件大小，仍由实际 EOF 决定回显。
+
+`matter_read` 以运行记录的轻量摘要表示 `latestRun`，无运行记录时返回 null。只有活动标识与运行的会话或 Run 标识精确匹配时才返回 `activeRun`。事项结束时活动标识与活动摘要均为 null，历史仍通过 `latestRun` 可见。读取投影适用于仍有遗留活动标识的终态记录。
+
+已准入的 `workspace_read` 可选 `start_line`、`end_line`，沿 [ADR 51](./51-unified-desktop-cli-file-tools.md) 使用原生 `read_file` 的从 1 开始的闭区间。缺省沿既有读取行为，显式零、null、非整数和反向区间在 MCP 入参校验中拒绝。超出 48 KiB 响应预算时，优先在完整行边界截断并给出 `readHint` 和可继续的 `nextStartLine`。单行超过预算时返回该行的有界前缀，并指出行翻页无法读取该行剩余内容。路径限制、敏感资源防护、授权和 Evidence 沿同一能力链。
 
 <a id="d4"></a>
 
