@@ -353,3 +353,13 @@ Mobile FFI、Native CLI 与 TUI 读取同一 `lifecycleState`、同一文件指�
 
 1. **用户对话线程（Conversation / Thread）**：不再强锁死引擎，不再要求弹窗手动交接或把原对话置为只读；用户原地切引擎当场生效，后端自动保证原生会话隔离（严禁跨引擎传递或对 `A → B → A` 过期原生会话盲目 `resume`），并在对话已有历史且目标为外部引擎时于切换后首轮静默拼入 `≤ 8 KB` 脱敏可读上下文摘要（零密钥、零旧 Grant、零隐藏推理链、零大体积原始工具日志；`Peer Core` 原生直读历史无需注入）。
 2. **后台 Matter / Worker Run（本篇范围，全部保留）**：单次后台子 Worker Run / Attempt 在单次执行生命周期内仍固定由派发时选定的单个引擎跑完，不中途热切子进程。Matter 跨引擎续跑继续走本篇 D3 的 `matter_handoff_run`（确认旧树停稳且无 `unknown_outcome` → 在同一 Matter 下新建重新准入与 Claim 的 Run → 发布 `run-brief.md` 与 `≤ 8192` 字节文件指针 `ContextHandoffPack`）。本篇 D1–D7 及 159-G01–159-G14 均不因用户对话级解锁而弱化。
+
+<a id="item-376-worker-lease"></a>
+
+### Item #376 · Worker 执行租约与主对话回执（2026-12-11）
+
+受监督的 Matter 派发、同引擎或跨引擎接棒、详情重派与 follow-up 先登记计划、当前 epoch 和 Run；排队和资源等待不消耗执行租约 TTL。执行槽位获得后、外部探测和启动准备前，Worker 按 Matter、session 和 epoch 取得执行租约并运行心跳，覆盖准备和执行；失去 fence 时停止接受工具效果并取消本次执行。旧预签租约只有在没有执行证据时才允许安全处置；兼容的非受监督原语保留并同步自己的租约 token。
+
+未进入外部执行且有确定启动失败证据时，将当前 episode 终结为启动失败。执行证据或未知资源效果使 Run 进入待确认时，保留 worktree、资源权属及证据，迟到错误无法把该 episode 改为确定失败。已结算 episode 不再被回收改写。终结校验当前 session、epoch 与执行代际。同一 workspace/Matter/session/epoch 在原主对话只追加一条权威失败回执；真正的新 Run 或下一 epoch 有独立回执。适用 Item #357 的用户输入优先、作用域、幂等和可见性边界。
+
+Bot 目录用最新可见消息决定未读和活动时间；正文、附件或已知结构化卡提供摘要，未知空卡向前回退。用户可见回执、Matter 和查看现场共享同一失败分类和双语文案；只含旧错误码的记录以已知事实降级展示。

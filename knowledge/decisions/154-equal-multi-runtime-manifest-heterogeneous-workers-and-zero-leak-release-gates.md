@@ -176,3 +176,7 @@ Computer Use（#155）、OS 级沙箱（#158）及后续 Hooks 按各自 ADR 实
 | D2 统一 RuntimeManifest、多实例 CAS 与四驱动；D3 设置一级入口、`RuntimePool` 60 分钟空闲回收、P0 探针可靠性与 `LoopbackGatewayBridge` | **保留**。 |
 | D4 异构 Worker 派发/核验、`PeerControlMcpServer` 与 ADR 159 Matter 跨引擎 `matter_handoff_run` 文件化交接 | **保留**（明确限定于后台 Matter/Worker Run，不强加于用户对话线程）。 |
 | D5 全驱动权限透传、三按钮审批桥与零密钥/零旧 Grant 透传红线；D6 五道零泄漏发版防线（Gate 1–5） | **保留**（M2 及后续候选的对话切引擎验收改按本节原地无缝切换、静默续接、防 `A → B → A` 过期 resume 与旧锁定态解封核对）。 |
+
+### Item #376 · 异构 Worker 准入与终结（2026-12-11）
+
+同引擎与跨引擎 Matter Worker 共用 [ADR 159 的执行租约与回执契约](159-matter-first-collaboration-bus-and-file-backed-handoff.md#item-376-worker-lease)。外部启动准备前获取当前 episode 的执行租约并立刻守卫心跳；心跳失败时取消 Worker 和新工具效果。确定的启动失败与执行结果未知按本 episode 证据收敛，保留未知效果的资源 Claim。一段执行只给原主对话一条权威失败回执，并让查看现场复用诊断。
