@@ -1569,3 +1569,14 @@ P13 / ReplyContext、ReplyDetails、BotProcess（RC 51）：默认单行活动�
 ## RC.54 Item #215 · 薄账本与工作现场
 
 P06/P10、C216–C218：首屏以任务书和活跃计数开场，零事项空态不受旧历史干扰。宿主替代链驱动可展开归档。真实任务书的决定、验收、运行与交付来源保持可追溯。顶部三动作各有归属，机器人设置始终选择四个页签之一。验证范围登记于实际代码候选。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#thin-ledger-desktop-2026-12-06)。2026-12-07 Item #228 方案 B 在此之上退役主对话顶栏横向任务书条和输入框上方汇总条；收起工作现场时不回弹横条，活跃提示只留在「工作现场」图标上的中性数字徽标。同日 Item #230 改为诚实 `MatterDisplayState`，并让总览与详情共享右侧浮卡。代码与发布验收另记。
+
+### Item #376 · 执行回执、目录与查看现场（2026-12-11）
+
+| 触点 | 统一规则 |
+| --- | --- |
+| Worker 排队及启动 | 排队保留任务身份。执行槽位到手后签本 episode 的短租约，心跳守卫整个准备和执行过程。 |
+| 原主对话 | 同一个 Run/epoch 一条宿主失败回执，区分确定启动失败和效果尚未确认。后续真实重跑使用自己的回执。 |
+| Bot 侧栏 | 最后一条可见消息决定未读与时间。失败/交付空正文卡用安全本地化摘要；未知空卡沿用最近可显示的正文、附件或卡摘要。 |
+| 查看现场及详情 | 使用同一 Run/epoch 的诊断和双语文案，保留未知效果与历史记录的诚实降级。派单 JSON、哈希和路径完整换行且可原样复制。 |
+
+[ADR 159 生命周期与回执](../../knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md#item-376-worker-lease)

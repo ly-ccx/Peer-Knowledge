@@ -151,3 +151,7 @@ Item #229（`e3513`）已批准设计稿并启动施工，代码与发布验收�
 ## 2026-12-08 · ADR 159：diff 载体
 
 [ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 修订 D4 的可核验 diff 与 D5 里依赖该 diff 的验收观察。受管 Worktree、冻结 `baseSha`、稳定任务分支、脏树不删、Item #229 默认起点和执行 Claim 保持。模型不能作者冒充 `diff.json`。采集失败记 `diffStatus: unavailable`，不把 Run 判成失败。
+
+### Item #376 · Worktree 启动与回收边界（2026-12-11）
+
+受监督 Run 排队时只登记工作树绑定和当前 episode。外部 Worker 在获得执行槽位并通过基础校验后取得短执行租约，心跳覆盖启动准备、工具准入和运行。核对 workspace、Matter、session 和 epoch 后才允许执行。启动前确定失败释放租约；有未知执行效果时保留 Worktree/Claim 和 Evidence，由已有资源对账路径解决。租约回收和晚到终结不得覆盖另一个 episode。详见 [ADR 159 的 Item #376 修订](159-matter-first-collaboration-bus-and-file-backed-handoff.md#item-376-worker-lease)。
