@@ -19,6 +19,8 @@
 
 2026-12-10：[Item #327](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10) 推翻 2026-12-07 Item #218 方案 B 的对话级引擎强锁定与手动「交接上下文」拆分只读新线程模型，修订 [ADR 154](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10) / [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md#item-327-seamless-runtime-switch-2026-12-10) / [ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md#item-327-seamless-runtime-switch-2026-12-10) / [ADR 158](158-conversation-rendering-2-0-inline-sandbox-html-and-100x-streaming.md#item-327-seamless-runtime-switch-2026-12-10) / [ADR 159](159-matter-first-collaboration-bus-and-file-backed-handoff.md#item-327-seamless-runtime-switch-2026-12-10)。设置中心与 Bot 抽屉仍配置「新对话默认引擎」；单条对话不再锁死引擎，底栏点选任意就绪引擎当场原地生效，废除锁标（`本对话已绑定`）、手动交接弹窗与拆分只读新线程，Bot 头像右上角品牌角标跟随活跃引擎动态刷新（`Peer Core` 保持纯净原版猫）。后端对同引擎同实例指纹继续原生 `resume`，对跨引擎切换或指纹变更（含 `A → B → A` 切回）严禁复用旧原生 `sessionId`/`threadId`，自动开启干净新原生会话并在对话已有历史且目标为外部引擎时于切换首轮静默拼入 `≤ 8 KB` 脱敏可读摘要（零密钥/旧 Grant/隐藏推理/大体积原始工具日志；`Peer Core` 原生直读无需注入）。历史 `handed_off` / `legacy_mixed_readonly` / `lockedRuntime` 对话平滑解封。单次后台子 Worker Run/Attempt 仍冻结引擎，Matter 跨引擎接棒继续走 ADR 159 `matter_handoff_run` 与文件指针包。实现、存量解封与发布验收另记。
 
+2026-12-11：[Item #372](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-372--acp-凭据判断与拒绝诊断) 补充 ADR 154 D5，定义 ACP 凭据值硬拒、保守脱敏以及失败卡和过程步骤共用的安全诊断事实。
+
 ## 知识库分层
 
 ADR 是知识库五层中的决策层。产品方向和架构治理各自保留权威；2026-10-23 起，体验冲突以规范层为准。同一篇 ADR 里，后写的「后续」只改它点名的条款。
