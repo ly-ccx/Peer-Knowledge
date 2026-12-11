@@ -12,6 +12,10 @@ P06/P10。架构已接受，代码与像素验收未完成。右侧工作现场�
 
 P06。主会话按四层绘制，状态为 ADR 158 Accepted · Phase 1/2 实施中。Layer 0 是增量富文本，含表格水平滚动与复制、Worker 高亮、懒加载 KaTeX 与净化后的静态 Mermaid / SVG。Layer 1 的审批、提问、停止、任务书内联行和已校验的声明式卡由 Desktop、iOS、Android 原生控件绘制，键盘焦点和读屏名称落在原生控件上。Layer 2 只接受 `::peer-canvas{file title height}` 或已闭合且符合有效文档启发式的 `html` / `svg` 围栏。顶栏是 Frost v2 无硬框分段，选项为 `预览` / `源码` / `全宽`，激活项为纯色块，不新造颜色，不加硬描边外框。`全宽` 打开右侧同一画布文件。未闭合围栏保持源码或骨架。Layer 3 的 `ui://` 反向动作仍走宿主授权。Phase 2 的可见表面要先有主人签收的 1:1 交互稿。本条不表示代码或像素验收已经完成。 [ADR 158](../../knowledge/decisions/158-conversation-rendering-2-0-inline-sandbox-html-and-100x-streaming.md)
 
+## Item #387 · 候选验收与交还
+
+P06/P10、C216–C218。候选轻卡出现在派单对话。右侧依据 Core 区分主 Bot 正在审阅、待用户确认与已交付。确认在途时同一控件只发送一次，接收失败保留同一操作身份供重试。完成与交付回执仍以 Core 的证据门禁为准。验证范围为隔离桌面与原生宿主，发布验收另记。 [ADR 159](../../knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md#item-387-candidate-review-closure)
+
 ## 2026-12-11 · Item #374：任务书失败的主对话回执与诊断
 
 P06/P10、C216–C218。宿主持久回执在原派发主对话展示一次，包含任务书编号、标题、阶段和安全原因。用户显式点击才打开工作现场，右侧以同一 Run 事实区分启动失败、执行失败、验收失败和效果未知。旧数据缺诊断字段时按已知阶段降级。完整诊断和继续协作保留在任务书线程。发布验收另记。 [ADR 159 D5](../../knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md#d5)
