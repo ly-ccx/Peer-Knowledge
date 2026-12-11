@@ -88,6 +88,10 @@ P06、U08/U14、M01、T03/T05/T10。胶囊和浮层共用底边，浮层借用�
 
 P33/P36、C002/C026。T05/T07/T09 沿共享折叠及窗口交接，返回原渠道触发点与读位，连击或切组取消旧预览，保存与清除取宿主实际回执。预算刷新静态呈现，减少动效保完整终态。待实现及候选验收。[ADR 142](../../knowledge/decisions/142-channel-local-monthly-spend-budget-and-isolated-sync.md)
 
+## Item #374 · 失败回执与任务书详情
+
+P06/P10、U10/U13、T01/T04。主对话回执使用现有任务书导航，保留聊天草稿、焦点和读位。后台结算只增补持久回执，不展开右侧、不抢焦点、不触发恢复。Paper 与 Obsidian 使用相同的阶段、原因和跳转契约。发布验收另记。
+
 ## ADR 141 任务书导航与回执连续性（2026-11-30，规范已接受）
 
 P06/P10、C216–C218、U10/U13、T02/T03/T08/T09。Phase 2B 已合入 `fdeb9e6a097c91716f476eff71c0f4dec3c2ec63`。工作现场平贴停靠或窄屏覆盖，事项与 Run 共用 `44px` 顶栏。以原 Bot、Matter 和 Run 身份交接焦点、展开与读位。选区临时离开可视区时浮层静默隐藏，再次可见后重定位。真实 Core 通知保持可见列表锚点、展开态与焦点。T06/T07 以真实决定回执更新活动、清除对应高亮，失败保留输入。Native TUI `F6` 为静态只读。[Peer-Agent PR #411](https://github.com/ly-ccx/Peer-Agent/pull/411) · [交互设计](./peer-matter-brief-and-work-panel-design.md)
