@@ -106,6 +106,8 @@ interface SessionMeta {
 - 幂等、锁、`contentRevision`、sidecar 排除、provisional tail、标题与计数仍走原路径。ADR 98 对空消息和写失败不通知的要求继续有效。
 - 每个流式 delta 不是一次 `append`。回合沉降时提交一次；提交前的增量只进入 openSlot。
 
+Bot 页面保留跟随意图与可滚动范围两份状态。Item #364 起，滚动和布局测量只更新是否还有向下距离，未跟随且存在实际向下距离时显示回到底部入口。独立的历史窗口仍保留跳回最新窗口入口，即使它在一屏内。
+
 ### 3.3 LoadHandle
 
 一次发送准备创建一个 LoadHandle。该句柄是发送侧的冷路径，不是渲染窗口。
