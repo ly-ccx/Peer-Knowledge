@@ -2,7 +2,7 @@
 
 创建时间：2026-12-02
 
-最后更新：2026-12-11（Item #370：Matter 取消后的工作树弃置对账）
+最后更新：2026-12-11（Item #374：Worker 派发准入与失败回执）
 
 状态：Accepted（2026-12-02 项目主人在 Item #120 `e1586` 批准 D1–D5。Item #166 `e2384` 批准工作树 Shell 放行与审批镜像修订纳入 `v0.1.0-rc.51`。2026-12-07 Item #229 `e3513` 批准聊天输入框「工作树与基线」弹窗设计并启动施工。实现、合流和发布验收另记）
 
@@ -64,6 +64,8 @@ Item #120 的 Bot 注册在含七个一级仓库或 linked worktree 的聚合目
 - **构建与运行资源。** 只读内容寻址缓存可以共享。可写 `target/`、`node_modules`、临时产物与状态目录按任务隔离，或使用显式资源键做互斥与配额分配。dev 端口也须按任务分配或互斥。核对实际解析路径、监听目录和子进程传播，防止并行构建互踩或任务写入触发主 checkout 上的 dev server 意外重载。
 
 [ADR 145](./145-main-bot-full-tool-parity-and-autonomous-delegation.md) D4 将主 Bot 直接写及新旧 Worker 接入同一原子 Claim 域，沿用本篇的 `repoCommonDir`、`repoRoot`、`executionRoot` 与实际写作用域。共享 Git 元数据由 Rust 控制面按本节准入，通用 Shell 和不透明本机写 MCP 按可达受管资源保守占用。
+
+**Item #374（2026-12-11）· 派发来源准入。** 外部 Worker 的授权主体保持工作区 Bot 的稳定 `agentConversationId`，工作会话保留实际派发对话和因果锚点。Core 在启动前读取持久父会话，核验其是授权根、共享同一授权根且同工作区的合法直连 handoff，或同一 Bot 的受管 Matter 线程且与当前 Matter / Session / epoch 的 Run 绑定一致。缺失或越界的父会话必须拒绝。继续验证受管 checkout、linked Git 元数据、设备和 inode、作用域、Plan / attempt、租约与 Claim，再进入既有权限和 Evidence 链。
 
 #### 工作树 Shell 放行与逐次审批
 
