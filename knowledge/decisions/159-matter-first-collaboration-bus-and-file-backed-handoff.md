@@ -377,3 +377,11 @@ Bot 目录用最新可见消息决定未读和活动时间；正文、附件或�
 当前 Run 和 epoch 尚有未决的阻塞问题、且缺少正式提交回执时，正常终止的外部回合释放执行租约并等待回复。解释性终稿不能变成交付或启动验收。协作问题由明确关联的答复或结算处理。最近 Run 的真实失败与有效等待对象可以并存展示，普通对话消息不结算协作问题。
 
 159-G13 同时验收从失败 Run 交接到已认证的外部 Worker，经真实签名包、受控 MCP 和发布版 hook 读回有哈希的规格，使用托管工作树完成修改、提交并独立核验，校验主 Bot 唤醒和验收事实。覆盖显式提交及最终正文兜底，并保留独立的阻塞回合用例。
+
+<a id="item-386-run-scoped-blocking"></a>
+
+## 2026-12-11 · Item #386：Run 接棒与阻塞事件归属
+
+有 Run 归属的阻塞 `question` / `revision_request` 随新 Run 接手失效。同一 Matter 内更晚的 `handoff_run`、不同 Run 的 `run_started`，或存量 Run 登记中的接棒关系及更晚启动事实，都可证明取代。Core 保留原事件，在读时将其排除出开放阻塞集合，并清理对应的旧 Worker 等待。Matter 级 `needs_you` 与主人拍板继续独立结算。同一 Run 的 follow-up epoch 变化或最新 Run 自身失败，均不结清其仍开放的问题。
+
+`matter_post` 的 `reply` / `revision_request` 关联 Run 级事件时，投递目标受该事件的 Run 身份约束。旧 Run 已被取代或已结束且无法续跑时，回复仍持久化供审计，事件标记 `resume: false`、`staleRunReply: true`，回执返回 `resumed: false`、`staleRunReply: true`。当前 Run 不接收这条消息，也不因该回复改变运行状态。关联当前可续跑 Run 的回复照常投递。
