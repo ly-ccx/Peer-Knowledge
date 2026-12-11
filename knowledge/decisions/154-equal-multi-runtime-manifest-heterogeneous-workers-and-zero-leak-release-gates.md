@@ -186,3 +186,7 @@ Computer Use（#155）、OS 级沙箱（#158）及后续 Hooks 按各自 ADR 实
 受管 ACP Worker 持久化脱敏后的拒绝事实，保留工具身份、类别、原因、可公开目标、后续观察到的取消步骤和协议终止原因。协议完成与交付完成分别判定。阻塞拒绝导致零产出时，Matter 对同一 Run 展示该原因；没有观察到的路径、批次状态和权限投票不从空产出补造。
 
 Antigravity 按需读取自身 MCP schema。仅当本会话挂载宿主的 scoped Peer Control 时，宿主才允许该进程读取已知 CLI 数据根 `mcp/peer_control/` 的直接普通 schema 文件或 `instructions.md`。文件须与当前投影的工具名一致，所有已上报目标须归一到同一个文件。保留符号链接、越界、凭据、其他 server 和写操作的拒绝规则。引擎回报的路径不能扩大目录授权。此规则不授权直接读取 `.peer-agent`、修改 Worktree 隔离或调用 MCP 工具；MCP 调用仍受自身 scope、Grant 和 Evidence 约束。
+
+## 2026-12-11 · Item #381：受控 MCP 输出与安全拒绝
+
+D4.4 的 Tool Result 记录真实 effect 结果，PostToolUse 独立审计输出准入。已知安全拒绝按稳定原因码和安全的 Evidence 引用投影到受控 MCP。被拦截的正文留在宿主受保护范围。断连或不可达才归为宿主不可用。凭据短前缀检测按 ASCII 标识符左边界识别独立凭据，保留常见分隔符上的凭据检测。D6 真包验收引用 ADR 159-G13 的失败 Run 接手及验收闭环。
