@@ -2,7 +2,7 @@
 
 创建时间：2026-12-06
 
-最后更新：2026-12-11（Item #374：Worker 派发准入与失败回执）
+最后更新：2026-12-11（Item #380：外部 Worker 规格读取、权限诊断与交卷）
 
 状态：Accepted。项目主人于 2026-12-06 在 Item #191（`e2906`）批准 M1–M5 全局定案。本篇登记 D1–D6 与 M1–M3，[ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) 承接 M4–M5。实现、存量恢复、实机与发布验收随实际候选登记。
 
@@ -180,3 +180,9 @@ Computer Use（#155）、OS 级沙箱（#158）及后续 Hooks 按各自 ADR 实
 ### Item #376 · 异构 Worker 准入与终结（2026-12-11）
 
 同引擎与跨引擎 Matter Worker 共用 [ADR 159 的执行租约与回执契约](159-matter-first-collaboration-bus-and-file-backed-handoff.md#item-376-worker-lease)。外部启动准备前获取当前 episode 的执行租约并立刻守卫心跳；心跳失败时取消 Worker 和新工具效果。确定的启动失败与执行结果未知按本 episode 证据收敛，保留未知效果的资源 Claim。一段执行只给原主对话一条权威失败回执，并让查看现场复用诊断。
+
+### Item #380 · ACP Worker 的权限诊断与 MCP schema（2026-12-11）
+
+受管 ACP Worker 持久化脱敏后的拒绝事实，保留工具身份、类别、原因、可公开目标、后续观察到的取消步骤和协议终止原因。协议完成与交付完成分别判定。阻塞拒绝导致零产出时，Matter 对同一 Run 展示该原因；没有观察到的路径、批次状态和权限投票不从空产出补造。
+
+Antigravity 按需读取自身 MCP schema。仅当本会话挂载宿主的 scoped Peer Control 时，宿主才允许该进程读取已知 CLI 数据根 `mcp/peer_control/` 的直接普通 schema 文件或 `instructions.md`。文件须与当前投影的工具名一致，所有已上报目标须归一到同一个文件。保留符号链接、越界、凭据、其他 server 和写操作的拒绝规则。引擎回报的路径不能扩大目录授权。此规则不授权直接读取 `.peer-agent`、修改 Worktree 隔离或调用 MCP 工具；MCP 调用仍受自身 scope、Grant 和 Evidence 约束。
