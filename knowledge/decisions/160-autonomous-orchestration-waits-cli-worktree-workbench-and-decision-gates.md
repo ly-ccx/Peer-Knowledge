@@ -2,7 +2,7 @@
 
 创建时间：2026-12-12
 
-最后更新：2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-12（Item #402，冻结 #403–#406 的接口与集成顺序）
+最后更新：2026-12-13（Item #439）。前次 2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-12（Item #402，冻结 #403–#406 的接口与集成顺序）
 
 状态：Accepted（四项 P0 已获准纳入 `v0.1.0-rc.55`。本文记录架构决定与待实现的接口，代码、视觉定标、三端验收和发布均另计。）
 
@@ -107,15 +107,16 @@ EventWait {
 | `worker start / stop / abandon` | `+W.start / +W.stop / +W.abandon` | `+worker_start / +worker_stop / +worker_abandon` | start 需已存在 matterId + revision + spec 引用 + runtimeSpec?，走受监督派发。后两项 runId + expectedVersion + reason，见 D4 |
 | `worktree list / show / ps / ports` | `+T.list / +T.get / +T.ps / +T.ports` | `+worktree_list / +worktree_show / +worktree_ps / +worktree_ports` | 分页 / worktreeId / 授权全域快照 / worktreeId |
 | `worktree ref-add / ref-rm` | `+T.ref_add / +T.ref_rm` | `+worktree_ref_add / +worktree_ref_rm` | worktreeId + kind + url / normalizedKey |
-| `worktree cleanup preview / run` | `+T.cleanup_preview / +T.cleanup_run` | `+worktree_cleanup_preview / +worktree_cleanup_run` | 单树或已配置策略，run 绑定 previewId、目标版本集与逐项授权，模型不得自授 force |
+| `worktree cleanup preview / run` | `+T.cleanup_preview / +T.cleanup_run` | `+worktree_cleanup_preview / +worktree_cleanup_run` | 单树必填 worktreeId，run 绑定 previewId、expectedVersion 与逐项授权，模型不得自授 force |
 | `wait list / show / cancel` | `+E.list / +E.get / +E.cancel` | `+wait_list / +wait_show / +wait_cancel` | matterId? + status? / waitId / waitId + expectedVersion |
 | `wait create / watch-pr / watch-run` | 三者均 `+E.create` | `+wait_create` | D2，后两项仅填充判别字段与精确选择子，不新增监听实现 |
-| `mail send / inbox / reply` | `+B.send / +B.inbox / +B.reply` | `inter_bot_mail / +mail_inbox / +mail_reply` | recipientBotId + kind + title + summary / 游标 / deliveryId + disposition + summary。保持签名、收件方权限、证据引用、原 correlation 和 hop |
-| `search <query>` | `project.bot.search` | `+project_search` | query + workspaceId? + limit，按授权范围过滤后截断，返回原 items/hits |
+| `bus list-bots` | `+B.list_bots` | `+bus_list_bots` | 仅 Lead，按游标分页读取可见同伴 |
+| `mail send / inbox / reply` | `+B.send / +B.inbox / +B.reply` | `mail_send / +mail_inbox / +mail_reply` | recipientBotId + kind + title + summary / 游标 / deliveryId + disposition + summary。保持签名、收件方权限、证据引用、原 correlation 和 hop |
+| `search <query>` | `project.bot.search` | `+project_search` | query + workspaceId? + limit，按授权范围过滤后截断，控制面统一返回 items，旧版非控制 RPC 保持原 items/hits |
 
-新增叶命令采用 `peer <域> <动作> [目标] [选项]`。show、read、update、ask、answer、resolve、cancel、handoff、stop、abandon、ports、ref-add、ref-rm、reply 的目标为相应对象句柄。start 用 `--matter`，cleanup 子动作取 `--worktree` 或 `--policy`，run 另需 `--preview-id`。创建、更新、提问、回答、结案、取消、交接、派单、停机、增删引用和发信中的结构化正文走 `--input -`（无正文则省略）。正文不得覆盖身份、目标和 CAS 参数。`worker read` 用 `--after-seq`，wait/worker 列表可带 `--matter`，wait 列表可带 `--status`。
+新增叶命令采用 `peer <域> <动作> [目标] [选项]`。show、read、update、ask、answer、resolve、cancel、handoff、stop、abandon、ports、ref-add、ref-rm、reply 的目标为相应对象句柄。start 用 `--matter`，cleanup 子动作必填 `--worktree`，preview 可选 `--policy`，run 另需 `--preview-id` 和 `--expected-version`。创建、更新、提问、回答、结案、取消、交接、派单、停机、增删引用和发信中的结构化正文走 `--input -`（无正文则省略）。正文不得覆盖身份、目标和 CAS 参数。`worker read` 用 `--after-seq`，wait/worker 列表可带 `--matter`，wait 列表可带 `--status`。
 
-`wait create --kind K --input - [--matter M] [--conversation C] [--once] [--by T]` 以输入作为过滤条件，timer 可省输入。`watch-pr --repo OWNER/REPO --pr N --events CSV`、`watch-run --repo OWNER/REPO --run-id ID --attempt N` 共用等待的作用域和时间选项。CLI 只传选择子，服务端解析、验证并冻结身份。绑定 Matter 的创建与 start 要求 `--expected-version`，映到父项 revision；wait cancel 只比较 wait 版本。单树清理比较树版本，策略批次由 previewId 绑定逐项版本。
+`wait create --kind K --input - [--matter M] [--conversation C] [--once] [--by T]` 以输入作为过滤条件，timer 可省输入。`watch-pr --repo OWNER/REPO --pr N --events CSV`、`watch-run --repo OWNER/REPO --run-id ID --attempt N` 共用等待的作用域和时间选项。CLI 只传选择子，服务端解析、验证并冻结身份。绑定 Matter 的创建与 start 要求 `--expected-version`，映到父项 revision；wait cancel 只比较 wait 版本。单树清理比较树版本，策略由 previewId 绑定。
 
 新增 RPC 完整展开后的命名空间如下。大括号表示逐项展开，等待命令中的两个快捷创建仅是 E.create 的输入形式。
 
@@ -124,10 +125,10 @@ project.matter.{ask_gate,answer_gate}
 project.wait.{list,get,create,cancel}
 project.worker.{list,get,read,start,stop,abandon}
 project.worktree.{list,get,ps,ports,ref_add,ref_rm,cleanup_preview,cleanup_run}
-bus.{send,inbox,reply}
+bus.{list_bots,send,inbox,reply}
 ```
 
-`worker_start` 只接已有事项，不能偷换成新单 `matter_dispatch`。`worker_stop` 等价当前 Run 的 `matter_cancel(scope=run_only)` 安全语义，旧取消入口也必须过 D4。`M.update` 与已有 `matter_update` 共享适用的领域操作，禁止把目前受限的外部进度输入解释为 owner 权限。`bus.send` 使用 BotMailHub，`bus.reply` 走原终结承认路径，不能把 reply 伪装成 send。`bus.*` 在 server 现有前缀分派处先精确匹配三个新动作并送入 ProjectIo，旧 `bot_bus_rpc` 不接收任意工具名。沿用 `bus.event / lease.changed / project.bot.changed / project.bot.activity / project.bot.conversationChanged / project.matter.changed` 作失效通知；不发布原事件正文，不加泛型执行 RPC。
+`worker_start` 只接已有事项，不能偷换成新单 `matter_dispatch`。`worker_stop` 等价当前 Run 的 `matter_cancel(scope=run_only)` 安全语义，旧取消入口也必须过 D4。`M.update` 与已有 `matter_update` 共享适用的领域操作，禁止把目前受限的外部进度输入解释为 owner 权限。`bus.send` 使用 BotMailHub，`bus.reply` 走原终结承认路径，不能把 reply 伪装成 send。`bus.*` 在 server 现有前缀分派处先精确匹配四个控制动作并送入 ProjectIo，旧 `bot_bus_rpc` 不接收任意工具名。沿用 `bus.event / lease.changed / project.bot.changed / project.bot.activity / project.bot.conversationChanged / project.matter.changed` 作失效通知；不发布原事件正文，不加泛型执行 RPC。
 
 ## D4 · #405 Worker 与工作树
 
@@ -146,7 +147,7 @@ bus.{send,inbox,reply}
 
 - 以 Plan `deliveryBinding`、`WorktreeHandle`、实际 Git 登记与冻结 `baseSha` 相互验证。`binding_key` 绑定仓库、规范路径、任务分支与创建代次，路径复用分配新 ID。迁移后首次加载在锁内幂等索引旧绑定，缺事实标 `unknown`。`WorktreeRef{worktreeId,kind:pr|issue|url,url,normalizedKey,createdAt}`。只接受无凭据和敏感参数的 HTTPS，统一 host、默认端口、点段和末尾斜杠，移除 fragment，保留有意义查询。GitHub PR/Issue 解析到同一 repo ID、类型及编号，同地址以 url 加入也先归类。泛 URL 用规范地址摘要。重复添加返回原记录，删除仅解除本地引用，不改远端。
 - `ps` 每项返回 `worktreeId,repo,branch,baseSha,matterIds,workers[],refs[],ports[],portDiagnostic?,dirty:clean|dirty|unknown,lastActiveAt,version`。只列授权的托管树，逐项报告缺权限或未知。`ports` 是 TCP LISTEN 快照，仅关联经 PID + 启动时间 + 受管进程树/Job 证明的进程，禁止根据端口、名字或 cwd 猜归属。Linux 限定该进程 fd socket inode 与同网络命名空间的 tcp/tcp6 交集；macOS 受限 `lsof -nP -a -p <已核验PID列表> -iTCP -sTCP:LISTEN -Fpn`；Windows 用受审安全依赖读取系统 TCP owner-PID 表。三端复核进程代次，禁止提权、端口扫描、shell 拼接、全机命令行采集与新增 unsafe。每次请求总预算 1500 ms，批量共享快照，有界输出、取消、超时杀掉并回收探针。无工具/无权限/超时/身份不清返回 `{ports:[],diagnostic:"unavailable|denied|timeout|unattributed"}` 中单一原因。空集不是释放证明。
-- `cleanup preview` 只读返回 `previewId,expiresAt,targets[{worktreeId,version,head,decision,reasons[]}]`。用宿主签名或不透明快照绑定主体、策略、分支 tip、dirty、基线、fence 与授权；5 分钟失效。`run` 在现有 common-dir 锁、权限及 Claim 下逐项重验，漂移返回冲突，按目标记录 removed/skipped/blocked/unknown 及分支保留原因。原操作重试沿 `WorktreeOperation` 恢复，部分完成不回报整批成功。
+- `cleanup preview` 只读返回 `previewId,expiresAt,targets[{worktreeId,version,head,decision,reasons[],ignoredFilesCount,willRemoveIgnoredFiles,suggestedPolicy?}]`。用宿主签名或不透明快照绑定主体、策略、分支 tip、dirty、基线、fence 与授权；5 分钟失效。`run` 在现有 common-dir 锁、权限及 Claim 下逐项重验，漂移返回冲突，按目标记录 removed/skipped/blocked/unknown 及分支保留原因。原操作重试沿 `WorktreeOperation` 恢复，部分完成不回报整批成功。
 - 自动策略默认关闭。启用后以已核准范围、终态、保留期到点为触发，使用同一 preview/run，限干净、无新增提交、已停稳且无占用的托管树。主 checkout、受保护或目标分支、任一 checkout 在用分支、活跃/核验/未解围、未决 Git 操作、异常路径/符号链接、绑定或血统不明永远拒绝。脏树默认拒绝，只有 owner 明确 `--force`、逐项弃置确认、新幂等键且符合 ADR 144 全部条件才允许弃置。新增提交默认留分支。禁止隐式 stash/reset/merge/push、递归删目录或擦除历史。
 
 ## D5 · #406 需要你拍板
@@ -251,7 +252,7 @@ eligible = matter.status == in_progress
 ## 2026-12-12 · Item #433 · rc.55 契约对齐
 
 - D2 的本地受信来源只从 `$PEER_AGENT_HOME/project-runtime/webhook-sources.json` 加载。Unix 要求当前有效用户持有的单链接普通文件、模式 `0600`，拒绝符号链接，仅监听 `127.0.0.1` 环回。Windows 无此受信入口时关闭来源（fail-closed）。禁止从请求指定路径、凭据或监听地址。
-- D4 的 `worktree cleanup preview` 在每个 `targets[]` 同时给出目录决策及分支预期。存在任务提交时 `branchWillBeRetained=true`、`branchReason="branch_has_commits"`，否则为 `false` 和 `null`。保留分支不阻塞移除干净目录。执行时仍复核身份、版本、HEAD、占用、写入与停机围栏，遵守 G04。
+- D4 的 `worktree cleanup preview` 在每个 `targets[]` 同时给出目录决策及分支预期。存在任务提交时 `branchWillBeRetained=true`、`branchReason="branch_has_commits"`，否则为 `false` 和 `null`。保留分支只在提交已合入或交付后允许移除干净目录。执行时仍复核身份、版本、HEAD、占用、写入与停机围栏，遵守 G04。
 - D3 控制命令失败保留 `details.causeCode`。状态冲突不能按内部异常退出。
 
 | 原因或结果 | 对外 code | 退出码 |
@@ -263,3 +264,10 @@ eligible = matter.status == in_progress
 | `LEASE_HELD_BY_OTHER` / `PERMISSION_DENIED` | `PERMISSION_DENIED` | 4 |
 | daemon 缺失、不可用、超时 | `DAEMON_REQUIRED` / `DAEMON_UNAVAILABLE` / `RPC_TIMEOUT` | 5 |
 | 其他错误 | 对应稳定码，未知异常归入 `INTERNAL` | 1 |
+
+## Item #439 · Round 27 控制面收口
+
+- Round 27 的 Matter Lead 编排清单由 22 扩至 24（直接用户请求另含 matter_create，早期工具单独计算），新增 Lead 专用目录和发信两项，放在 ADR 145 共享前缀之后。实际挂载数依角色、Matter 上下文和权限过滤，不能以固定总数截断其它工具。协议层按 wire name 提供唯一工具输入 Schema，供 Native、HTTP MCP 与 agent-context 命令的 mcpInputSchema 共用。CLI 的 inputSchema 专指 stdin JSON。受限字段枚举及计时、Matter 版本、回执 ETA 等条件约束随工具发布。
+- owner 的 CLI 仍可用原有 status 和 replyDeadlineMs。`mail_send` 必填 to_bot_id、kind（question 或 handoff）、subject、body，可选 idempotency_key、matter_id、reply_to。仅投递，回复沿原投递。遵守 ADR 151 D6，保留既有 inter_bot_mail 兼容面。
+- `project_search` 的版本化结果只用 items 分页，保留授权的会话命中和目录匹配。单项目文件匹配经已有文件搜索 Provider 和读取授权，返回相对路径、行号和文本片段。跨项目聚合不扩展文件读取。
+- `worktree_cleanup_preview` 每次绑定一树。默认 safe，strict_no_ignored 额外拒绝忽略文件，且仅在切换策略可以解锁时提示 suggestedPolicy。已合入、已交付或已明确放弃且安全的树可清理忽略产物，透明返回 ignoredFilesCount 和 willRemoveIgnoredFiles。非忽略未跟踪文件、已跟踪脏改、未交付且未合入的提交、活动占用、未知状态、身份漂移均阻断默认执行。目录删除前重验 git 状态、版本、授权、Claim、围栏、忽略清单，不能由模型自授 force。show、list、ps 和 preview 同源读取 HEAD，detached 只读可见，物理缺失才取交付记录。
