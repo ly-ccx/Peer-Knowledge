@@ -1588,3 +1588,5 @@ P06/P10、C216–C218：首屏以任务书和活跃计数开场，零事项空�
 | 查看现场及详情 | 使用同一 Run/epoch 的诊断和双语文案，保留未知效果与历史记录的诚实降级。派单 JSON、哈希和路径完整换行且可原样复制。 |
 
 [ADR 159 生命周期与回执](../../knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md#item-376-worker-lease)
+
+Item #440 合回卡片按 [ADR 159](../../knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md#item-440-handoff-target) 验收。切换目标和收尾只响应显式操作，菜单退出恢复焦点，保留会话阅读位置。发布验收另记。
