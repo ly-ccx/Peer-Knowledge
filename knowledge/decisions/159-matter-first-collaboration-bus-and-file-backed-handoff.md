@@ -2,7 +2,7 @@
 
 创建时间：2026-12-08
 
-最后更新：2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-11（Item #380：外部 Worker 规格读取、权限诊断与交卷）
+最后更新：2026-12-13（Item #435 修订 ADR 159，隔离合回卡片动作与聊天输入）。前次 2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-11（Item #380：外部 Worker 规格读取、权限诊断与交卷）
 
 状态：Accepted（架构方案已定案，Phase 1–3 代码实现、三端真包门禁与发布验收尚未完成，随候选版本登记）
 
@@ -400,3 +400,23 @@ Bot 目录用最新可见消息决定未读和活动时间；正文、附件或�
 - Worker 的阻塞提问绑定 Run 及问题事件。父侧以匹配的 `replyTo` 回答后，宿主清空对应等待，在同一 session 续跑，`followUpEpoch` 随新一轮递增（如 0 → 1）。迟到的旧轮结果不能覆盖当前轮，重复回复不能重复推进。
 - `matter_submit` 交付并经 `matter_resolve(outcome=done)` 结案后，`matter_cancel(cleanupWorktree=true, force=false)` 仅补清托管树，保留 `done`。宿主按持久化的执行、核验和资源事实对账，重启前后规则一致。已确认终结且干净的交付树可移除，保留未合入分支和提交。结案本身不证明停机。仍有活跃执行、租约或 Claim 冲突、未决写入、`stop_uncertain` 或 abandoned 围栏时依 ADR 160 G04 拒清，脏树不可无确认丢弃。
 - `spec.md` 及版本快照在 Unix 使用 `0600`。不可由 Worker 改写的约束由宿主写守卫和版本校验执行。宿主仍需发布、替换和恢复文件，Unix 只读位无法跨 Windows 表达角色权限，也不能区分同一用户下的宿主和 Worker。
+
+<a id="item-435-handoff-card"></a>
+
+## 2026-12-13 · Item #435 · 合回卡片授权与回执（A 级）
+
+一次点击曾同时触发本地合回和前台对话，导致本地预检停止后模型仍可另找工作树推送。卡片只授权当前任务的一次受控动作。沿用 [ADR 144](./144-platform-managed-git-worktree-isolation-and-multi-repo-binding.md) 的托管树、目标绑定、复核、资源锁和未知效果对账。
+
+- 桌面通过 `project-agent:act-handoff-card` → `project.bot.actHandoffCard` 发送 workspaceId、sessionId、questionId、cardId、operationId 和枚举 action，可附 expectedTargetBranch、expectedTargetTip 和 confirmDiscard。宿主复核租约、当前计划和卡片版本、目标及合法操作，按操作身份持久化并重放回执。并发、重启或结果未知时禁止重复执行 Git。按钮文案仅用于显示。
+- `submitInput` 在入队前拒绝 session 级 handoff / handoff_conflict 的 answerTo。包括旧卡、无租约、已处理和失败在内，均不得进入聊天、离线 steer 或前台模型消费。保留历史，阻断旧队列中此类待执行项。无此引用的手打同文仍按聊天处理。
+- `merge_now` 仅合入已绑定并复核的本地目标。任何动作均不授权改绑或推送。`recheck_target` 只读预检，恢复后等用户再次点击确认。`defer` 延后处理。只有 `merge_conflict` 提供 `resolve_conflict_in_task`（限托管任务树、重新核验签收）、`handle_manually`（保留现场）和 `discard_changes`（卡内二次确认且服务端要求 confirmDiscard 为 true）。
+- `deliveryHandoff` 持久化 repoId、targetBranch、targetTip、baseRef、baseCommit、状态及时间。历史缺值依次读尝试快照和 deliveryBinding，仍缺失则显示「未确认目标分支」。基线与目标分列，不能凭分支名推断落后。保留原始原因码，前端只显示受控说明。
+
+| 停止原因 | 证据与投影 |
+| --- | --- |
+| target_workspace_dirty、旧 target_checkout_dirty | 预检暂停。dirtySummary 只记 modifiedCount、untrackedCount 和 unfinishedGitOp，旧记录不猜计数。 |
+| merge_conflict | 确认本次合并归属后、abort 前取未合并相对路径，去重排序，conflictFiles 最多 20 条，另记 conflictFilesTotal 与 conflictFilesTruncated。采集失败标未知，仍执行恢复并验证，失败进入对账。 |
+| target_branch_changed、target_tip_changed、target_branch_moved | 分支或提交发生变化，重新核对绑定。 |
+| worktree_dirty、candidate_evidence_missing / handoff_evidence_required、git_merge_failed、未知码 | 分别说明任务树未就绪、缺少候选证据、Git 合并失败或未确认原因。保留错误码，不投射原始 stderr。 |
+
+验收覆盖零聊天入队、零前台请求、重复操作、跨工作区拒绝、手打同文正向对照、脏仓清理后重新检查、真实冲突恢复及无目标快照的旧计划。
