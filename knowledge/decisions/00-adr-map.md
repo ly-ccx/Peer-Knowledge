@@ -804,3 +804,5 @@ ADR 是知识库五层中的决策层。产品方向和架构治理各自保留�
 2026-12-11：Item #381 修订 [ADR 154](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) 与 [ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md)，登记受控 MCP 安全拒绝、外部交接投影、阻塞与交付结算，以及 159-G13 真包验收。
 
 2026-12-12：Item #402 新增 [ADR 160](./160-autonomous-orchestration-waits-cli-worktree-workbench-and-decision-gates.md)，冻结 rc.55 四路施工边界与 v5–v8 迁移。下一可用编号 161+。
+
+2026-12-12：Item #433 对齐 rc.55 的[ADR 154](./154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md)、[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md)、[ADR 160](./160-autonomous-orchestration-waits-cli-worktree-workbench-and-decision-gates.md)，明确历史与落盘边界、交付树补清、受信来源和控制命令退出码。
