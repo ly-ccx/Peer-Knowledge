@@ -269,5 +269,5 @@ eligible = matter.status == in_progress
 
 - Round 27 的 Matter Lead 编排清单由 22 扩至 24（直接用户请求另含 matter_create，早期工具单独计算），新增 Lead 专用目录和发信两项，放在 ADR 145 共享前缀之后。实际挂载数依角色、Matter 上下文和权限过滤，不能以固定总数截断其它工具。协议层按 wire name 提供唯一工具输入 Schema，供 Native、HTTP MCP 与 agent-context 命令的 mcpInputSchema 共用。CLI 的 inputSchema 专指 stdin JSON。受限字段枚举及计时、Matter 版本、回执 ETA 等条件约束随工具发布。
 - owner 的 CLI 仍可用原有 status 和 replyDeadlineMs。`mail_send` 必填 to_bot_id、kind（question 或 handoff）、subject、body，可选 idempotency_key、matter_id、reply_to。仅投递，回复沿原投递。遵守 ADR 151 D6，保留既有 inter_bot_mail 兼容面。
-- `project_search` 的版本化结果只用 items 分页，保留授权的会话命中和目录匹配。单项目文件匹配经已有文件搜索 Provider 和读取授权，返回相对路径、行号和文本片段。跨项目聚合不扩展文件读取。
+- `project_search` 的版本化结果使用 items 分页，已发布的 v1 resultSchema 要求保留 hits，因此仅在分页后将同页 items 完整镜像到 hits，保留授权的会话命中和目录匹配。单项目文件匹配经已有文件搜索 Provider 和读取授权，返回相对路径、行号和文本片段。跨项目聚合不扩展文件读取。
 - `worktree_cleanup_preview` 每次绑定一树。默认 safe，strict_no_ignored 额外拒绝忽略文件，且仅在切换策略可以解锁时提示 suggestedPolicy。已合入、已交付或已明确放弃且安全的树可清理忽略产物，透明返回 ignoredFilesCount 和 willRemoveIgnoredFiles。非忽略未跟踪文件、已跟踪脏改、未交付且未合入的提交、活动占用、未知状态、身份漂移均阻断默认执行。目录删除前重验 git 状态、版本、授权、Claim、围栏、忽略清单，不能由模型自授 force。show、list、ps 和 preview 同源读取 HEAD，detached 只读可见，物理缺失才取交付记录。
