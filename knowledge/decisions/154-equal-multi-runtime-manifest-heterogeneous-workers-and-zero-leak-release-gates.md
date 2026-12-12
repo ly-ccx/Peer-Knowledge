@@ -2,7 +2,7 @@
 
 创建时间：2026-12-06
 
-最后更新：2026-12-12（Item #397 账号模型目录）。前次 2026-12-11（Item #380：外部 Worker 规格读取、权限诊断与交卷）
+最后更新：2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-12（Item #397 账号模型目录）。前次 2026-12-11（Item #380：外部 Worker 规格读取、权限诊断与交卷）
 
 状态：Accepted。项目主人于 2026-12-06 在 Item #191（`e2906`）批准 M1–M5 全局定案。本篇登记 D1–D6 与 M1–M3，[ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) 承接 M4–M5。实现、存量恢复、实机与发布验收随实际候选登记。
 
@@ -198,3 +198,9 @@ A 级，已接受（e6216）。补充 D1–D3。版本与协议 Schema 校验使
 账号查询与执行共用同一程序和原生配置解析，显式 configDir 校验并规范化后优先，其次允许继承的 CODEX_HOME 或对应引擎变量，最后原生默认目录。不得注入临时空 engine-config。登录态由引擎自行使用，Peer 不读、不复制凭据文件。设置、直聊与 Worker 再准入采用同一口径，权限桥和 Worker 限制不变。
 
 以账号返回的可见模型为准，按游标有界翻页，循环、超限、超时、拒绝与错误帧给出可区分诊断，不当成成功或空目录。不得以离线定价表补型号、开放隐藏项。每模型保留真实档位及默认值，共同档位取交集。手动重检合并同源在途请求，成功整表替换，失败可保留旧值但明确标记不可依赖。
+
+## 2026-12-12 · Item #433 · rc.55 契约对齐
+
+- Peer → External 与 External → Peer 都按目标引擎重新准入历史。切换首轮只桥接有界、脱敏的可读历史，剔除推理片段、凭据、旧授权和原生会话身份。历史仅作上下文，不能授予权限或充当 Evidence。本轮用户明确提交的输入独立处理。私有会话和输入队列保留本地原始记录，历史过滤不回写原文。
+- Shell Provider 在写入 `shell-artifacts/` 前对两路输出及元数据内的命令、预览与摘要复用送模的高置信度凭据脱敏规则。跨读取块先拼接再脱敏，预览在脱敏后截取。Unix 下 `stdout.txt`、`stderr.txt`、`metadata.json` 及 `project-runtime/<workspaceId>/input-queue.jsonl` 新建和替换均用 `0600`。
+- 直接回合通过 `project.bot.decideApproval` 结算。显式批准用 `decision=approve, duration=once`，授权仅限一次。拒绝不支持的有效期（含 `session`、`always`、`task`），禁止静默降级。普通直接卡的 `deny` 接受 `duration=null` 或 `"denied"`，均无授权、无执行。专用能力可另有更严格的校验。

@@ -2,7 +2,7 @@
 
 创建时间：2026-12-12
 
-最后更新：2026-12-12（Item #402，冻结 #403–#406 的接口与集成顺序）
+最后更新：2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-12（Item #402，冻结 #403–#406 的接口与集成顺序）
 
 状态：Accepted（四项 P0 已获准纳入 `v0.1.0-rc.55`。本文记录架构决定与待实现的接口，代码、视觉定标、三端验收和发布均另计。）
 
@@ -247,3 +247,19 @@ eligible = matter.status == in_progress
 - `E/ipc/channels.mjs:90–113,284–340,482–483,511–523`。相关 invoke 为 `project-agent:matter, persistent-workspace, submit-input, decide-approval, submit-coordination-decision, list-sessions, get-session, cancel-session, resume-session, verify-session, request-claim-closure, search, read-git-status, git-overview, git-branches, git-switch-branch, git-create-branch, git-set-default-base`（同前缀），`bot-bus:list/force-release/set-mute/trace/message/delivery`、`automations:bootstrap/create/get/list/proposal:act/run-now/runs:cancel/runs:get/runs:list/runs:retry/runtime:set-paused/update`。事件 `project-agent:changed/matter-changed/conversation-changed/activity/routine-changed`、`bot-bus:changed`、`automations:changed/open-run`。
 - `U/BotListShell.tsx:1124,1196`、`U/workspace/MatterSplit.tsx:104`、`U/conversation/BotConversation.tsx:360,453` 分接 MatterDetailView、TaskWorkspaceView、BotWorkPanel 与 DirectToolApprovalCards。`U/matter/MatterDetailView.tsx:184,353–370`、`U/matter/MatterLedgerDecision.tsx:5–28,43–52` 为旧拍板和详情，`U/conversation/BotMessageList.tsx:293` 与 `U/matter/MatterCandidateReviewCard.tsx:6` 为候选卡。`apps/desktop/renderer/src/automations/AutomationCenter.tsx:41,143–144,181–199` 走原自动化 API。
 - `apps/desktop/package.json:22–23`、`apps/desktop/scripts/sync-ipc-catalog.mjs:42–121` 检查 catalog、preload 源、生成物、注册及 runtime-manifest。`scripts/check-architecture-governance.mjs:107,681–723` 检查 renderer IPC 和主进程启动边界。`.github/workflows/ci.yml:91–109,142–244,273–348`、`.github/workflows/ci-platform.yml:61–78,240–248,330–355` 为三端门禁来源。
+
+## 2026-12-12 · Item #433 · rc.55 契约对齐
+
+- D2 的本地受信来源只从 `$PEER_AGENT_HOME/project-runtime/webhook-sources.json` 加载。Unix 要求当前有效用户持有的单链接普通文件、模式 `0600`，拒绝符号链接，仅监听 `127.0.0.1` 环回。Windows 无此受信入口时关闭来源（fail-closed）。禁止从请求指定路径、凭据或监听地址。
+- D4 的 `worktree cleanup preview` 在每个 `targets[]` 同时给出目录决策及分支预期。存在任务提交时 `branchWillBeRetained=true`、`branchReason="branch_has_commits"`，否则为 `false` 和 `null`。保留分支不阻塞移除干净目录。执行时仍复核身份、版本、HEAD、占用、写入与停机围栏，遵守 G04。
+- D3 控制命令失败保留 `details.causeCode`。状态冲突不能按内部异常退出。
+
+| 原因或结果 | 对外 code | 退出码 |
+|---|---|---|
+| 成功 | 成功信封 | 0 |
+| 参数或选择器错误 | `INVALID_INPUT` / `AMBIGUOUS_SELECTOR` | 2 |
+| `REVISION_CONFLICT` / `NO_ACTIVE_EXECUTION` / `MATTER_CLOSED` | `VERSION_CONFLICT` | 3 |
+| 幂等冲突、围栏、已终结 | `IDEMPOTENCY_CONFLICT` / `WORKTREE_FENCED` / `ALREADY_TERMINAL` | 3 |
+| `LEASE_HELD_BY_OTHER` / `PERMISSION_DENIED` | `PERMISSION_DENIED` | 4 |
+| daemon 缺失、不可用、超时 | `DAEMON_REQUIRED` / `DAEMON_UNAVAILABLE` / `RPC_TIMEOUT` | 5 |
+| 其他错误 | 对应稳定码，未知异常归入 `INTERNAL` | 1 |
