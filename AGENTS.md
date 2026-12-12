@@ -2,7 +2,7 @@
 
 创建时间：2026-06-25
 
-最后更新：2026-12-10（Item #327 修订 ADR 150 / 154 / 155 / 158 / 159：废除对话级引擎强锁定与手动「交接上下文」拆分只读新线程，确立原地无缝切换引擎 + 后台静默上下文续接 + 旧锁定态平滑解封，保留单次后台子 Worker Run/Attempt 冻结与安全隔离红线。前次 2026-12-08 登记 ADR 159，2026-12-07 登记 ADR 156、ADR 157、ADR 158、Item #218 方案 B、遗留占用宿主自收口，以及本地真包构建与主人实机验收。下一可用 ADR 编号为 160+）
+最后更新：2026-12-12（Item #402 登记 ADR 160）。前次 2026-12-10（Item #327 修订 ADR 150 / 154 / 155 / 158 / 159：废除对话级引擎强锁定与手动「交接上下文」拆分只读新线程，确立原地无缝切换引擎 + 后台静默上下文续接 + 旧锁定态平滑解封，保留单次后台子 Worker Run/Attempt 冻结与安全隔离红线。前次 2026-12-08 登记 ADR 159，2026-12-07 登记 ADR 156、ADR 157、ADR 158、Item #218 方案 B、遗留占用宿主自收口，以及本地真包构建与主人实机验收。当时下一可用 ADR 编号为 160+）
 
 Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构决策、设计规范、开发经验和运维流程。
 
@@ -133,7 +133,9 @@ Computer Use 混合控制面见 [ADR 157](knowledge/decisions/157-computer-use-h
 
 会话区渲染 2.0 见 [ADR 158](knowledge/decisions/158-conversation-rendering-2-0-inline-sandbox-html-and-100x-streaming.md)（Accepted，Item #236）。它是会话区四层渲染、内联沙箱 HTML/SVG、Mermaid/KaTeX 与流式性能的唯一权威，并扩展 ADR 134 / 135 / 147 / 148 的桌面呈现与右侧画布。架构已定案，Phase 1/2/3 的代码实现与发版验收未完成。内联 HTML 沙箱只允许 `sandbox="allow-scripts"`，不得放开 `allow-same-origin`，不得访问网络、宿主 IPC 或 `file://`。审批、提问、停止和其它权限决策卡由 Desktop / iOS / Android 原生绘制，不得塞进 HTML 沙箱。
 
-Matter-First 协作总线见 [ADR 159](knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md)（Accepted，Item #249）。设备级 `matters.sqlite` 继续持有身份、状态与事件序。`spec.md`、`report.md`、`diff.json` 与 `run-brief.md` 由宿主发布在数据根，不写入用户 Git 仓库。五个协作原语是 `matter_dispatch`、`matter_read`、`matter_post`、`matter_submit`、`matter_resolve`，另有显式换引擎动作 `matter_handoff_run`。它们不是 ADR 148 的五个产品原语。60 秒 Run 心跳只回收活跃运行态租约和第 1 类死占用，不释放第 2 类执行 Claim。架构已定案，Phase 1–3 的代码实现与发版验收未完成。下一可用 ADR 编号见图谱，当前从 160+ 顺延。
+Matter-First 协作总线见 [ADR 159](knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md)（Accepted，Item #249）。设备级 `matters.sqlite` 继续持有身份、状态与事件序。`spec.md`、`report.md`、`diff.json` 与 `run-brief.md` 由宿主发布在数据根，不写入用户 Git 仓库。五个协作原语是 `matter_dispatch`、`matter_read`、`matter_post`、`matter_submit`、`matter_resolve`，另有显式换引擎动作 `matter_handoff_run`。它们不是 ADR 148 的五个产品原语。60 秒 Run 心跳只回收活跃运行态租约和第 1 类死占用，不释放第 2 类执行 Claim。架构已定案，Phase 1–3 的代码实现与发版验收未完成。
+
+长程编排见 [ADR 160](knowledge/decisions/160-autonomous-orchestration-waits-cli-worktree-workbench-and-decision-gates.md)（Accepted，Item #402）。rc.55 的事件等待、CLI、工作树围栏和通用拍板按该篇冻结接口。下一可用 ADR 编号见图谱，当前从 161+ 顺延。
 
 ADR 目录见 [决策入口](knowledge/decisions/README.md)与 [ADR 文档图谱](knowledge/decisions/00-adr-map.md)。
 
