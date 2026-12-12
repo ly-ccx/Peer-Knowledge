@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## 2026-12-12 · Item #406 结构化拍板与无主事项提示
+
+P06/P10、T02/T04。Paper 与 Obsidian 复用原生决策卡。聊天只保留引用，详情按同一 gateId 展示，切换视图共用答复草稿。冲突时保留输入，刷新后用户可重新提交。已结束的卡片收拢并移除作答按钮。等待行和无主提示位于任务书滚动区内、备注输入框上方。自由回复框纵向滚动，无拖拽柄。键盘焦点使用中性轮廓，开启 prefers-reduced-motion 后直接展示终态。 已有源码与隔离双主题交互验证，发布验收另记。[ADR 160](../../knowledge/decisions/160-autonomous-orchestration-waits-cli-worktree-workbench-and-decision-gates.md)
+
 ## 2026-12-10 · Item #327：对话原地切引擎与动态头像角标
 
 P06/P28、C137/C161、T02/T04/T07。对话输入框底栏引擎/模型弹窗选择任意就绪引擎后在原对话容器内当场生效，不再弹出手动交接预览弹窗、底部切换确认卡或跨线程跳转，也不把原对话置为只读态。切换引擎保持当前输入框草稿、键盘焦点与消息阅读锚点，联动刷新可用模型与推理强度，并即时更新 Bot 头像右上角品牌角标（`Peer Core` 保持纯净原版猫，无外部角标叠加）。`prefers-reduced-motion` 下角标与选择器呈现静态终态，不引入额外动画或计时器。架构已定案，代码实现与发布验收另记。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10) · [ADR 155](../../knowledge/decisions/155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md#item-327-seamless-runtime-switch-2026-12-10)

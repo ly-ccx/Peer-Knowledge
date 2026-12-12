@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## 2026-12-12 · Item #406 结构化拍板与无主事项提示
+
+P06/P10。用户从聊天或任务书回答同一组问题。两处共享草稿与提交锁，单题可点选即答，多题填完后整组提交。自由回复须显式绑定问题，取消后普通消息沿用原路径。本机主人提交时由宿主核对问题与事项版本，冲突保留输入并提供刷新。已答、已替换和已取消的问题只读。审批、旧问询和候选交付继续各自处置。任务书展示活动等待；无主巡检一次唤醒后仍无人接手时，提示“仍在进行，暂无执行者”。 已有源码与隔离双主题交互验证，发布验收另记。[ADR 160](../../knowledge/decisions/160-autonomous-orchestration-waits-cli-worktree-workbench-and-decision-gates.md)
+
 ## 2026-12-10 · Item #327：对话原地无缝切引擎、后台静默续接与旧锁定态解封
 
 P06/P28、C137/C161。单条对话线程不再于首条消息后强锁死执行引擎；彻底废除锁标（`本对话已绑定`）、弹窗内的「交接上下文到其他引擎…」「使用其他引擎新开空白对话…」两行动作、底部切换确认卡、手写 8 KB 交接预览弹窗以及拆出只读新线程机制。用户在对话底栏引擎/模型弹窗点击任意就绪引擎当场原地生效，下一条消息直接在当前对话由新引擎响应；Bot 头像右上角品牌角标跟随活跃引擎动态刷新（`Peer Core` 保持纯净原版猫）。设置中心与 Bot 抽屉仍配置「新对话默认引擎」。后端对同引擎同实例指纹继续原生 `resume`，对跨引擎切换或指纹变更（含 `A → B → A` 切回）自动开启干净新原生会话并在有历史且目标为外部引擎时于切换首轮静默拼入 `≤ 8 KB` 脱敏可读摘要（零密钥/旧 Grant/隐藏推理/大体积原始工具日志；`Peer Core` 原生直读无需注入）。历史 `handed_off` / `legacy_mixed_readonly` / `lockedRuntime` 对话平滑解封可继续选引擎发消息。单次后台子 Worker Run/Attempt 仍冻结引擎。架构已定案，代码实现、存量解封与发布验收另记。 [ADR 154](../../knowledge/decisions/154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md#item-327-seamless-runtime-switch-2026-12-10) · [ADR 150](../../knowledge/decisions/150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md#item-327-seamless-runtime-switch-2026-12-10) · [ADR 155](../../knowledge/decisions/155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md#item-327-seamless-runtime-switch-2026-12-10)
