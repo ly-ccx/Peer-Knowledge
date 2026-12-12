@@ -420,3 +420,15 @@ Bot 目录用最新可见消息决定未读和活动时间；正文、附件或�
 | worktree_dirty、candidate_evidence_missing / handoff_evidence_required、git_merge_failed、未知码 | 分别说明任务树未就绪、缺少候选证据、Git 合并失败或未确认原因。保留错误码，不投射原始 stderr。 |
 
 验收覆盖零聊天入队、零前台请求、重复操作、跨工作区拒绝、手打同文正向对照、脏仓清理后重新检查、真实冲突恢复及无目标快照的旧计划。
+
+<a id="item-440-handoff-target"></a>
+
+## 2026-12-13 · Item #440 · 基线交付与另行合入（A 级）
+
+本节修订 #435 的动作集合、推送限制与放弃入口。九个动作仅走原结构化卡片 IPC 与 RPC，保持租约、计划锁、资源互斥、持久 operationId、参数摘要、未决效果对账和零聊天输入。模型没有推送入口。失败可用新操作重试，未知效果禁止自动重放。重新检查和读会话只读本地 Git 事实，不 fetch、不 stash。
+
+- Core 从 baseRef 还原 expectedBaseBranch，裸提交没有分支。受管任务在 baseCommit 之后有提交时，依次检查基线引用、本地对应分支和主目录当前分支。记录首个包含任务头的 ancestor，或从 baseCommit 限界的 cherry 全部为负且非空的 patch_equivalent。alreadyLandedOn 保存 ref、commit 与 matchKind。already_landed 优先于暂停，仅提示用户确认，不能自动结清。branchMismatch、canMergeToBaseBranch 与 dirtySummary 可并存，保留旧计数并提供 trackedModified 和 untrackedFiles。错配或分离时 merge_now 不得写错分支，错配卡允许二次确认放弃。
+- merge_to_base_branch 只授权本地基线。主目录已检出时沿用原预检。其他脏树占用返回 base_branch_checked_out_dirty 和路径，缺少可用基线返回 base_branch_missing。未检出时用一次性 linked worktree，必要时从远端跟踪引用建本地分支。冲突先记录路径再中止和回收，修复绑定实际基线。成功 delivered 记录 deliveredTargetBranch、deliveredCommit 和 deliveryMode，隔离路径为 isolated_base_worktree。禁止推送。
+- publish_branch_for_pr 仅显式点击时将已核验的 PeerAgent/task/<id> 同名非强推至 origin。成功 published_branch 保存 publishedRemote、publishedBranch、publishedCommit，可附标准 GitHub 或 GitLab compareUrl。无远端或推送失败保留卡片。发布不证明合入，允许后续显式收尾。
+- mark_already_landed 可人工确认，重新探测，命中才记录 landedRef、landedCommit 和 matchKind。cleanupWorktree 默认 false，显式 true 仅移除已停机且无未提交源码的受管树，允许忽略缓存，保留提交。脏树返回 worktree_has_uncommitted_changes，用户仍可只结清。closed_external 与 discarded 分离，记录 worktreeCleaned。终态只展示回执，不再形成待办。
+- Frost 卡片使用无分隔线的紧凑布局、语义圆点、可折行按钮与无框菜单。原因码仅作诊断。验收覆盖两主题隐藏窗口、键盘焦点、窄栏、真实 Git 冲突及回收、脏目录字节一致、远端引用不越权和九动作隔离。

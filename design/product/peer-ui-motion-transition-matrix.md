@@ -1052,3 +1052,5 @@ P13 / RC 51 Trace：沿 Frost 既有三浮卡与共享图标。活动呼吸点�
 ## RC.54 Item #215 · 薄账本与工作现场
 
 P06/P10、U10/U13、T02/T04：快捷键与工作现场按钮共用开合，关闭归焦。工作现场到任务书保持聊天实例与读位；决定锚点在详情可用后聚焦，Run 返回原触发点。分栏与全宽保留专属草稿；退出遵守共享焦点与减少动效规则。2026-12-07 Item #230 的同容器宽度 240ms 与层级 slide + fade 220ms 以文首登记为准。 [ADR 148](../../knowledge/decisions/148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#thin-ledger-desktop-2026-12-06)。
+
+Item #440 合回卡片按 [ADR 159](../../knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md#item-440-handoff-target) 验收。切换目标和收尾只响应显式操作，菜单退出恢复焦点，保留会话阅读位置。发布验收另记。
