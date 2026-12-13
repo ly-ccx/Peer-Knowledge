@@ -2,7 +2,7 @@
 
 创建时间：2026-12-08
 
-最后更新：2026-12-13（Item #435 修订 ADR 159，隔离合回卡片动作与聊天输入）。前次 2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-11（Item #380：外部 Worker 规格读取、权限诊断与交卷）
+最后更新：2026-12-13（Item #449）。前次 2026-12-13（Item #435 修订 ADR 159，隔离合回卡片动作与聊天输入）。前次 2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-11（Item #380：外部 Worker 规格读取、权限诊断与交卷）
 
 状态：Accepted（架构方案已定案，Phase 1–3 代码实现、三端真包门禁与发布验收尚未完成，随候选版本登记）
 
@@ -432,3 +432,9 @@ Bot 目录用最新可见消息决定未读和活动时间；正文、附件或�
 - publish_branch_for_pr 仅显式点击时将已核验的 PeerAgent/task/<id> 同名非强推至 origin。成功 published_branch 保存 publishedRemote、publishedBranch、publishedCommit，可附标准 GitHub 或 GitLab compareUrl。无远端或推送失败保留卡片。发布不证明合入，允许后续显式收尾。
 - mark_already_landed 可人工确认，重新探测，命中才记录 landedRef、landedCommit 和 matchKind。cleanupWorktree 默认 false，显式 true 仅移除已停机且无未提交源码的受管树，允许忽略缓存，保留提交。脏树返回 worktree_has_uncommitted_changes，用户仍可只结清。closed_external 与 discarded 分离，记录 worktreeCleaned。终态只展示回执，不再形成待办。
 - Frost 卡片使用无分隔线的紧凑布局、语义圆点、可折行按钮与无框菜单。原因码仅作诊断。验收覆盖两主题隐藏窗口、键盘焦点、窄栏、真实 Git 冲突及回收、脏目录字节一致、远端引用不越权和九动作隔离。
+
+### Item #449 · 2026-12-13 · 两步派单与受控收口
+
+补充原 matter_dispatch 派单入口。Lead 在用户请求中调用 matter_create 时可给 spec_body，缺省由 brief 渲染。登记 spec.md 与不可变版本，返回 matterId、revision、specRef 和 specRevision。需要修订时调用 matter_spec_write(matter_id, spec_body, expected_revision?, operation_id?)。复用正文卫生与大小门禁，在所属项目写租约下拒绝终态及过期版本，版本不符返回 VERSION_CONFLICT。成功返回当前 revision、specRef 和 bytes。worker_start 绑定最新 revision 与 spec_ref，继续核验已登记文件与 SHA，旧 Run 的冻结约束不变。
+
+matter_dispatch 与 worker_start 的 runtime_spec 和 matter_handoff_run 的 target_runtime 对外统一 instance_id、model、effort，保留历史 instanceId 输入，歧义双传拒绝。ADR 160 的 worktree_handoff_resolve 仅复用宿主卡片动作，继承 Item #435 的前台消息隔离。

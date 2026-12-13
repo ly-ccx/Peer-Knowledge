@@ -2,7 +2,7 @@
 
 创建时间：2026-12-12
 
-最后更新：2026-12-13（Item #439）。前次 2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-12（Item #402，冻结 #403–#406 的接口与集成顺序）
+最后更新：2026-12-13（Item #449）。前次 2026-12-13（Item #439）。前次 2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-12（Item #402，冻结 #403–#406 的接口与集成顺序）
 
 状态：Accepted（四项 P0 已获准纳入 `v0.1.0-rc.55`。本文记录架构决定与待实现的接口，代码、视觉定标、三端验收和发布均另计。）
 
@@ -271,3 +271,18 @@ eligible = matter.status == in_progress
 - owner 的 CLI 仍可用原有 status 和 replyDeadlineMs。`mail_send` 必填 to_bot_id、kind（question 或 handoff）、subject、body，可选 idempotency_key、matter_id、reply_to。仅投递，回复沿原投递。遵守 ADR 151 D6，保留既有 inter_bot_mail 兼容面。
 - `project_search` 的版本化结果使用 items 分页，已发布的 v1 resultSchema 要求保留 hits，因此仅在分页后将同页 items 完整镜像到 hits，保留授权的会话命中和目录匹配。单项目文件匹配经已有文件搜索 Provider 和读取授权，返回相对路径、行号和文本片段。跨项目聚合不扩展文件读取。
 - `worktree_cleanup_preview` 每次绑定一树。默认 safe，strict_no_ignored 额外拒绝忽略文件，且仅在切换策略可以解锁时提示 suggestedPolicy。已合入、已交付或已明确放弃且安全的树可清理忽略产物，透明返回 ignoredFilesCount 和 willRemoveIgnoredFiles。非忽略未跟踪文件、已跟踪脏改、未交付且未合入的提交、活动占用、未知状态、身份漂移均阻断默认执行。目录删除前重验 git 状态、版本、授权、Claim、围栏、忽略清单，不能由模型自授 force。show、list、ps 和 preview 同源读取 HEAD，detached 只读可见，物理缺失才取交付记录。
+
+### Item #449 · 2026-12-13 · Round 28 后控制面修订
+
+以 rc.55 代码基线 bd85f2a3 为准，替代 Round 27 工具计数与单项目搜索条款。Matter Lead 编排项从 24 增至 30，直接用户请求另含 matter_create。早期工具仍单独计数。新增六项只追加在 ADR 145 共享前缀之后，Worker 直接调用返回 FORBIDDEN。Native、外部 MCP 和 CLI agent-context 共用协议 Schema，Core 绑定主体、授权、执行并保留回执。单次响应不超过 48 KiB，禁止回读工具泄露。Matter SQLite 保持 v8，邮件关联授权与多审屏障另案。
+
+| MCP | CLI | 契约 |
+| --- | --- | --- |
+| matter_spec_write | matter spec-write | 按 ADR 159 在写租约下修订，支持 expected_revision 与 operation_id |
+| worktree_handoff_resolve | worktree handoff-resolve | matter_id、action、可选 operation_id，按下文收口 |
+| host_lease_request / host_lease_release / host_lease_status | host lease request / release / status | 复用 ADR 151 的持有者与 fencing |
+| bus_broadcast | bus broadcast | 复用 ADR 151 的筛选、来源与速率限制 |
+
+project_search 的 scope 默认为 all。conversations 仅查授权对话，文件统计为零。files 仅查已授权工作区文件。all 保留两域，收集触顶只停止枚举并检索已收集子集。回传 scope、filesScanned、filesTruncated、fileCollectionLimit。忽略重目录、Git 忽略项和受保护路径，仍逐批复核读取准入。items 与 hits 镜像同页，游标绑定检索域。保留原 CLI 跨项目目录查询的授权范围。
+
+worktree_show 投影 handoff 的 status、targetBranch、baseBranch、branchMismatch、alreadyLanded、reasonCode、availableActions。recheck 重读事实，merge_to_base_branch 只经已有隔离临时工作树，publish_branch_for_pr 仅非强推 PeerAgent/task/* 至通过校验的 remote，mark_already_landed 记 closed_external。仅最后一项可显式选择 cleanup_worktree，默认关闭，沿用源码脏保护。动作须通过原有授权、Claim 与卡片状态检查。禁止向前台入队及唤醒模型。
