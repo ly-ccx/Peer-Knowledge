@@ -1,5 +1,9 @@
 # Peer 全产品交互状态覆盖矩阵
 
+## 2026-12-13 · Item #452 另行合入结清回执
+
+P06/P10。另行合入以宿主的成功回执为准。活跃卡片退出后，用户可查看任务或关闭当前回执，后续消息和切换 Bot 清除回执。重开对话不恢复待办。保留工作树与清理工作树两种结果均可在任务详情追溯。[ADR 159](../../knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md#item-440-handoff-target)
+
 ## 2026-12-12 · Item #406 结构化拍板与无主事项提示
 
 P06/P10。用户从聊天或任务书回答同一组问题。两处共享草稿与提交锁，单题可点选即答，多题填完后整组提交。自由回复须显式绑定问题，取消后普通消息沿用原路径。本机主人提交时由宿主核对问题与事项版本，冲突保留输入并提供刷新。已答、已替换和已取消的问题只读。审批、旧问询和候选交付继续各自处置。任务书展示活动等待；无主巡检一次唤醒后仍无人接手时，提示“仍在进行，暂无执行者”。 已有源码与隔离双主题交互验证，发布验收另记。[ADR 160](../../knowledge/decisions/160-autonomous-orchestration-waits-cli-worktree-workbench-and-decision-gates.md)
