@@ -431,6 +431,7 @@ Bot 目录用最新可见消息决定未读和活动时间；正文、附件或�
 - merge_to_base_branch 只授权本地基线。主目录已检出时沿用原预检。其他脏树占用返回 base_branch_checked_out_dirty 和路径，缺少可用基线返回 base_branch_missing。未检出时用一次性 linked worktree，必要时从远端跟踪引用建本地分支。冲突先记录路径再中止和回收，修复绑定实际基线。成功 delivered 记录 deliveredTargetBranch、deliveredCommit 和 deliveryMode，隔离路径为 isolated_base_worktree。禁止推送。
 - publish_branch_for_pr 仅显式点击时将已核验的 PeerAgent/task/<id> 同名非强推至 origin。成功 published_branch 保存 publishedRemote、publishedBranch、publishedCommit，可附标准 GitHub 或 GitLab compareUrl。无远端或推送失败保留卡片。发布不证明合入，允许后续显式收尾。
 - mark_already_landed 可人工确认，重新探测，命中才记录 landedRef、landedCommit 和 matchKind。cleanupWorktree 默认 false，显式 true 仅移除已停机且无未提交源码的受管树，允许忽略缓存，保留提交。脏树返回 worktree_has_uncommitted_changes，用户仍可只结清。closed_external 与 discarded 分离，记录 worktreeCleaned。终态只展示回执，不再形成待办。
+- **2026-12-13 · Item #452 澄清上条的终态回执。** Core 在读取活跃合回卡片时排除 `closed_external` 和 `discarded`，既有计划同样生效，无需迁移。桌面仅在当前视图收到本次 `mark_already_landed` 成功结清的结构化结果时原地显示紧凑回执。用户可关闭，下一条消息、切换 Bot 或重载后撤下。卡片快照不得重建该回执。持久记录仍归计划的 `deliveryHandoff`，可在工作现场的任务详情追溯。工作树诊断保留结清状态，不再提供可执行动作。
 - Frost 卡片使用无分隔线的紧凑布局、语义圆点、可折行按钮与无框菜单。原因码仅作诊断。验收覆盖两主题隐藏窗口、键盘焦点、窄栏、真实 Git 冲突及回收、脏目录字节一致、远端引用不越权和九动作隔离。
 
 ### Item #449 · 2026-12-13 · 两步派单与受控收口
