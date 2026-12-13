@@ -2,7 +2,7 @@
 
 创建时间：2026-12-04
 
-最后更新：2026-12-08（ADR 159 复用本节 fencing 做 Run 活跃租约。邮箱、广播和防环保持。前次 2026-12-05 ADR 152）
+最后更新：2026-12-13（Item #439）。前次 2026-12-08（ADR 159 复用本节 fencing 做 Run 活跃租约。邮箱、广播和防环保持。前次 2026-12-05 ADR 152）
 
 状态：Accepted。项目主人于 2026-12-04 在 Item #178（`e2573`）批准架构及默认通信权限、宿主机清场策略、实施排期。先登记 Peer-Knowledge 决策，待 `v0.1.0-rc.51` 发版后，在 `v0.1.0-rc.52` 与 [ADR 150 Phase R1](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md#d6--实施列车与既有条款承接) 并行启动 Phase B1/B2。实现、恢复和发布验收随代码候选登记。
 
@@ -399,3 +399,7 @@ B1/B2 在 rc.51 发版后进入 rc.52，与 ADR 150 R1 并行。总线投递、�
 ## 2026-12-08 · ADR 159：租约复用
 
 [ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md) 不改 D1–D4 与 D6–D8。邮件种类 `handoff` 仍是跨 Bot 邮件，不是 `run-brief.md`。64 KiB 信封、6 轮/60 秒防环和收件方重新审批保持。
+
+## Item #439 · 主动发现与发信
+
+内置与外部 Lead 经 ADR 160 的 `bus_list_bots`、`mail_send` 访问同一个 ActiveRuntimeIndex 和 BotMailHub。子 Worker 无这两项权限。目录仅投影可见本机同伴的身份、名称、角色和工作状态，不暴露路径、提示词、凭据或 Worker 内容。发信限 question、handoff，既有静默 status 通道保留。发件身份、父投递、作用域、限流、签名、幂等和防环由宿主复核。关联 Matter 只传经验证的标识，不传授权。收件读取明确投影 InterBotMail 和不可信边界。投递及重放均不授予副作用权限，D6 与 G08 继续生效。
