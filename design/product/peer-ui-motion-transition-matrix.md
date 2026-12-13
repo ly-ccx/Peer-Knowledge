@@ -1,5 +1,9 @@
 # Peer UI、动效与过渡体系覆盖表
 
+## 2026-12-13 · Item #452 另行合入结清回执
+
+P06/P10、T02/T04。Paper 与 Obsidian 共用紧凑单行回执、语义绿点和无框 SVG 关闭按钮。键盘焦点使用中性细环，长分支名可截短，任务详情显示完整引用。验收覆盖隐藏无焦点窗口和历史计划重读。[ADR 159](../../knowledge/decisions/159-matter-first-collaboration-bus-and-file-backed-handoff.md#item-440-handoff-target)
+
 ## 2026-12-12 · Item #406 结构化拍板与无主事项提示
 
 P06/P10、T02/T04。Paper 与 Obsidian 复用原生决策卡。聊天只保留引用，详情按同一 gateId 展示，切换视图共用答复草稿。冲突时保留输入，刷新后用户可重新提交。已结束的卡片收拢并移除作答按钮。等待行和无主提示位于任务书滚动区内、备注输入框上方。自由回复框纵向滚动，无拖拽柄。键盘焦点使用中性轮廓，开启 prefers-reduced-motion 后直接展示终态。 已有源码与隔离双主题交互验证，发布验收另记。[ADR 160](../../knowledge/decisions/160-autonomous-orchestration-waits-cli-worktree-workbench-and-decision-gates.md)
