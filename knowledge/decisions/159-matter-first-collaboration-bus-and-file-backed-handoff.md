@@ -2,9 +2,9 @@
 
 创建时间：2026-12-08
 
-最后更新：2026-12-13（Item #449）。前次 2026-12-13（Item #435 修订 ADR 159，隔离合回卡片动作与聊天输入）。前次 2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-11（Item #380：外部 Worker 规格读取、权限诊断与交卷）
+最后更新：2026-12-15（Item #523 补充核验受阻回执与状态投影）。前次 2026-12-13（Item #449）。前次 2026-12-13（Item #435 修订 ADR 159，隔离合回卡片动作与聊天输入）。前次 2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-11（Item #380：外部 Worker 规格读取、权限诊断与交卷）
 
-状态：Accepted（架构方案已定案，Phase 1–3 代码实现、三端真包门禁与发布验收尚未完成，随候选版本登记）
+状态：Accepted（含 Item #523 契约修订，架构方案已定案，Phase 1–3 代码实现、三端真包门禁与发布验收尚未完成，随候选版本登记）
 
 级别：A
 
@@ -439,3 +439,13 @@ Bot 目录用最新可见消息决定未读和活动时间；正文、附件或�
 补充原 matter_dispatch 派单入口。Lead 在用户请求中调用 matter_create 时可给 spec_body，缺省由 brief 渲染。登记 spec.md 与不可变版本，返回 matterId、revision、specRef 和 specRevision。需要修订时调用 matter_spec_write(matter_id, spec_body, expected_revision?, operation_id?)。复用正文卫生与大小门禁，在所属项目写租约下拒绝终态及过期版本，版本不符返回 VERSION_CONFLICT。成功返回当前 revision、specRef 和 bytes。worker_start 绑定最新 revision 与 spec_ref，继续核验已登记文件与 SHA，旧 Run 的冻结约束不变。
 
 matter_dispatch 与 worker_start 的 runtime_spec 和 matter_handoff_run 的 target_runtime 对外统一 instance_id、model、effort，保留历史 instanceId 输入，歧义双传拒绝。ADR 160 的 worktree_handoff_resolve 仅复用宿主卡片动作，继承 Item #435 的前台消息隔离。
+
+<a id="item-523-receipt"></a>
+
+## 2026-12-15 · Item #523 · 核验受阻终态主聊回执与四维状态投影一致契约
+
+本节补充 D2 与 Item #387。执行（execution）看 Run 是否完成，核验（verification）看门禁与报告，收尾（finalization）看主 Bot 在 `matter_thread` 的处理记录，主聊送达（main-chat delivery）看目标主聊实际落盘的回执。四维独立，执行完成可以同时核验受阻，线程收尾完成也不能证明主聊已收到结论。
+
+- `matter/execution` 与 `session_projection` 必须复用同一核验失败判定。独立核验状态为 `failed`、`infra_unavailable`、`blocked` 或核验报告未通过，均判为 `verification_failed`。例如确定性门禁因 `no_code_changes` 受阻时，即使唤醒携带 `result_ready` 与 `failureStage=verification`，也不得回落到 `awaiting_acceptance_technical`，或把已受阻、已收尾的任务显示为「等待主机器人汇报结果」。
+- 对 `verification_failed` 或核验 `blocked` 终态，宿主复用 `matter_outbox` 投递幂等主聊结果回执，无需 `payload.status=failed` 或有效交付候选。以 `workspaceId / matterId / sessionId / followUpEpoch / resultRevision / briefRevision / originConversationId` 绑定同代结果。投递和补写前均校验原会话与目标的同 Bot 直连归属及合法 handoff 链，校验失败禁止投递。重放不得重复发出，旧代不得覆盖新代。
+- 宿主先如实呈现受阻事实和原因。主 Bot 在 `matter_thread` 提交真实收尾回复后，核对同代引用，在原回执补齐署名结论与深链。若为 `NO_REPLY`，仅保留宿主事实，禁止伪造 Bot 发言。同代结果已有 `decision_gate` 决策卡或已交付回执时去重，不另发。上一轮的「已拍板」不抑制续作新一轮的回执。回执不代表已验收或已交付，不放宽验收门禁，也不触发自动重跑。
