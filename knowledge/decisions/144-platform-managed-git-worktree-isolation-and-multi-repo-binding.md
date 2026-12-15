@@ -2,7 +2,7 @@
 
 创建时间：2026-12-02
 
-最后更新：2026-12-11（Item #374：Worker 派发准入与失败回执）
+最后更新：2026-12-15（Item #497 任务分支提交）。前次 2026-12-11（Item #374：Worker 派发准入与失败回执）
 
 状态：Accepted（2026-12-02 项目主人在 Item #120 `e1586` 批准 D1–D5。Item #166 `e2384` 批准工作树 Shell 放行与审批镜像修订纳入 `v0.1.0-rc.51`。2026-12-07 Item #229 `e3513` 批准聊天输入框「工作树与基线」弹窗设计并启动施工。实现、合流和发布验收另记）
 
@@ -75,6 +75,12 @@ Item #166 `e2384` 修订 rc.51 审计基线中无 OS 文件系统沙箱即要求
 - **完全访问。** 用户明确选择 `FullLocal` 后，合规的 `local.shell.exec` 通过全部前置检查、未命中 Hook `Ask`、也未被重签时的作用域复查或既有后台规则拦下，Host 即按主 Bot 前台 `FullLocal` 语义为该调用自动签发本次 Grant。适用示例包括 `pwd`、`cargo test`、`pnpm build`，构建仍须满足本节资源分配要求。Grant 审计用 `local_access_level_full_worktree_unboxed` 或等价的明确标记，记录工作树执行范围及当前缺少 OS 级强制隔离的事实。执行前仍须按当前策略和实际调用复核 Grant。
 - **逐次审批。** 在启用 OS 文件系统沙箱前，`AskBeforeLocal` / `WorkspaceAuto` 下工作树内的 Shell 调用除纯无害 `echo` 外均须逐次人工审批。纯无害 `echo` 仅免除无沙箱子进程审批门。Hook `Ask` 在任何档位触发时都须人工决定。上述需逐次决定的工作树 Shell 调用仅支持 `allow_once` / `deny`，不得签发 `session_key`。Direct 与 Worker 审批镜像的详情和选项按 [ADR 148 D4](./148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md#审批详情与可用决定) 由 Host 提供。
 - **约束披露。** 底栏「完全访问」提示须说明自动放行限于已准入调用，硬拒绝、Hook 询问、重签复查与后台例外仍适用，并反映当前工作树 Shell 缺少 OS 级强制隔离。后续独立的 OS 级执行沙箱 ADR（按 ADR 图谱顺延）落地时，为自动放行叠加内核级文件系统与进程隔离。
+
+#### Item #497 · 托管任务提交（2026-12-15）
+
+仅已核实独立工作树的本机可写委派 Worker，在 FullLocal 下可按调用签发一次 `local.git.commit_task` Grant，原因记为 `local_access_level_full_task_commit_unboxed`。要求 FileWrite、进程复核标志和已绑定的 Git 共用目录资源，排除额外单次、范围或破坏性复核。其他档位仍逐次审批。远程、重签、后台 Routine、只读探索者和未知进程能力均不适用。所有档位禁止会话复用与永久允许。
+
+Vault 按宿主绑定的源仓库 RepoIdentity 匹配该能力的 AskFirst 或 Deny。PreToolUse 询问与拒绝仍优先。执行前及执行中继续校验策略、仓库、工作树、私有索引、候选树扫描、Hook 与任务分支条件更新。合回独立决策。工作树 Shell 继续遵守 ADR 156。
 
 ### D4 · 稳定身份、跨工作区 Claim、合回与清理
 
