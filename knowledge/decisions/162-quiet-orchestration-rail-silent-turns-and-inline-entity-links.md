@@ -1,9 +1,9 @@
 # ADR 162 · 主会话静默编排时间轨、NO_REPLY 静默轮、活体守望行与内联实体深链
 
 创建时间：2026-12-15
-最后更新：2026-12-15
+最后更新：2026-12-15（Item #523 补充活动主聊归属与收尾去重）
 决策日期：2026-12-15
-状态：Accepted（A 级，Item #504 主人拍板，纳入 v0.1.0-rc.55 实施）
+状态：Accepted（A 级，Item #504 主人拍板，纳入 v0.1.0-rc.55 实施。Item #523 修订的实现与验收另记）
 
 [D1 双通道与不变量](#d1) · [D2 线协议](#d2) · [D3 投影与鉴权](#d3) · [D4 发声与深链](#d4) · [D5 Desktop](#d5) · [D6 兼容与跨端](#d6) · [D7 实施门禁](#d7)
 
@@ -653,3 +653,11 @@ apps/desktop/renderer/src/
   4. 交付主人实机 UAT，获主人最终拍板后再合入 `PeerAgent/dev/0.1.0` 并正式发布 **`v0.1.0-rc.55`**。
 
 各代码子 PR 按影响范围补齐编译、零 `unsafe`、定向冒烟、架构与 UI 检查。Wave 2 同步体验矩阵与改造任务，六图绑定隔离数据、精确树、DOM 与计算样式证据。Wave 3 仍须按[发版流程](../../playbook/release-process.md)完成标准视觉验收、三端 L2、五道真包门禁和主人本地精确树验收。只有主人对该树明确回复「测试通过」或「批准发布」后才允许合流与打附注 tag。树变更须重新验证。
+
+<a id="item-523-quiet-rail"></a>
+
+## 2026-12-15 · Item #523 · 活动直连 Handoff 尾会话的静默轨归属与失败收尾去重契约
+
+- **D3 查询资格。** 前后端统一按宿主 `runtime_binding::resolve_active_direct_conversation_id` 的解析结果和同 Bot 直连归属判定。主聊查询目标可为空、根会话 `agentConversationId`，或当前活动直连 handoff 尾会话。尾会话须同时满足目标等于 `activeConversationId` 且 `directConversationRoot == agentConversationId`。仅同根不足以取得资格。
+- **D3 隔离与 D5 换代。** 历史非活跃 sibling 会话、Matter 线程、跨 Bot 会话及 detached 视图一律不得读取或展示工作区聚合静默轨。活动主聊发生 handoff 时，前端取消旧订阅，清除旧 `feedVersion` 和旧轨条目，按新会话重新订阅并加载，丢弃旧代迟到响应。
+- **D3 来源与 D5 分组。** Matter 来源可依据已验证归属和结果代次的 `finalization` 引用生成核验失败收尾深链。主聊已有[同代结果回执](159-matter-first-collaboration-bus-and-file-backed-handoff.md#item-523-receipt)时，`groupQuietTimeline()` 在分组层去掉重复收尾展示，保留主聊回执和底层事件。静默轨不代替主聊送达凭据。
