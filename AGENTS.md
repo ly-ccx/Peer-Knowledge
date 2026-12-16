@@ -2,7 +2,7 @@
 
 创建时间：2026-06-25
 
-最后更新：2026-12-16（Item #530 登记 ADR 163 提案）。前次 2026-12-15（Item #504 登记 ADR 162）。前次 2026-12-14（Item #476 登记 ADR 161）。前次 2026-12-12（Item #402 登记 ADR 160）。前次 2026-12-10（Item #327 修订 ADR 150 / 154 / 155 / 158 / 159：废除对话级引擎强锁定与手动「交接上下文」拆分只读新线程，确立原地无缝切换引擎 + 后台静默上下文续接 + 旧锁定态平滑解封，保留单次后台子 Worker Run/Attempt 冻结与安全隔离红线。前次 2026-12-08 登记 ADR 159，2026-12-07 登记 ADR 156、ADR 157、ADR 158、Item #218 方案 B、遗留占用宿主自收口，以及本地真包构建与主人实机验收。当时下一可用 ADR 编号为 160+）
+最后更新：2026-12-16（Item #530 冻结 ADR 163）。前次 2026-12-15（Item #504 登记 ADR 162）。前次 2026-12-14（Item #476 登记 ADR 161）。前次 2026-12-12（Item #402 登记 ADR 160）。前次 2026-12-10（Item #327 修订 ADR 150 / 154 / 155 / 158 / 159：废除对话级引擎强锁定与手动「交接上下文」拆分只读新线程，确立原地无缝切换引擎 + 后台静默上下文续接 + 旧锁定态平滑解封，保留单次后台子 Worker Run/Attempt 冻结与安全隔离红线。前次 2026-12-08 登记 ADR 159，2026-12-07 登记 ADR 156、ADR 157、ADR 158、Item #218 方案 B、遗留占用宿主自收口，以及本地真包构建与主人实机验收。当时下一可用 ADR 编号为 160+）
 
 Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构决策、设计规范、开发经验和运维流程。
 
@@ -77,6 +77,8 @@ Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构�
 
 ## 分层验证与 RC 集成分支合批（2026-12-02）
 
+> rc.55 按 [ADR 163 §9.2](knowledge/decisions/163-single-logical-conversation-unified-sqlite-kernel-and-worker-mailbox.md) 执行「本地先测、定版再 CI」。下文先跑三端 L2 再交主人实测的顺序对 rc.55 不适用，所有门禁仍须通过。
+
 负责人于 2026-12-02 批准「方案 1 · RC 集成分支合批」。RC 的 PR 目标与 CI 门禁按本节和[发版流程](playbook/release-process.md)执行，取代早期任务卡、设计稿和收尾记录里要求发布前合并全仓 PR 或日常逐单等待云端 CI 的流程描述。
 
 - **开列车** 每轮从受保护的 `PeerAgent/dev/0.1.0` 拉出临时分支 `PeerAgent/rc-<N>-train`，首轮为 `PeerAgent/rc-50-train`。列车分支不受保护，指向它的 PR 和推送到它的提交均不自动触发 GitHub Actions CI。
@@ -141,7 +143,7 @@ Matter-First 协作总线见 [ADR 159](knowledge/decisions/159-matter-first-coll
 
 主会话静默编排时间轨、NO_REPLY 静默轮、活体守望行与内联实体深链见 [ADR 162](knowledge/decisions/162-quiet-orchestration-rail-silent-turns-and-inline-entity-links.md)（Accepted，Item #504）。纳入 v0.1.0-rc.55 实施，发布验收另记。
 
-方案 B 见 [ADR 163](knowledge/decisions/163-single-logical-conversation-unified-sqlite-kernel-and-worker-mailbox.md)（Proposed，Item #530），拟部分替代 ADR 159–162，尚未生效。下一可用 ADR 编号见图谱，当前从 164+ 顺延。
+方案 B 见 [ADR 163](knowledge/decisions/163-single-logical-conversation-unified-sqlite-kernel-and-worker-mailbox.md)（Accepted，Item #530），部分替代 ADR 159–162 对应旧条款，代码实施与发布验收另记。下一可用 ADR 编号见图谱，当前从 164+ 顺延。
 
 ADR 目录见 [决策入口](knowledge/decisions/README.md)与 [ADR 文档图谱](knowledge/decisions/00-adr-map.md)。
 

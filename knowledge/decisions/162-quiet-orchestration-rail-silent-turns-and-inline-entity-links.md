@@ -5,7 +5,7 @@
 决策日期：2026-12-15
 状态：Accepted（A 级，Item #504 主人拍板，纳入 v0.1.0-rc.55 实施。Item #523 修订的实现与验收另记）
 
-> [ADR 163](./163-single-logical-conversation-unified-sqlite-kernel-and-worker-mailbox.md) 演进交叉引用（Proposed，未生效）。拟替代D1、D3–D5 与 Item #523 的保留 M 前提、物理尾段订阅资格、隐藏线程深链和前端猜配去重。
+> [ADR 163](./163-single-logical-conversation-unified-sqlite-kernel-and-worker-mailbox.md) 已 Accepted（Item #530），在线替换随 Wave 4 完成。ADR 163 替代 D1、D3–D5 与 Item #523 的保留 M 前提、物理尾段订阅资格、隐藏线程深链和前端猜配去重。
 > 保留四源静默编排轨、静默轮审计、守望钉选、分页、迟到丢弃、实体深链、底部单行「需要你 … 打开」与 Frost v2 工艺。
 
 [D1 双通道与不变量](#d1) · [D2 线协议](#d2) · [D3 投影与鉴权](#d3) · [D4 发声与深链](#d4) · [D5 Desktop](#d5) · [D6 兼容与跨端](#d6) · [D7 实施门禁](#d7)

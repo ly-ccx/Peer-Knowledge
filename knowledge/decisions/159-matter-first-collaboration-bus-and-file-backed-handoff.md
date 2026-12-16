@@ -6,7 +6,7 @@
 
 状态：Accepted（含 Item #523 契约修订，架构方案已定案，Phase 1–3 代码实现、三端真包门禁与发布验收尚未完成，随候选版本登记）
 
-> [ADR 163](./163-single-logical-conversation-unified-sqlite-kernel-and-worker-mailbox.md) 演进交叉引用（Proposed，未生效）。拟替代D2、Item #387/#523 的隐藏 matter_thread 收尾证明、root/handoff/M 链补投与 JSONL 相邻扫描。
+> [ADR 163](./163-single-logical-conversation-unified-sqlite-kernel-and-worker-mailbox.md) 已 Accepted（Item #530），在线替换随 Wave 4 完成。ADR 163 替代 D2、Item #387/#523 的隐藏 matter_thread 收尾证明、root/handoff/M 链补投与 JSONL 相邻扫描。
 > 保留六态视图、文件化 spec.md/report.md、宿主 diff、五引擎平权、先交付另行合入、NO_REPLY 禁冒名、同代回执唯一与四维独立。
 
 级别：A

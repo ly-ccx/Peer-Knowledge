@@ -2,12 +2,12 @@
 
 创建时间：2026-12-16
 最后更新：2026-12-16
-决策日期：2026-12-16（Item #530，A 级方向决定）
-状态：Proposed（待主人确认 3 项产品边界与 Frost v2 交互原型后冻结为 Accepted；已获主人 2026-12-16 方向拍板，暂停 v0.1.0-rc.55 零散补丁直接实施）
+决策日期：2026-12-16（Item #530，`e8959`）
+状态：Accepted（A 级，Item #530，2026-12-16 主人拍板冻结三项产品边界与 1:1 Frost v2 交互原型；Wave 1–5 代码实施、迁移演练与发布验收另记）
 
-**Supersedes（拟部分替代）**　本案获接受前仍按原决定解释历史。以下只替换列明的机制，未列条款继续有效。实施、存量恢复和发布各自验收。
+**Supersedes（部分替代）**　即日起替代下表列明的旧机制，未列条款继续有效。在线替换随 Wave 4 唯一原子切流落地，历史记录按当时契约解释。
 
-|原决定|生效后撤销|完整保留|
+|原决定|已替代的旧机制|完整保留|
 |---|---|---|
 |[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md)|D2、Item #387/#523 的隐藏 matter_thread 收尾证明、root/handoff/M 链补投与 JSONL 相邻扫描|六态视图、文件化 spec.md/report.md、宿主 diff、五引擎平权、先交付另行合入、NO_REPLY 禁冒名、同代回执唯一与四维独立|
 |[ADR 160](./160-autonomous-orchestration-waits-cli-worktree-workbench-and-decision-gates.md)|D1、D5–D6 仅凭 user_version 判断数据进度及绑定事项的 wake_matter_thread、提交扫描|连续升库、事件驱动一次性 Wait、无 Matter 等待、peer CLI --json、abandon 停止围栏、托管 Worktree、decision_gates 和无主检测|
@@ -50,6 +50,10 @@
 ### 3.1 logical_conversation_id 与 conversation_segments
 
 宿主为稳定 workspace + Bot 注册 ID 分配随机 L，删除重建 Bot 不复用。缺稳定 Bot 身份先在迁移映射中分配并绑定受信注册记录，不能拿标题或路径推。root、各 H 按受信边和段 manifest 排序，旧段封存，新写段只持 L 与递增 segment_no。切段锁住该 L 的追加器，封存、同步 manifest、CAS 更新唯一 active；恢复按段哈希及序号核验，分叉停写。换模型只换前台 native session generation，换段不换 L。旧 ID 仅精确读原历史或经兼容入口验证当前主聊后转 L，历史查询不得自动获得最新数据。M 永远只由 legacy_archive 通过已验证 workspace、Bot、Matter、message 定位，不启动、不修复、不恢复输入。旧点击若缺源显示“历史原文不可用”，保留引用和摘要。
+
+迁移时，宿主根据注册记录、直聊类型、来源绑定与物理段校验结果，逐段验证旧独立直聊 `sibling` 与主链属于同一 `(workspace_id, bot_id)`。仅验证通过的独立直聊与 root/H 历史按 §8.1 合并，统一按 `(message_created_at_utc_ms, source_legacy_conversation_id, original_ordinal)` 升序写入 L 的历史索引。切流后只有一个逻辑主聊，旧地址仅用于定位，新增消息继续按 L 的提交序追加。
+
+隐藏 `matter_thread`（M）、`worker`、`group_chat`、detached、跨项目或跨 Bot 的段一律排除。M 只进只读 `legacy_archive`。归属无法证明、段损坏或排序依据不完整时隔离为 `unknown`，禁止用标题、文件时间或导入顺序猜测。
 
 ### 3.2 有界 Context Selector 与资源授权
 
@@ -274,7 +278,7 @@ E/peer-core-client.mjs:48，E/peer-core-daemon-handoff.mjs:81–91，apps/deskto
 |QuietRailProjection|eventId, source, sortKey, resultId?/attemptId?, semanticCode, display, actorLabel, foldedIntoMessageId?, deepLink, pinned。时间只排序；按相同 result 且 receipt 已 ack 折叠，底层仍可展开|
 |NeedsYouActionProjection|actionId, subject{gateId 或 resultId 或 attemptId}, version, kind, display, target, enabled, blockedReason?, priority。唯一 open gate 优先，再未知对账、失败恢复、候选验收。动作来自事务事实，禁止从列表缺席撤销|
 
-仅当前授权 L 可订阅聚合轨。历史 sibling、detached、群聊、Worker 与 M 禁止聚合。静默轮、Bot Bus、Matter/Session、Wait 依半开时间窗分页，活体守望仅尾页钉选。NO_REPLY 落审计摘要，不画气泡。深链重新鉴权。
+仅当前授权 L 可订阅 `quiet_feed` 聚合轨。已并入的 sibling 消息按 L 的历史序分页，旧任务引用和深链经鉴权、查 legacy_map 后直达 L 内对应锚点。旧地址不单独订阅，detached、群聊、Worker 与 M 禁止聚合。M 深链只读定位归档。静默轮、Bot Bus、Matter/Session、Wait 依半开时间窗分页，活体守望仅尾页钉选。NO_REPLY 落审计摘要，不画气泡。深链重新鉴权。
 
 P/quiet_feed/sources.rs:127–165,210–231,418–460,503–516 的 executor 和 phase fallback 改为语义矩阵。例 completed + blocked → “#58 执行结束，核对未通过” / “#58 Run finished, verification blocked”，不拼 peer · completed。显示名用运行身份映射。最终回复引用到 L 或已核验历史 M，ack 前显示待送达。
 
@@ -325,13 +329,17 @@ legacy_archive 独立只读，输入为已授权快照和范围，输出为历�
 
 |旧键|映射与拒绝条件|
 |---|---|
-|workspace + 注册 Bot + root|首次分配 L 后复用 legacy_map。核 P/runtime_binding.rs:229–252 的所有权与合法直连链，检测回环、断链、分叉、重复 ID、跨项目，无法证明归属的段隔离。历史 sibling 不混入主链|
-|root/H + manifest seal + ordinal + messageId|S/segments.rs:1–41,89,169–177,270,377 支持 legacy alias。H.jsonl 与 manifest alias 按同一物理段标识、长度、边界和 digest 仅计一次，保留两个定位。不同段同文不能合并。66,668+ 节点一次流式建索引，冷热分页，日常尾读不遍历旧段|
+|workspace + 注册 Bot + root|首次分配 L 后复用 legacy_map。核 P/runtime_binding.rs:229–252 的所有权与合法直连链，检测回环、断链、分叉、重复 ID、跨项目，无法证明归属的段隔离。按 §3.1 验证 sibling 后归入同一 L，异常段标 unknown|
+|root/H/sibling + manifest seal + ordinal + messageId|S/segments.rs:1–41,89,169–177,270,377 支持 legacy alias。H.jsonl 与 manifest alias 按同一物理段标识、长度、边界和 digest 仅计一次，保留两个定位。不同段同文不能合并。66,668+ 节点一次流式建索引，冷热分页，日常尾读不遍历旧段|
 |scope + matterId + number + briefRevision|保留原 ID 和号码、状态、事件 seq、候选、拍板及已答收据、权限/Evidence/产物引用、取消和停止证明。M.jsonl 只关联 archive locator，不并入 L|
 |session + followUpEpoch + attempt + 旧 run/lease|对齐 owners、run、计划、worker transcript、结束证据和 contract，分配稳定新 run。缺 attempt 仅在确证唯一执行时映射 1。#57 的多 session 和 epoch 不得按任务压成一条|
 |run + ended_at + evidence_digest|按真实执行生成 result，存原核验 JSON 和旧 revision 对照。未终止不铸造，缺证据不改判，保留 unknown 与来源|
 |journal sourceSeq + work/event ID + epoch|交叉验问题、答复、已送、观察进度与 gate，重排连续 seq 并映射 reply_to，已答未恢复拆开，已结不重投。inbox 只补来源，绝不再派一次|
 |inputId + cursor + failure card + retry token + turn/intake|导入已答、未答、已取消、失败和未知尝试。旧卡有失败无 turn 则阶段按可证事实，cause 未知保留旧码；explicitRetries 只证明重排，不推成功。未执行的前台输入 保留用户续试入口，禁止自动重放。未完成 M 输入保留原文和待核，不转普通前台命令|
+
+先以段身份与摘要消除物理别名，再合并消息。同一来源的 `original_ordinal` 为跨段原始序号。按 `(message_created_at_utc_ms, source_legacy_conversation_id, original_ordinal)` 升序归并，时间与序号按整数比较，来源 ID 按 UTF-8 字节比较。冲突键指向不同事实时隔离为 unknown。冻结末水位后确定历史序号，后续追加从历史最大序号之后开始。
+
+每条并入消息在 `legacy_map` 和只读历史段元数据中同时保留 `source_legacy_conversation_id`、`original_message_id`、物理段摘要、原始序号与消息时间。以工作区、Bot、来源会话、原消息 ID 与序号构造旧键，映射至稳定的 L 消息锚点，保留所有别名定位。旧任务引用与深链按来源解析，禁止仅凭消息 ID 跨来源匹配。原始 sibling 文件完整只读备份至少 90 天且跨两次稳定发布，取较晚者，用户删除和依法擦除优先。
 
 ### 8.2 #58 维护别名判据
 
@@ -341,7 +349,7 @@ Round 52 离线审计 样例应重放 18 → 19 → 20。验证 18 的 wake 与 
 
 ### 8.3 影子与单写者
 
-* Shadow Verifier 仅使用复制快照、只读源、隔离目标、固定时钟、无网络/模型/工具/通知/派单适配器。比较每 workspace 的号码和 ID 集、各终态直方图、每代结果、活动与映射覆盖率、未答、已答未观察、未交付、待恢复输入、未决 gate、未知操作、引用可达性、原文摘要、Grant/Evidence 与 alias 去重计数。逐键差异清单，旧总数 = 映射 + 别名 + 归档 + 隔离，每行唯一归类。第二次导入业务 diff=0，缺引用不能比源多，未解释差异或活动中 unknown 阻止该 workspace 放行。
+* Shadow Verifier 仅使用复制快照、只读源、隔离目标、固定时钟、无网络/模型/工具/通知/派单适配器。比较每 workspace 的号码和 ID 集、各终态直方图、每代结果、活动与映射覆盖率、未答、已答未观察、未交付、待恢复输入、未决 gate、未知操作、引用可达性、原文摘要、Grant/Evidence 与 alias 去重计数。逐键差异清单，旧总数 = 映射 + 别名 + 归档 + 隔离，每行唯一归类。第二次导入业务 diff=0，缺引用不能比源多，未解释差异阻断该工作区切流。已登记且证据不足的活动中 unknown 按 §10 局部暂停新派单，开放只读对账。
 * matters.sqlite 是共享库。先由所有入口都理解的版本守卫停旧 daemon/CLI 直写，取得全库独占升级锁，校验无旧写者，再短停全局完成一次结构激活。不能在同一物理文件边升 pragma 边让旧进程写其他 workspace。大表预建在隔离候选库，冻结期间追平所有域（含 waits、gates、fences 和非任务数据），关连接、checkpoint、验证并同步后同卷原子换库（无活跃 WAL，切换清单与目录同步落盘），保留一致备份。未启用 workspace 暂停或只读，不交还旧泵。
 * 每 workspace 排空或冻结在途，已启 Worker 必须能按原 token 重新附着或先停止证明；不明外部效果隔离。截末水位、补变更、重跑差异，事务切 marker active、writer generation+1、owner、租约，旧 token 禁写且新宿主先对账后发。停机中断按切换清单和哈希识别整套库，绝不混配 WAL。未切流可无条件丢候选恢复原写者。切后停派、冻结全部受影响 workspace，核对新增事件/文件/外部效果，零新增或经验证完全无损反投才整套恢复，不降 pragma；否则保持新版只读并前向修复。原件只读至少 90 天且跨两次稳定发布，二者取晚，回退期后单独批准清理，依法擦除和用户删除优先。
 
@@ -355,7 +363,7 @@ Round 52 离线审计 样例应重放 18 → 19 → 20。验证 18 的 wake 与 
 |2 事务内核，依赖 1|S/matter.rs、S/matter/*.sql、S/segments.rs、P/matter/execution.rs、P/supervisor/parent_coordination.rs。测试工厂接 v10，生产仍 v9，不在普通 open 提前升库。+1,050/−100|v1–9 逐级副本、损坏和未来版本、FK/唯一索引、并发 CAS、问答乱序、3/6、lease 过期、GC 禁写、落轴中断|
 |3 隔离宿主和迁移演练，依赖 2|P/host.rs、P/runtime_binding.rs、P/provider.rs、P/matter/host.rs、P/quiet_feed、C/project_host.rs、C/project_bot_read.rs、S 导入器与 legacy_archive。新调度、selector、投影、影子验证只接隔离实例。+1,300/−250|复刻 #58 和长历史，隔离探针、外部 session 断连、重启、尾段别名、重复导入、停写/回滚演练。此波末必须完成 §10 原型复核|
 |4 **唯一切换点**，依赖 3 和原型|一笔合入逻辑主聊 + v10 单写入口 + 宿主调度 + 投影 + 旧协议降维，P/S/C/T、D §5、E 白名单、CLI、client-core、FFI 同步。删 §7 在线创建、扫描、补偿与 UI 反推，不保留可热切回的写开关。+750/−3,200|全相关 crate check/test、TS typecheck、原子切流、旧二进制拒写、跨端兼容、隐藏 Electron 四面、真逐字流、群聊/总线/Wait/cron 回归|
-|5 收尾和发版门禁，依赖 4|移除余下不可达旧写 API、过时脚本期待值与旧 schema 生成捷径，保留旧格式读取 fixture。scripts/prepare-macos-cli-helper.mjs、apps/desktop/scripts/verify-packaged-runtime.cjs、apps/desktop/scripts/bot-shell-electron-smoke.mjs:170–172,591，scripts/live-golden-path/scenarios-matters.mjs:130–149。+200/−430|故障矩阵全回放、发行候选签名与移动测试、性能、擦除、回退、源码负向检索。通过后同 SHA 跑三端全量 L2 CI，再决定 rc.55 发布|
+|5 收尾和发版门禁，依赖 4|移除余下不可达旧写 API、过时脚本期待值与旧 schema 生成捷径，保留旧格式读取 fixture。scripts/prepare-macos-cli-helper.mjs、apps/desktop/scripts/verify-packaged-runtime.cjs、apps/desktop/scripts/bot-shell-electron-smoke.mjs:170–172,591，scripts/live-golden-path/scenarios-matters.mjs:130–149。+200/−430|故障矩阵全回放、发行候选签名与移动测试、性能、擦除、回退、源码负向检索。按 §9.2 本地先测、定版再 CI|
 
 第四波风险最大。可在临时集成分支拆成只可编译的内部提交，但列车仅接收完整原子切换。每波留候选 hash 和结果。旧 outbox 删前核 P/matter/host.rs:446–450,600–690 的 dispatch_run/stop_run → 受围栏控制操作，emit_decision_gate、emit_delivery_light_card、emit_run_failure_receipt、emit_candidate_review_receipt:* → timeline，memory_delivery_candidate 保留记忆专属处理和同源幂等，不得唤醒 Bot。新 kind 无映射则阻断迁移。P/matter/host/verification.rs:10–185 静态核实共 14 个 return Ok(None)，逐项覆盖 profile 不活跃、M 归属、active 归属、非法/环、沿途越权、断链、过长、无库、无 run、当前性综合条件、外层空、origin 不符、route 空、卡 ID 不符。旧链错误仅迁移时出现，生产区分拒绝、过期、缺源、冲突和可重试，不沿用空值批量 supersede。
 
@@ -373,19 +381,25 @@ Round 52 离线审计 样例应重放 18 → 19 → 20。验证 18 的 wake 与 
 |R06 permission/mail|本 Bot 主聊读 #58 有 grant 与 Evidence；异 Bot、异 workspace、伪造 source、撤权、取消后迟答、跨 epoch、错 reply_to、同键异参拒绝。重复认领/答复只一次。无进展第 3 轮、总第 6 轮后禁止下一次自主重派，重启不清零，owner 真介入才重置。升级无权、旧进程未停均拒绝|
 |R07 contracts|参数化 3 契约 × 2 权限 × 2 隔离 × 5 引擎，按 §6 预期接受或派前拒绝。报告完整/空/错误壳/负例缺失，条件无缺陷/复现未修/被阻/已修/隐藏改动，补丁空提交/脏树/未跟踪/干净非空。L1 blocked 时 verifier 调用 0，L2 四态独立，外部早交再断流、ACP refusal、CLI 非零均不发布。升级后重验契约|
 |E01 失败卡恢复|真实 Electron 回放 R03 五类错误，重试双击、再败、取消、换段、缺页与重启后仍按同一输入展示最新动作。无正文可读原因和详情，无空头像。仅明确接替或取消可退卡。|
-|R08 migration/perf|66,668+ 与十倍历史，含 H alias、多 H、WAL 未 checkpoint、半个 marker、同源变化、旧写者抢锁，逐批中断再导入，前后差集零。固定尾页读段数不随总量增，报告冷暖 p50/p95 和字节，建议暖尾 p95 <50ms。空闲预热后 10 分钟进程 CPU 时间差/墙时 <0.002，零空轮询、无定期任务唤醒；有到期计时器单列|
-|E02 single_projection|同一 snapshot 在主卡、详情/右栏、静默轨、底部断言同 resultId/attemptId、动作与语义，ack 前后各截图，迟到旧响应和丢页不能退卡。无空头像裸详情、原始英文枚举、重复收尾；切中英、暗亮、键盘 Enter/焦点、旧 M 深链、无权限历史、NO_REPLY|
+|R08 migration/perf|66,668+ 与十倍历史，含 H alias、多 H、WAL 未 checkpoint、半个 marker、同源变化、旧写者抢锁，逐批中断再导入，前后差集零。打乱多条 sibling 与主链同毫秒消息的导入顺序，重复导入后按 §8.1 三元键逐条比对，序号与锚点稳定、两份来源元数据齐全、物理别名只计一次、原文件摘要不变。跨项目、跨 Bot、M、Worker、群聊、detached 零混入，损坏及归属不明段均为 unknown。固定尾页读段数不随总量增，报告冷暖 p50/p95 和字节，建议暖尾 p95 <50ms。空闲预热后 10 分钟进程 CPU 时间差/墙时 <0.002，零空轮询、无定期任务唤醒；有到期计时器单列|
+|E02 single_projection|同一 snapshot 在主卡、详情/右栏、静默轨、底部断言同 resultId/attemptId、动作与语义，ack 前后各截图，迟到旧响应和丢页不能退卡。无空头像裸详情、原始英文枚举、重复收尾；切中英、暗亮、键盘 Enter/焦点、无权限历史、NO_REPLY。令两个 sibling 使用相同消息 ID，验证旧任务引用与深链各自命中 L 内正确锚点，同毫秒跨页无重漏。只有当前授权 L 有聚合轨，旧 M 深链只读归档，其他排除域无聚合权限。|
 |E03 stream/compat|逐字中文、emoji、工具边界中途断连 reattach，已见文本无重复无缺字。CLI --json、iOS/Android 旧镜像、Electron 老协议、群聊、bus、无 Matter wait、cron、清理和拒绝擦除 unknown 全回放。用量库阻塞不阻执行|
 |P01 同候选真包|隔离测试账号和合成凭据，记录签名 Team、Identifier、构建号、映像 UUID/哈希及主程序、daemon、helper 的对应关系。Finder 极简 PATH 启动，取钥成功，运行中移动/重命名、旧目录消失，再取钥并完成主聊和后台回执。冷重启重测，旧 daemon、替换 helper、错误签名、无执行权限必须明确拒绝。不能以原目录文件 SHA 代替已加载映像证明，无法认证重定位则记受阻，不签收无缝移动|
 
-### 9.2 rc.55 放行
+### 9.2 rc.55 放行 · 本地先测、定版再 CI
 
-十二组全部通过、无未解释迁移差异、九组旧入口退役并经负向检索后，最终组合候选仍须完成三端全量 L2、标准视觉验收、五道零泄漏真包门禁及黄金路径 10/10。再按发版流程交付同树本地签名真包和 CLI。主人对精确树明确回复「测试通过」或「批准发布」后方可合流，核对合流树一致才可打附注 tag。树变则重验。本文不构成发布批准。
+按 2026-12-15 主人拍板，rc.55 的执行顺序以本节为准，覆盖[发版流程](../../playbook/release-process.md)中先跑三端 L2 再交主人实测的旧顺序。门禁内容与证据要求不变。
 
-## 10 · 待主人确认的三项产品边界
+1. R01–R08、E01–E03、P01 十二组全部通过，迁移无未解释差异，九组旧入口已退役且负向检索通过。
+2. 锁定最终组合候选的提交 SHA 与 Tree SHA。本地完成五道零泄漏真包门禁、标准双主题隐藏 Electron 视觉验收及黄金路径 10/10，立即交付同树本地签名真包（macOS arm64 `.app`、`.dmg` 与原生 CLI）给主人实机测试。
+3. 主人对该精确树实测后明确回复「测试通过」或「批准发布」并拍板定版，再对同一精确 SHA 集中运行三端全量 L2 CI（macOS、Ubuntu、Windows MSVC）。三端全绿且预合流树与批准树一致后方可合流。复核实际合流树仍一致，才可推送附注 Tag `v0.1.0-rc.55` 发布。
 
-Wave 1 前由主人确认三项与原型，完成 Accepted 修订。Wave 4 前逐项核对实现与已签原型，偏离则暂停切换。
+任一步文件树变化，旧批准失效，按新候选从第一步重验并重新交付实测。ADR 定案不授权发布。
 
-1. **Frost v2 1:1 交互原型。** 建议主聊原位保留无正文失败卡、重试和安全详情。后台受阻与署名结论共锚，静默轨同代折叠，底部单行「需要你 … 打开」。主理人提供 HTML，覆盖明暗、窄宽、键盘焦点、进行中、失败、空态与恢复。单层纸面，复用共享 SVG 和焦点 token，禁框套框、中性蓝焦点和字符图标。
-2. **独立直聊 sibling。** 建议永久只读浏览，保留原引用。续聊须显式引用到 L，不静默合并，用户删除权不变。
-3. **活动中 unknown。** 建议只暂停该工作区新派单，显示原因并开放只读对账。在共享库完成安全升级后，其余通过验证的工作区照常放行。
+## 10 · 已冻结的三项产品边界（2026-12-16 主人拍板）
+
+Item #530（`e8959`）已定案。Wave 4 切换前逐项核对实现与定标原型，偏离则暂停切换。
+
+1. **Frost v2 1:1 交互原型已定标。** 主聊原位保留无正文失败卡、重试和安全详情。后台受阻与署名结论共锚，静默轨同代折叠，底部单行「需要你 … 打开」。验收覆盖明暗、窄宽、键盘焦点、进行中、失败、空态与恢复。单层纸面，复用共享 SVG 和焦点 token，禁框套框、中性蓝焦点和字符图标。
+2. **独立直聊 sibling。** 经严格归属验证的同工作区、同 Bot 历史独立直聊按 §8.1 确定性时间顺序直接并入唯一逻辑主聊 L。旧 M 仍只读归档，绝不并入。
+3. **活动中 unknown。** 迁移期存在证据不足的活动中 unknown 时，仅暂停该工作区新派单，显示原因并开放只读对账。共享库安全升级后，其余通过校验的工作区照常放行。
