@@ -2,9 +2,12 @@
 
 创建时间：2026-12-12
 
-最后更新：2026-12-13（Item #449）。前次 2026-12-13（Item #439）。前次 2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-12（Item #402，冻结 #403–#406 的接口与集成顺序）
+最后更新：2026-12-16（Item #530 仅增演进交叉引用）。前次 2026-12-13（Item #449）。前次 2026-12-13（Item #439）。前次 2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-12（Item #402，冻结 #403–#406 的接口与集成顺序）
 
 状态：Accepted（四项 P0 已获准纳入 `v0.1.0-rc.55`。本文记录架构决定与待实现的接口，代码、视觉定标、三端验收和发布均另计。）
+
+> [ADR 163](./163-single-logical-conversation-unified-sqlite-kernel-and-worker-mailbox.md) 演进交叉引用（Proposed，未生效）。拟替代D1、D5–D6 仅凭 user_version 判断数据进度及绑定事项的 wake_matter_thread、提交扫描。
+> 保留连续升库、事件驱动一次性 Wait、无 Matter 等待、peer CLI --json、abandon 停止围栏、托管 Worktree、decision_gates 和无主检测。
 
 级别：A
 

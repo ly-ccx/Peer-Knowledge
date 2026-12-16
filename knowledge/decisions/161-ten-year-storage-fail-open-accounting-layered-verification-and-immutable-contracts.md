@@ -1,9 +1,12 @@
 # ADR 161 · 十年双层存储、Fail-Open 记账、分层核验与不可变执行契约
 
 创建时间：2026-12-14
-最后更新：2026-12-14
+最后更新：2026-12-16（Item #530 仅增演进交叉引用）。前次 2026-12-14
 决策日期：2026-12-14
 状态：Accepted（A 级，Item #475 实机取证，Item #476 主人拍板。实现、迁移与发布验收待完成）
+
+> [ADR 163](./163-single-logical-conversation-unified-sqlite-kernel-and-worker-mailbox.md) 演进交叉引用（Proposed，未生效）。拟替代D2–D4、D6 实现中从 goal-plans 推结果修订、从隔离方式推代码门禁的口径。
+> 保留记账 Fail-Open、冷热分段 JSONL O(1) 尾读、不可变 ExecutionContract、Validate-Before-Cancel、外部引擎双重交付、L1/L2 正交审阅、非破坏性主轮自修。
 
 [D1 执行与记账](#d1) · [D2 存储](#d2) · [D3 核验](#d3) · [D4 重派](#d4) · [D5 外部交付](#d5) · [D6 回复](#d6) · [D7 实施门禁](#d7)
 

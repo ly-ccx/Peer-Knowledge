@@ -2,7 +2,7 @@
 
 创建时间：2026-06-25
 
-最后更新：2026-12-15（Item #504 登记 ADR 162）。前次 2026-12-14（Item #476 登记 ADR 161）。前次 2026-12-12（Item #402 登记 ADR 160）。前次 2026-12-10（Item #327 修订 ADR 150 / 154 / 155 / 158 / 159：废除对话级引擎强锁定与手动「交接上下文」拆分只读新线程，确立原地无缝切换引擎 + 后台静默上下文续接 + 旧锁定态平滑解封，保留单次后台子 Worker Run/Attempt 冻结与安全隔离红线。前次 2026-12-08 登记 ADR 159，2026-12-07 登记 ADR 156、ADR 157、ADR 158、Item #218 方案 B、遗留占用宿主自收口，以及本地真包构建与主人实机验收。当时下一可用 ADR 编号为 160+）
+最后更新：2026-12-16（Item #530 登记 ADR 163 提案）。前次 2026-12-15（Item #504 登记 ADR 162）。前次 2026-12-14（Item #476 登记 ADR 161）。前次 2026-12-12（Item #402 登记 ADR 160）。前次 2026-12-10（Item #327 修订 ADR 150 / 154 / 155 / 158 / 159：废除对话级引擎强锁定与手动「交接上下文」拆分只读新线程，确立原地无缝切换引擎 + 后台静默上下文续接 + 旧锁定态平滑解封，保留单次后台子 Worker Run/Attempt 冻结与安全隔离红线。前次 2026-12-08 登记 ADR 159，2026-12-07 登记 ADR 156、ADR 157、ADR 158、Item #218 方案 B、遗留占用宿主自收口，以及本地真包构建与主人实机验收。当时下一可用 ADR 编号为 160+）
 
 Peer Agent 开发知识库。与代码仓 `peer_agent` 解耦，专注于架构决策、设计规范、开发经验和运维流程。
 
@@ -139,7 +139,9 @@ Matter-First 协作总线见 [ADR 159](knowledge/decisions/159-matter-first-coll
 
 十年双层存储、Fail-Open 记账、分层核验与不可变执行契约见 [ADR 161](knowledge/decisions/161-ten-year-storage-fail-open-accounting-layered-verification-and-immutable-contracts.md)（Accepted，Item #476）。D1–D7 已冻结，实现与发布验收另记。
 
-主会话静默编排时间轨、NO_REPLY 静默轮、活体守望行与内联实体深链见 [ADR 162](knowledge/decisions/162-quiet-orchestration-rail-silent-turns-and-inline-entity-links.md)（Accepted，Item #504）。纳入 v0.1.0-rc.55 实施，发布验收另记。下一可用 ADR 编号见图谱，当前从 163+ 顺延。
+主会话静默编排时间轨、NO_REPLY 静默轮、活体守望行与内联实体深链见 [ADR 162](knowledge/decisions/162-quiet-orchestration-rail-silent-turns-and-inline-entity-links.md)（Accepted，Item #504）。纳入 v0.1.0-rc.55 实施，发布验收另记。
+
+方案 B 见 [ADR 163](knowledge/decisions/163-single-logical-conversation-unified-sqlite-kernel-and-worker-mailbox.md)（Proposed，Item #530），拟部分替代 ADR 159–162，尚未生效。下一可用 ADR 编号见图谱，当前从 164+ 顺延。
 
 ADR 目录见 [决策入口](knowledge/decisions/README.md)与 [ADR 文档图谱](knowledge/decisions/00-adr-map.md)。
 
