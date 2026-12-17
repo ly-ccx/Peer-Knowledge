@@ -1,7 +1,7 @@
 # ADR 161 · 十年双层存储、Fail-Open 记账、分层核验与不可变执行契约
 
 创建时间：2026-12-14
-最后更新：2026-12-16（Item #530 仅增演进交叉引用）。前次 2026-12-14
+最后更新：2026-12-17（Item #530 `e9525` 仅在 D3 补充 ADR 163 核验大减法交叉引用）。前次 2026-12-16（Item #530 仅增演进交叉引用）；2026-12-14
 决策日期：2026-12-14
 状态：Accepted（A 级，Item #475 实机取证，Item #476 主人拍板。实现、迁移与发布验收待完成）
 
@@ -167,6 +167,8 @@ CREATE TABLE usage_cursor(
 <a id="d3"></a>
 
 ## D3 · 分层核验与四维状态
+
+> **演进交叉引用（2026-12-17，Item #530 `e9525`）**：[ADR 163 §6](./163-single-logical-conversation-unified-sqlite-kernel-and-worker-mailbox.md#6--正交三轴交付契约与核验第一性原理大减法) 已将 `research_report` 与 `conditional_fix` 从强制末尾 JSON manifest 与用户主仓脏树检查中彻底解耦，并把 `code_patch` 的验收裁决权收口至主 Bot 与主人（仅保留托管隔离 `worktree` 客观事实门禁，默认 `independent_verifier_not_required`，显式 opt-in 或浏览器交互证据复核才调独立 Verifier）。本节历史上下文与 `VerificationV2` 正交四态不变量保持不变。
 
 **现状与原则。** P/supervisor/verification.rs:353–367 将 Err 写为 `passed:false` 并归入 failed。采用自动化检查先于独立审阅的两级流水线，区别于发版 CI 分层与用量层级。禁止用单一布尔值驱动界面或授权。
 

@@ -1,7 +1,7 @@
 # ADR 163 · 方案 B · 单逻辑主会话、单一 SQLite 任务真值与轻量 Worker 邮箱
 
 创建时间：2026-12-16
-最后更新：2026-12-17（Round 54 修订 §3.1、§8.1、§8.3 与 §9，补充真实 v9 存量迁移、前向重迁与运行态校验）
+最后更新：2026-12-17（Item #530 `e9525` 修订 §6、§5.2 与 §9.1，落地子任务核验第一性原理大减法；同日 Round 54 修订 §3.1、§8.1、§8.3 与 §9，补充真实 v9 存量迁移、前向重迁与运行态校验）
 决策日期：2026-12-16（Item #530，`e8959`）
 状态：Accepted（A 级，Item #530，2026-12-16 主人拍板冻结三项产品边界与 1:1 Frost v2 交互原型；Wave 1–5 代码实施、迁移演练与发布验收另记）
 
@@ -11,7 +11,7 @@
 |---|---|---|
 |[ADR 159](./159-matter-first-collaboration-bus-and-file-backed-handoff.md)|D2、Item #387/#523 的隐藏 matter_thread 收尾证明、root/handoff/M 链补投与 JSONL 相邻扫描|六态视图、文件化 spec.md/report.md、宿主 diff、五引擎平权、先交付另行合入、NO_REPLY 禁冒名、同代回执唯一与四维独立|
 |[ADR 160](./160-autonomous-orchestration-waits-cli-worktree-workbench-and-decision-gates.md)|D1、D5–D6 仅凭 user_version 判断数据进度及绑定事项的 wake_matter_thread、提交扫描|连续升库、事件驱动一次性 Wait、无 Matter 等待、peer CLI --json、abandon 停止围栏、托管 Worktree、decision_gates 和无主检测|
-|[ADR 161](./161-ten-year-storage-fail-open-accounting-layered-verification-and-immutable-contracts.md)|D2–D4、D6 实现中从 goal-plans 推结果修订、从隔离方式推代码门禁的口径|记账 Fail-Open、冷热分段 JSONL O(1) 尾读、不可变 ExecutionContract、Validate-Before-Cancel、外部引擎双重交付、L1/L2 正交审阅、非破坏性主轮自修|
+|[ADR 161](./161-ten-year-storage-fail-open-accounting-layered-verification-and-immutable-contracts.md)|D2–D4、D6 实现中从 goal-plans 推结果修订、从隔离方式推代码门禁，以及对调研/条件修复强加 JSON 清单与主仓脏树拦截、默认全量独立 L2 核验的口径|记账 Fail-Open、冷热分段 JSONL O(1) 尾读、不可变 ExecutionContract、Validate-Before-Cancel、外部引擎双重交付、L1/L2 正交四态建模与显式 opt-in 审阅、非破坏性主轮自修|
 |[ADR 162](./162-quiet-orchestration-rail-silent-turns-and-inline-entity-links.md)|D1、D3–D5 与 Item #523 的保留 M 前提、物理尾段订阅资格、隐藏线程深链和前端猜配去重|四源静默编排轨、静默轮审计、守望钉选、分页、迟到丢弃、实体深链、底部单行「需要你 … 打开」与 Frost v2 工艺|
 
 ## 1 · Round 45–52 的结构性问题与业界对标
@@ -280,22 +280,24 @@ E/peer-core-client.mjs:48，E/peer-core-daemon-handoff.mjs:81–91，apps/deskto
 
 仅当前授权 L 可订阅 `quiet_feed` 聚合轨。已并入的 sibling 消息按 L 的历史序分页，旧任务引用和深链经鉴权、查 legacy_map 后直达 L 内对应锚点。旧地址不单独订阅，detached、群聊、Worker 与 M 禁止聚合。M 深链只读定位归档。静默轮、Bot Bus、Matter/Session、Wait 依半开时间窗分页，活体守望仅尾页钉选。NO_REPLY 落审计摘要，不画气泡。深链重新鉴权。
 
-P/quiet_feed/sources.rs:127–165,210–231,418–460,503–516 的 executor 和 phase fallback 改为语义矩阵。例 completed + blocked → “#58 执行结束，核对未通过” / “#58 Run finished, verification blocked”，不拼 peer · completed。显示名用运行身份映射。最终回复引用到 L 或已核验历史 M，ack 前显示待送达。
+P/quiet_feed/sources.rs:127–165,210–231,418–460,503–516 的 executor 和 phase fallback 改为语义矩阵。例 completed + blocked → “#58 执行结束，核对未通过” / “#58 Run finished, verification blocked”，不拼 peer · completed。按 §6（2026-12-17 `e9525` 修订），L1 确定性 worktree 事实阻断时 UI 直接诚实展示具体工作树事实与后续动作，不再展示无意义的「重新核验 (1/3)」按钮；`research_report` 与干净 0 改动 `conditional_fix` 直接交付主 Bot 汇总，不出现「核对未通过 / 重新核验 (1/3)」。显示名用运行身份映射。最终回复引用到 L 或已核验历史 M，ack 前显示待送达。
 
 * 切流前协商协议版本，旧读以相同内核降维，不能表达的写返回 UPGRADE_REQUIRED。crates/peer-cli/src/bots/matter.rs:153–163,231–234,304 的 list/show/comment/send/answer/report/diff/events 和 terminal/bot_shell/workspace.rs:1141（同 src）保持 --json、分页、错误码、operationId。send 改绑定任务命令，拒绝 M 直发。E/classic-core-bridge.mjs:398–402,1426–1447 的 changed 和白名单补新读接口，禁止 renderer 直读文件。实际目录为 electron/main。
 * crates/peer-client-core/src/d3.rs:52–85,131–143,197–206,247 与 mirror.rs:527,612–616（同 src）已有同名 MatterProjection 和物理 conversation/message key。新增 MatterProjectionV2，按 host/workspace/L 命名空间迁缓存、旧 ID 查对照、重建游标、去重离线 mutation。crates/peer-mobile-ffi/src/d3.rs:134–181,198–215,261–269,327–379 的来源、回执、消息和 Matter 结构同步生成 Swift/Kotlin，保留旧 record ABI，新结构另开版本。iOS/Android 做旧缓存、推送深链、断网重复答复、跨 host 同 ID 回放。群聊、bus、cron、watchers 和非任务 CLI 逐项按 §4.1 做不变性比对，不能全局替换 conversationId。
 
-## 6 · 正交三轴交付契约
+## 6 · 正交三轴交付契约与核验第一性原理大减法
+
+**2026-12-17 主人拍板（Item #530 `e9525`，Round 57 实机复测 `#59`）**　Round 57 实机复测纯只读调研 `#59` 时，子 Worker 已完整交付 21 KB 报告，却被宿主 `worktree::report_checkout()` 以用户主仓库存在未提交改动为由判 `dirty_worktree` →「核对未通过」，且强迫所有调研报告末尾输出 5 字段 JSON manifest 既丑又脆。主人正式拍板执行**子任务核验体系第一性原理大减法**：「调研类废除强迫吐 JSON 与主仓脏树拦截、直接交主 Bot 汇报；代码类仅留托管 worktree 客观事实检查，验收收口给主 Bot 与主人」。
 
 **唯一规则**　新增 deliveryContract 枚举，内部 delivery_contract。主 Bot 明示，宿主验证并填入操作 fingerprint、brief、spec 清单、冻结 ExecutionContract 和 run，子引擎只能报告发现，不能改约。read_only/write 是能力上限，none/worktree 是实际隔离，auto 落地前解析，shared_workspace 归 none。review/research 子模式仍保留在 contract_json。交付契约不授权写。保留目录、合理工具和托管报告提交能力。只读允许通过受控交卷写报告，不能借此写源码。
 
-|契约|L1（全都先核协议、产物、防错误壳和 Evidence）|后继|
+|契约|L1（先核协议终态、基础交付有效性与防错误壳）|后继与验收权|
 |---|---|---|
-|research_report|结构化清单与 report.md 哈希绑定，必有范围、方法、证据定位、负例/反证、未覆盖项及理由；无项须明确声明。两种权限和隔离均可，无 Git diff 要求。发现越权或意外改动单独阻断并保全|L2 查覆盖、可信性和结论边界，不自动合入|
-|conditional_fix|要求复现实验、环境、预期/实际、判定和证据。无缺陷且无变更走报告，复现并修复走补丁，有缺陷未修需真实阻碍及下一动作，未复现且证据不足为 incomplete。若有改动不能凭“无缺陷”绕过代码核验|blocked 时不进 L2，需写但只读则申请隔离升级，成功候选才审阅|
-|code_patch|要求 write、授权仓库和可验证基线。HEAD 为基线后继、非空有效树差异、非空提交、索引和工作区干净、无遗漏未跟踪文件、宿主 diff 和测试证据匹配。none 仅在授权原地且可证明独占基线和归属时可用，否则派前拒绝，不沿旧跳过路径|无改动 NO_CODE_CHANGES，错误提交、脏树、基线不明硬阻断。通过仅有资格审阅，交付和合入另验|
+|research_report（只读调研/核查）|废除强制末尾 JSON manifest（`scope/method/evidence/counterexamples/uncovered`）与对用户主仓库的 `report_checkout` / `dirty_worktree` / `base_ref` 拦截。仅保留最底线交付有效性校验：`report.md` 存在、非空、摘要有效且非错误壳（`error_envelope`）。两种权限和隔离均可，无 Git diff 与主仓洁净要求；发现越权写入单独阻断并保全|完成后直接交付主 Bot 阅读汇总并汇报给主人，默认不触发独立 Verifier 拦截（`independent_verifier_not_required`），不出现无意义的「核对未通过 / 重新核验 (1/3)」，不自动合入|
+|conditional_fix（按条件排查修复）|废除强制刚性 JSON manifest，改为清晰自然 Markdown 说明复现、结论与是否改码；若可选声明 `commit`，仍须与真实 `HEAD` 一致。仅在托管隔离 `worktree` 内有写入/改动意图时校验托管 worktree 客观事实；严禁对未隔离的用户主仓库做 `dirty_worktree` 阻断|确认无需改码（干净 0 改动）时直接作为有效交付交回主 Bot 与主人；存在改动则通过托管 worktree 客观事实检查后交主 Bot 与主人验收，默认免独立 Verifier（显式 opt-in 除外）；需写但当前只读则申请隔离升级|
+|code_patch（代码补丁交付）|要求 `write`、授权仓库与托管隔离 `worktree`，仅保留托管隔离 `worktree` 客观事实门禁：隔离 worktree 绑定有效、工作树无未提交遗留（索引和工作区干净、无遗漏未跟踪文件）、存在相对基线的有效 commit（`HEAD` 为基线后继、非空有效树差异）、宿主 diff 可读且与 `HEAD` 一致、有效 `report.md` 且非错误壳；若声明 `commit` 须匹配 `HEAD`。严禁对未隔离的用户主仓库做 `dirty_worktree` 阻断；`none` 无托管隔离时不得在未隔离主仓做脏树拦截，派前须走托管 worktree 或受控授权路径|验收裁决权收口给「主 Bot + 主人」，`independent_verifier_not_required` 默认成立，仅在显式 opt-in（`requireIndependentVerifier: true`）或浏览器交互证据复核时调用独立只读 Verifier。L1 确定性 worktree 事实阻断时 L2 调用数为 0，UI 直接诚实展示具体工作树事实与后续动作，不再展示无意义的「重新核验 (1/3)」按钮；合入另验|
 
-L2 独立 Passed / Rejected / InfraUnavailable / Skipped，未运行 null。绝不把网络故障写成不合格。P/matter/primitives/successor.rs:60–103,202–287,315–323 保留先检后切和 upgradeToWrite（FullLocal/SessionLocal + 授权目标 + 新 worktree + 停止旧进程证明），不得用 narrow、换引擎或新默认松绑。旧调用优先继承冻结值，其次已有明确只读 research/review 无补丁义务才映射 research_report，其余 write、可能有代码义务一律 code_patch。歧义且无法执行的旧任务标 unknown 待确认，不自动重跑。conditional_fix 仅显式。新范围必须新 brief_revision 和新 run，经授权再生效。历史 #58 原 verification_failed 不动。
+**验收权收口与可选 L2**　三类契约默认遵循 `independent_verifier_not_required`：交付质量与业务验收收口给「主 Bot + 主人」，仅在显式 opt-in（`requireIndependentVerifier: true`）或浏览器交互证据复核时才调用独立只读 Verifier。L2 仍保持 ADR 161 D3 正交四态（`Passed / Rejected / InfraUnavailable / Skipped`，未运行 `null`），绝不把网络或环境故障写成不合格。L1 属于确定性客观事实阻断，重跑 L2 无法改变事实，故 UI 直接诚实展示具体 worktree 事实与后续动作（如提交遗留改动、清理未跟踪文件或重派），严禁展示无意义的「重新核验 (1/3)」按钮。P/matter/primitives/successor.rs:60–103,202–287,315–323 保留先检后切和 upgradeToWrite（FullLocal/SessionLocal + 授权目标 + 新 worktree + 停止旧进程证明），不得用 narrow、换引擎或新默认松绑。旧调用优先继承冻结值，其次已有明确只读 research/review 无补丁义务才映射 research_report，其余 write、可能有代码义务一律 code_patch。歧义且无法执行的旧任务标 unknown 待确认，不自动重跑。conditional_fix 仅显式。新范围必须新 brief_revision 和新 run，经授权再生效。历史 #58 原 verification_failed 不动。
 
 P/system_context.rs:203–205,228–229、T/control_mcp/transport.rs:21 更新工具说明，crates/peer-protocol/src/orchestration/catalog.rs:412,476、T/control_mcp/tools.rs:174–179、T/control_mcp/broker.rs:147,261,335–340、P/matter/tools.rs:157–196 对齐结构化透传和 unknown-field 校验。P/supervisor/external_worker.rs:41,603,673、P/matter/primitives.rs:709,868,3211–3222 维持双门。早交仅暂存，Codex 完成无 error、Claude 成功 result、ACP end_turn 等由 Adapter 验明协议终态，再核产物。截断、拒绝、错误、传输中断、CLI 非零或未知终态禁止自动发布。五引擎复用同一测试向量，覆盖 Peer Core、Codex、Claude Code 及两个不同的已准入 ACP 实例，记录实际 Manifest 和版本。
 
@@ -391,7 +393,7 @@ Round 52 离线审计 样例应重放 18 → 19 → 20。验证 18 的 wake 与 
 |R04 race|屏障同时释放 GC、前台输入、3 Matter 的 question/settled、重复 Wait 与旧 lease。预留前台位先准备，不等后台完成。不同 matter 的唯一哨兵文本不可串入其他上下文，旧 token 无提交，队列无忙循环，顺序和回复目标可重建|
 |R05 kill/reopen|① result+mail 提交后、认领前杀进程；② 收尾响应已获、结论事务提交前及提交后各杀一次；③ JSONL 完整同步后、索引/ack 前杀。另测半行、磁盘满、切段、索引缺失。重启两次每 run 一结果、每锚一可见行、无重复外部效果；模型未知不盲重做，未交付可见可修复|
 |R06 permission/mail|本 Bot 主聊读 #58 有 grant 与 Evidence；异 Bot、异 workspace、伪造 source、撤权、取消后迟答、跨 epoch、错 reply_to、同键异参拒绝。重复认领/答复只一次。无进展第 3 轮、总第 6 轮后禁止下一次自主重派，重启不清零，owner 真介入才重置。升级无权、旧进程未停均拒绝|
-|R07 contracts|参数化 3 契约 × 2 权限 × 2 隔离 × 5 引擎，按 §6 预期接受或派前拒绝。报告完整/空/错误壳/负例缺失，条件无缺陷/复现未修/被阻/已修/隐藏改动，补丁空提交/脏树/未跟踪/干净非空。L1 blocked 时 verifier 调用 0，L2 四态独立，外部早交再断流、ACP refusal、CLI 非零均不发布。升级后重验契约|
+|R07 contracts|参数化 3 契约 × 2 权限 × 2 隔离 × 5 引擎，按 §6 预期接受或派前拒绝。调研类覆盖主仓脏树不阻断、无末尾 JSON manifest 的自然 Markdown 有效报告直通主 Bot、空/错误壳阻断；条件修复覆盖无改动干净直通、主仓脏树不阻断、托管 worktree 改动校验与可选 commit 对齐；补丁类覆盖托管 worktree 绑定/脏树/未跟踪/空提交/diff 与 HEAD 一致/可选 commit 对齐。默认 `independent_verifier_not_required`（仅显式 `requireIndependentVerifier: true` 或浏览器交互证据复核才走 L2），L1 blocked 时 verifier 调用 0 且 UI 仅展示具体工作树事实与后续动作（无「重新核验 (1/3)」），L2 四态独立，外部早交再断流、ACP refusal、CLI 非零均不发布。升级后重验契约|
 |E01 失败卡恢复|真实 Electron 回放 R03 五类错误，重试双击、再败、取消、换段、缺页与重启后仍按同一输入展示最新动作。无正文可读原因和详情，无空头像。仅明确接替或取消可退卡。|
 |R08 migration/perf|66,668+ 与十倍历史，含 H alias、多 H、WAL 未 checkpoint、半个 marker、同源变化、旧写者抢锁，逐批中断再导入，前后差集零。打乱多条 sibling 与主链同毫秒消息的导入顺序，重复导入后按 §8.1 三元键逐条比对，序号与锚点稳定、两份来源元数据齐全、物理别名只计一次、原文件摘要不变。跨项目、跨 Bot、M、Worker、群聊、detached 零混入，损坏及归属不明段均为 unknown。固定尾页读段数不随总量增，报告冷暖 p50/p95 和字节，建议暖尾 p95 <50ms。空闲预热后 10 分钟进程 CPU 时间差/墙时 <0.002，零空轮询、无定期任务唤醒；有到期计时器单列|
 |E02 single_projection|同一 snapshot 在主卡、详情/右栏、静默轨、底部断言同 resultId/attemptId、动作与语义，ack 前后各截图，迟到旧响应和丢页不能退卡。无空头像裸详情、原始英文枚举、重复收尾；切中英、暗亮、键盘 Enter/焦点、无权限历史、NO_REPLY。令两个 sibling 使用相同消息 ID，验证旧任务引用与深链各自命中 L 内正确锚点，同毫秒跨页无重漏。只有当前授权 L 有聚合轨，旧 M 深链只读归档，其他排除域无聚合权限。|
@@ -415,3 +417,9 @@ Item #530（`e8959`）已定案。Wave 4 切换前逐项核对实现与定标原
 1. **Frost v2 1:1 交互原型已定标。** 主聊原位保留无正文失败卡、重试和安全详情。后台受阻与署名结论共锚，静默轨同代折叠，底部单行「需要你 … 打开」。验收覆盖明暗、窄宽、键盘焦点、进行中、失败、空态与恢复。单层纸面，复用共享 SVG 和焦点 token，禁框套框、中性蓝焦点和字符图标。
 2. **独立直聊 sibling。** 经严格归属验证的同工作区、同 Bot 历史独立直聊按 §8.1 确定性时间顺序直接并入唯一逻辑主聊 L。旧 M 仍只读归档，绝不并入。
 3. **活动中 unknown。** 迁移期存在证据不足的活动中 unknown 时，仅暂停该工作区新派单，显示原因并开放只读对账。共享库安全升级后，其余通过校验的工作区照常放行。
+
+## 修订记录
+
+- **2026-12-16（Item #530，`e8959`）**：初版 Accepted，冻结方案 B 架构、三项产品边界与 Frost v2 1:1 交互原型。
+- **2026-12-17（Round 54）**：修订 §3.1、§8.1、§8.3 与 §9，补充 v9 同段时间继承、只读归档与未知效果隔离、离线前向重迁与 `open_live()` O(1) 轻验。
+- **2026-12-17（Item #530，`e9525`，Round 57 实机复测 `#59`）**：修订 §6、§5.2 与 §9.1，落地子任务核验第一性原理大减法——`research_report` 与 `conditional_fix` 废除强制末尾 JSON manifest 与对用户主仓的 `report_checkout` / `dirty_worktree` / `base_ref` 拦截；`code_patch` 仅留托管隔离 `worktree` 客观事实门禁；验收裁决权收口给主 Bot 与主人（默认 `independent_verifier_not_required`，仅显式 `requireIndependentVerifier: true` 或浏览器交互证据复核时调用独立只读 Verifier）；L1 确定性 worktree 事实阻断时 UI 直接诚实展示具体工作树事实与后续动作，不再展示无意义的「重新核验 (1/3)」按钮。
