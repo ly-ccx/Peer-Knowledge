@@ -1,7 +1,7 @@
 # ADR 163 · 方案 B · 单逻辑主会话、单一 SQLite 任务真值与轻量 Worker 邮箱
 
 创建时间：2026-12-16
-最后更新：2026-12-17（Item #530 `e9525` 修订 §6、§5.2 与 §9.1，落地子任务核验第一性原理大减法；同日 Round 54 修订 §3.1、§8.1、§8.3 与 §9，补充真实 v9 存量迁移、前向重迁与运行态校验）
+最后更新：2026-12-17（Item #530 `e9589` 补充指向 Accepted ADR 164 演进交叉引用；同日早先 Item #530 `e9525` 修订 §6、§5.2 与 §9.1，落地子任务核验第一性原理大减法；同日 Round 54 修订 §3.1、§8.1、§8.3 与 §9，补充真实 v9 存量迁移、前向重迁与运行态校验）
 决策日期：2026-12-16（Item #530，`e8959`）
 状态：Accepted（A 级，Item #530，2026-12-16 主人拍板冻结三项产品边界与 1:1 Frost v2 交互原型；Wave 1–5 代码实施、迁移演练与发布验收另记）
 
@@ -13,6 +13,8 @@
 |[ADR 160](./160-autonomous-orchestration-waits-cli-worktree-workbench-and-decision-gates.md)|D1、D5–D6 仅凭 user_version 判断数据进度及绑定事项的 wake_matter_thread、提交扫描|连续升库、事件驱动一次性 Wait、无 Matter 等待、peer CLI --json、abandon 停止围栏、托管 Worktree、decision_gates 和无主检测|
 |[ADR 161](./161-ten-year-storage-fail-open-accounting-layered-verification-and-immutable-contracts.md)|D2–D4、D6 实现中从 goal-plans 推结果修订、从隔离方式推代码门禁，以及对调研/条件修复强加 JSON 清单与主仓脏树拦截、默认全量独立 L2 核验的口径|记账 Fail-Open、冷热分段 JSONL O(1) 尾读、不可变 ExecutionContract、Validate-Before-Cancel、外部引擎双重交付、L1/L2 正交四态建模与显式 opt-in 审阅、非破坏性主轮自修|
 |[ADR 162](./162-quiet-orchestration-rail-silent-turns-and-inline-entity-links.md)|D1、D3–D5 与 Item #523 的保留 M 前提、物理尾段订阅资格、隐藏线程深链和前端猜配去重|四源静默编排轨、静默轮审计、守望钉选、分页、迟到丢弃、实体深链、底部单行「需要你 … 打开」与 Frost v2 工艺|
+
+> **向上演进交叉引用（2026-12-17，Item #530 `e9589`）**：本篇解决底层单逻辑主聊 `L`、单一 SQLite 任务真值内核（`matters.sqlite` v10）与轻量 Worker 邮箱的大减法收敛；[ADR 164](./164-general-purpose-task-domain-single-presentation-and-chronological-timeline.md)（Accepted，经主人正式拍板批准）在**严守本篇 `v10/schema.sql` 零字节改动、零用户重迁**与十条硬不变量前提下，向上完成 7 层第一性原理闭环架构（L1–L7）、四正交通用任务域、五引擎平权与客观证据（含 Wave E1 外部 4 引擎 `ClassicStreamRegistry` 逐字流式与 `reattach`）、`MatterPresentationV1` 全端 12 表面单一投影真相源以及主聊自然时间轴的顶层架构闭环（`v0.1.0-rc.55` 一次性纳入 Wave A–D + E1，Wave B 吸收取代 `Peer-Agent#764`）。本篇 §9.2「本地先测、定版再 CI」放行纪律继续适用于合并后的完整候选树。
 
 ## 1 · Round 45–52 的结构性问题与业界对标
 
@@ -423,3 +425,4 @@ Item #530（`e8959`）已定案。Wave 4 切换前逐项核对实现与定标原
 - **2026-12-16（Item #530，`e8959`）**：初版 Accepted，冻结方案 B 架构、三项产品边界与 Frost v2 1:1 交互原型。
 - **2026-12-17（Round 54）**：修订 §3.1、§8.1、§8.3 与 §9，补充 v9 同段时间继承、只读归档与未知效果隔离、离线前向重迁与 `open_live()` O(1) 轻验。
 - **2026-12-17（Item #530，`e9525`，Round 57 实机复测 `#59`）**：修订 §6、§5.2 与 §9.1，落地子任务核验第一性原理大减法——`research_report` 与 `conditional_fix` 废除强制末尾 JSON manifest 与对用户主仓的 `report_checkout` / `dirty_worktree` / `base_ref` 拦截；`code_patch` 仅留托管隔离 `worktree` 客观事实门禁；验收裁决权收口给主 Bot 与主人（默认 `independent_verifier_not_required`，仅显式 `requireIndependentVerifier: true` 或浏览器交互证据复核时调用独立只读 Verifier）；L1 确定性 worktree 事实阻断时 UI 直接诚实展示具体工作树事实与后续动作，不再展示无意义的「重新核验 (1/3)」按钮。
+- **2026-12-17（Item #530，`e9589`）**：补充指向 [ADR 164](./164-general-purpose-task-domain-single-presentation-and-chronological-timeline.md)（Accepted）的向上演进交叉引用，明确本篇单逻辑主聊与 `v10/schema.sql` 零 DDL 存储内核与 ADR 164 七层通用任务域、12 表面单一投影真相源及主聊自然序之间的上下衔接关系。
