@@ -1,7 +1,7 @@
 # ADR 163 · 方案 B · 单逻辑主会话、单一 SQLite 任务真值与轻量 Worker 邮箱
 
 创建时间：2026-12-16
-最后更新：2026-12-16
+最后更新：2026-12-17（Round 54 修订 §3.1、§8.1、§8.3 与 §9，补充真实 v9 存量迁移、前向重迁与运行态校验）
 决策日期：2026-12-16（Item #530，`e8959`）
 状态：Accepted（A 级，Item #530，2026-12-16 主人拍板冻结三项产品边界与 1:1 Frost v2 交互原型；Wave 1–5 代码实施、迁移演练与发布验收另记）
 
@@ -53,7 +53,7 @@
 
 迁移时，宿主根据注册记录、直聊类型、来源绑定与物理段校验结果，逐段验证旧独立直聊 `sibling` 与主链属于同一 `(workspace_id, bot_id)`。仅验证通过的独立直聊与 root/H 历史按 §8.1 合并，统一按 `(message_created_at_utc_ms, source_legacy_conversation_id, original_ordinal)` 升序写入 L 的历史索引。切流后只有一个逻辑主聊，旧地址仅用于定位，新增消息继续按 L 的提交序追加。
 
-隐藏 `matter_thread`（M）、`worker`、`group_chat`、detached、跨项目或跨 Bot 的段一律排除。M 只进只读 `legacy_archive`。归属无法证明、段损坏或排序依据不完整时隔离为 `unknown`，禁止用标题、文件时间或导入顺序猜测。
+隐藏 `matter_thread`（M）、`worker`、`group_chat`、detached、跨项目或跨 Bot 的段一律排除。M 只进只读 `legacy_archive`。归属无法证明、段损坏或排序依据不完整时隔离为 `unknown`，禁止用标题、文件时间或跨文件导入顺序猜测。仅 §8.1 列明的 v9 内部记录可在已验证的同一物理段内继承时间。整段无显式时间戳、普通对话消息缺时间戳、JSON 损坏、缺 `id`、序号非单调或 `conversationId` 不匹配，均隔离为 `unknown`。
 
 ### 3.2 有界 Context Selector 与资源授权
 
@@ -333,13 +333,22 @@ legacy_archive 独立只读，输入为已授权快照和范围，输出为历�
 |root/H/sibling + manifest seal + ordinal + messageId|S/segments.rs:1–41,89,169–177,270,377 支持 legacy alias。H.jsonl 与 manifest alias 按同一物理段标识、长度、边界和 digest 仅计一次，保留两个定位。不同段同文不能合并。66,668+ 节点一次流式建索引，冷热分页，日常尾读不遍历旧段|
 |scope + matterId + number + briefRevision|保留原 ID 和号码、状态、事件 seq、候选、拍板及已答收据、权限/Evidence/产物引用、取消和停止证明。M.jsonl 只关联 archive locator，不并入 L|
 |session + followUpEpoch + attempt + 旧 run/lease|对齐 owners、run、计划、worker transcript、结束证据和 contract，分配稳定新 run。缺 attempt 仅在确证唯一执行时映射 1。#57 的多 session 和 epoch 不得按任务压成一条|
-|run + ended_at + evidence_digest|按真实执行生成 result，存原核验 JSON 和旧 revision 对照。未终止不铸造，缺证据不改判，保留 unknown 与来源|
+|run + ended_at + evidence_digest|按真实执行生成 result，存原核验 JSON 和旧 revision 对照。未终止不铸造，缺证据不改判，保留来源。下述缺合约或证据的 ADR 161 前已结束旧 run 只归档，其余证据不足保留 unknown|
 |journal sourceSeq + work/event ID + epoch|交叉验问题、答复、已送、观察进度与 gate，重排连续 seq 并映射 reply_to，已答未恢复拆开，已结不重投。inbox 只补来源，绝不再派一次|
-|inputId + cursor + failure card + retry token + turn/intake|导入已答、未答、已取消、失败和未知尝试。旧卡有失败无 turn 则阶段按可证事实，cause 未知保留旧码；explicitRetries 只证明重排，不推成功。未执行的前台输入 保留用户续试入口，禁止自动重放。未完成 M 输入保留原文和待核，不转普通前台命令|
+|inputId + cursor + failure card + retry token + turn/intake|导入已答、未答、已取消、失败和未知尝试。旧卡有失败无 turn 则阶段按可证事实，cause 未知保留旧码；explicitRetries 只证明重排，不推成功。未执行的前台输入保留用户续试入口，禁止自动重放。未完成 M 输入保留原文和待核，不转普通前台命令|
 
-先以段身份与摘要消除物理别名，再合并消息。同一来源的 `original_ordinal` 为跨段原始序号。按 `(message_created_at_utc_ms, source_legacy_conversation_id, original_ordinal)` 升序归并，时间与序号按整数比较，来源 ID 按 UTF-8 字节比较。冲突键指向不同事实时隔离为 unknown。冻结末水位后确定历史序号，后续追加从历史最大序号之后开始。
+**段内时间。** 先以段身份与摘要消除物理别名。显式时间戳依次读取 `message_created_at_utc_ms`、`createdAt`（RFC3339）、`timestamp`（整数毫秒或 RFC3339），统一为 UTC 毫秒。同一已验证物理段内至少有一条显式时间戳时，仅 v9 写入的 `kind = direct_tool_step`、`kind = system_card` 或 `id` 以 `lifecycle-` 开头的引导记录可在缺时间时继承紧邻前驱已解析的时间。位于首条显式时间之前的此类记录取同段首条显式时间。按段内原序解析完再跨段归并，重复或乱序导入结果一致。
+
+同一来源的 `original_ordinal` 为跨段原始序号。按 `(message_created_at_utc_ms, source_legacy_conversation_id, original_ordinal)` 升序归并，时间与序号按整数比较，来源 ID 按 UTF-8 字节比较。冲突键指向不同事实时隔离为 unknown。冻结末水位后确定历史序号，后续追加从历史最大序号之后开始。
 
 每条并入消息在 `legacy_map` 和只读历史段元数据中同时保留 `source_legacy_conversation_id`、`original_message_id`、物理段摘要、原始序号与消息时间。以工作区、Bot、来源会话、原消息 ID 与序号构造旧键，映射至稳定的 L 消息锚点，保留所有别名定位。旧任务引用与深链按来源解析，禁止仅凭消息 ID 跨来源匹配。原始 sibling 文件完整只读备份至少 90 天且跨两次稳定发布，取较晚者，用户删除和依法擦除优先。
+
+**v9 只读归档与待核验。** 先核归属。以下 `legacy_map` 中的 `archive` 只保留历史，不触发工作区隔离，不授权重放。活动中未知效果仍按 §10 隔离。
+
+* **旧 run。** ADR 161 前已结束（`ended_at IS NOT NULL`）的历史 run 缺 `matter_contracts` 行或 `ExecutionEvidence` 文件时，`matter_runs` 记 `settled`，旧键记 `archive`，不虚构 `matter_results`。未结束（`ended_at IS NULL`）且缺合约或状态异常的 run 保持 `effect_unknown`。显式活跃或需核验维护别名的 run 仍隔离待核，不能仅凭结束时间跳过 §8.2。
+* **历史输入。** 对照 `input-queue.jsonl`、`input-cursor.json` 与同一受证对话链的 `user_input` 锚点。游标不能单独证明投递。无历史佐证（`h.is_none()`）、隐藏线程未执行输入（`n > through`）均为 `unknown`。对有锚点且 `n <= through` 的同一 `inputId`，按 `seq` 追踪失败重试和同轮多条回复，识别 `agent_turn` 的 `outcome`（`done`、`error`、`yielded` 等）与 `system_card`（`agent_stopped`、`matter_delivery`、`matter_candidate_review`），取最新可证终态。
+* **输入归档与重试。** 除下述显式重试外，上述已消费输入中仅有早期锚点而无 `replyTo` 的行及 `threadTarget.kind = matter` 的行只记 `archive`，不建 `turn_attempts`，不重放。`explicitRetries` 仅在 `n <= through` 且有明确历史终态回执时按真实终态落库，否则记 `unknown`，不得据此自动重放。
+* **旧唤醒与协调日志。** `wake_matter_thread` 出箱行已耗尽重试（`wakeRetry.exhausted = true`）或所属 Matter 已终态（`delivered` / `cancelled`），以及归属已结束历史 run 或终态 Matter 的旧 `coordination-v2` 日志，均记 `archive`。其余在途或活跃 Matter 的未知状态行仍记 `unknown`。
 
 ### 8.2 #58 维护别名判据
 
@@ -352,6 +361,7 @@ Round 52 离线审计 样例应重放 18 → 19 → 20。验证 18 的 wake 与 
 * Shadow Verifier 仅使用复制快照、只读源、隔离目标、固定时钟、无网络/模型/工具/通知/派单适配器。比较每 workspace 的号码和 ID 集、各终态直方图、每代结果、活动与映射覆盖率、未答、已答未观察、未交付、待恢复输入、未决 gate、未知操作、引用可达性、原文摘要、Grant/Evidence 与 alias 去重计数。逐键差异清单，旧总数 = 映射 + 别名 + 归档 + 隔离，每行唯一归类。第二次导入业务 diff=0，缺引用不能比源多，未解释差异阻断该工作区切流。已登记且证据不足的活动中 unknown 按 §10 局部暂停新派单，开放只读对账。
 * matters.sqlite 是共享库。先由所有入口都理解的版本守卫停旧 daemon/CLI 直写，取得全库独占升级锁，校验无旧写者，再短停全局完成一次结构激活。不能在同一物理文件边升 pragma 边让旧进程写其他 workspace。大表预建在隔离候选库，冻结期间追平所有域（含 waits、gates、fences 和非任务数据），关连接、checkpoint、验证并同步后同卷原子换库（无活跃 WAL，切换清单与目录同步落盘），保留一致备份。未启用 workspace 暂停或只读，不交还旧泵。
 * 每 workspace 排空或冻结在途，已启 Worker 必须能按原 token 重新附着或先停止证明；不明外部效果隔离。截末水位、补变更、重跑差异，事务切 marker active、writer generation+1、owner、租约，旧 token 禁写且新宿主先对账后发。停机中断按切换清单和哈希识别整套库，绝不混配 WAL。未切流可无条件丢候选恢复原写者。切后停派、冻结全部受影响 workspace，核对新增事件/文件/外部效果，零新增或经验证完全无损反投才整套恢复，不降 pragma；否则保持新版只读并前向修复。原件只读至少 90 天且跨两次稳定发布，二者取晚，回退期后单独批准清理，依法擦除和用户删除优先。
+* **切流后前向重迁。** 修正迁移规则后，在离线双锁下执行 `peer doctor migrate-v10 --confirm-offline-isolation --reimport-from-v9-backup`。须核实 `v9.backup` 摘要与 `cutover-manifest.json` 的 `source` 一致，且当前 v10 库自切流以来零新增用户或业务写入。任一条件不满足或无法证明即拒绝覆盖，保留现库。通过后从原始只读 `v9.backup` 向隔离候选库重新全量导入，影子验证通过后按上述单写者协议同卷原子换库，原备份继续按上述至少 90 天的规则归档。
 
 ## 9 · Wave 1–5 与混沌验收门禁
 
@@ -366,6 +376,8 @@ Round 52 离线审计 样例应重放 18 → 19 → 20。验证 18 的 wake 与 
 |5 收尾和发版门禁，依赖 4|移除余下不可达旧写 API、过时脚本期待值与旧 schema 生成捷径，保留旧格式读取 fixture。scripts/prepare-macos-cli-helper.mjs、apps/desktop/scripts/verify-packaged-runtime.cjs、apps/desktop/scripts/bot-shell-electron-smoke.mjs:170–172,591，scripts/live-golden-path/scenarios-matters.mjs:130–149。+200/−430|故障矩阵全回放、发行候选签名与移动测试、性能、擦除、回退、源码负向检索。按 §9.2 本地先测、定版再 CI|
 
 第四波风险最大。可在临时集成分支拆成只可编译的内部提交，但列车仅接收完整原子切换。每波留候选 hash 和结果。旧 outbox 删前核 P/matter/host.rs:446–450,600–690 的 dispatch_run/stop_run → 受围栏控制操作，emit_decision_gate、emit_delivery_light_card、emit_run_failure_receipt、emit_candidate_review_receipt:* → timeline，memory_delivery_candidate 保留记忆专属处理和同源幂等，不得唤醒 Bot。新 kind 无映射则阻断迁移。P/matter/host/verification.rs:10–185 静态核实共 14 个 return Ok(None)，逐项覆盖 profile 不活跃、M 归属、active 归属、非法/环、沿途越权、断链、过长、无库、无 run、当前性综合条件、外层空、origin 不符、route 空、卡 ID 不符。旧链错误仅迁移时出现，生产区分拒绝、过期、缺源、冲突和可重试，不沿用空值批量 supersede。
+
+`open_live()` 热路径只做 O(1) 的结构、版本与 WAL 只读轻验，缓存 `(dev, ino, schema_version)` 指纹，全库 O(N) 的 `PRAGMA integrity_check` 与 `PRAGMA foreign_key_check` 仅在离线迁移、恢复与 `doctor` 路径执行。R08 验收覆盖 70 MB 以上老库秒级冷启动，含历史终态 Matter 的静默工作区空闲单核 CPU 须低于 0.2%。
 
 ### 9.1 十二组故障注入规格
 
