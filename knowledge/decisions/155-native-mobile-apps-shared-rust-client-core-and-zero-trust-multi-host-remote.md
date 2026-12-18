@@ -2,13 +2,15 @@
 
 创建时间：2026-12-06
 
-最后更新：2026-12-10（Item #327 修订 D4/D5：废除对话级引擎强锁定与手动「交接上下文」拆分只读新线程 BottomSheet，移动端对话改为引擎胶囊原地直接切换 + 宿主机 Core 后台静默续接；单 Worker Run 冻结、ADR 159 Matter 投影与零信任安全红线保持。前次 2026-12-08 ADR 159、2026-12-07 Item #194 与 Item #218）
+最后更新：2026-12-18（Item #592 `e9876` 补充指向 Accepted ADR 165 交叉引用：彻底退役旧 Gateway `remote-access:*` 并全面收敛至本篇 `daemon-remote-access:*`；明确本地桌面全量 RPC 由独立纯 Rust `LocalCoreClient` 承载，不挤占移动端 Noise 库 `crates/peer-client-core`）。前次 2026-12-10（Item #327 修订 D4/D5：废除对话级引擎强锁定与手动「交接上下文」拆分只读新线程 BottomSheet，移动端对话改为引擎胶囊原地直接切换 + 宿主机 Core 后台静默续接；单 Worker Run 冻结、ADR 159 Matter 投影与零信任安全红线保持。更早 2026-12-08 ADR 159、2026-12-07 Item #194 与 Item #218）
 
 状态：Accepted。项目主人于 2026-12-06 在 Item #191（`e2906`）批准 M1–M5 全局定案。本篇登记 D1–D5、M4 原生双端 Beta 与 M5 正式上架。实现、真机与发布验收随实际候选登记。
 
 级别：A。涉及远程网络边界、设备身份、密钥、同步、审批、离线存储和移动发布。
 
 依赖 [ADR 148 · 持久化 AI 同事工作台](148-persistent-teammate-workspace-disappearing-shell-group-chat-pages-routines-vault.md) 的 Bot、群聊和审批契约，[ADR 153 · 多币种账本](153-unified-model-pricing-catalog-and-ledger.md) 的 Rust 结算及 [ADR 154 · 多 Runtime 与真包防线](154-equal-multi-runtime-manifest-heterogeneous-workers-and-zero-leak-release-gates.md) 的实例、接棒、派发和发布门禁。复用 [ADR 133 · 双宿主](133-unified-rust-core-and-dual-host-architecture.md) 的 Rust Core 单一真源与 [ADR 147 · Matter 2.0](147-unified-matter-dossier-default-intake-and-verified-closure.md) 的任务、活动及产物归属。
+
+> **2026-12-18 · 桌面薄壳化与远程链路收敛交叉引用（Item #592 `e9876`）**：[ADR 165](./165-thin-desktop-shell-rust-core-convergence-and-legacy-retirement.md) 正式彻底退役旧 Gateway 远程访问（`remote-access:*`、`remote-access-controller.mjs`、`setup-remote-access.mjs`），远程接入 100% 收敛至本篇纯 Rust 盲中继 `daemon-remote-access:*`；同时明确本机桌面全量 JSON-RPC 2.0 客户端（`LocalCoreClient`）独立建设于 `crates/peer-core-rpc`（或独立轻量 crate），绝不挤占或扩大本篇 `crates/peer-client-core` 面向移动端的零信任 Noise 远程边界。
 
 ## D1 · 原生双端与共享 Rust 客户端内核
 

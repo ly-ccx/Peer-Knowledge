@@ -1,8 +1,10 @@
 # ADR 132：MCP 统一 Vault、旧凭据迁移与原生 OAuth
 
 - 状态：Accepted（沿已接受 ADR0001、129–131 及用户 2026-11-16 的明确实施授权；实现与验收另记）
-- 创建 / 更新：2026-11-16
+- 创建 / 更新：2026-11-16（最后更新：2026-12-18，Item #592 `e9876` 补充指向 Accepted ADR 165 交叉引用）
 - 级别：A
+
+> **2026-12-18 · 桌面薄壳化与 MCP 收口交叉引用（Item #592 `e9876`）**：[ADR 165](./165-thin-desktop-shell-rust-core-convergence-and-legacy-retirement.md) 将 Desktop 侧剩余 MCP Client、凭据读写与 OAuth2 全量下沉至 `peer-native`（通过统一 `oauth.prompt` 事件与 `classic.mcp.*` RPC 闭环），移除桌面主进程对 `peer-credential-helper` 的直调及 `@peer-agent/credential-helper` 包；同步永久退役违规使用 `electron.safeStorage` 与 `plaintext.local` 的内嵌浏览器 `password-vault` 链路，不再在 Rust 中重建。本篇既有 MCP Vault v2、不可变 slot 与 OAuth CAS 刷新意图契约保持不变。
 
 ## 既有决策与修订范围
 
