@@ -2,8 +2,9 @@
 
 - 状态：Accepted
 - 创建时间：2026-07-15
-- 最后更新：2026-11-16
+- 最后更新：2026-12-18
 - 2026-11-16 MCP 补充：[ADR132](132-mcp-vault-and-native-oauth.md) 将同一 Helper / Vault 扩展到 MCP credentialRef 与 OAuth envelope，原生端仍不解密 Electron。旧密文的 Desktop-only 安全迁移责任不变。
+- 2026-12-18 桌面薄壳化收口补充（Item #592 `e9876`）：[ADR 165](./165-thin-desktop-shell-rust-core-convergence-and-legacy-retirement.md) 将全部模型与 MCP 凭据访问 100% 收归 `peer-native` 单一调用方，彻底移除桌面主进程对 `peer-credential-helper` 的直调与 `@peer-agent/credential-helper` 包；同时永久退役违规使用 `electron.safeStorage` + `plaintext.local` 的内嵌浏览器 `password-vault` 链路以关闭明文债，并确认 macOS P01 签名绑定（`sibling.rs`）天然兼容未来原生壳（SwiftUI / GPUI / Tauri）。本篇 fail-closed Vault 与 Helper v1 契约保持不变。
 
 ## 背景
 
