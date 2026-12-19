@@ -2,13 +2,15 @@
 
 创建时间：2026-12-06
 
-最后更新：2026-12-12（Item #433 · rc.55 契约对齐）。前次 2026-12-12（Item #397 账号模型目录）。前次 2026-12-11（Item #380：外部 Worker 规格读取、权限诊断与交卷）
+最后更新：2026-12-20（Item #593 `e10438` 补充指向 Accepted ADR 166 交叉引用：Gate 1–5 零泄漏发版防线迁至纯 Rust NSH `v0.2.0-rc.1` 三端 L1–L3 全静默测试与真包门禁体系，多 Runtime 平权、原地无缝切引擎与 `Peer Core` 徽章留白保持不变）。前次 2026-12-12（Item #433 · rc.55 契约对齐）。更早 2026-12-12（Item #397 账号模型目录）、2026-12-11（Item #380：外部 Worker 规格读取、权限诊断与交卷）
 
 状态：Accepted。项目主人于 2026-12-06 在 Item #191（`e2906`）批准 M1–M5 全局定案。本篇登记 D1–D6 与 M1–M3，[ADR 155](155-native-mobile-apps-shared-rust-client-core-and-zero-trust-multi-host-remote.md) 承接 M4–M5。实现、存量恢复、实机与发布验收随实际候选登记。
 
 级别：A。涉及运行时发现与执行、权限、实例持久化、进程生命周期及发版准入。
 
 项目主人于 2026-12-07 在 Item #218（`e3269`）曾批准方案 B（线程与 Run 冻结及显式交接）和 P0 探针修复。**2026-12-10 Item #327 局部推翻并取代上述方案 B 中「对话发首条消息即强锁引擎 + 手动『交接上下文』弹窗拆出只读新线程」的对话级锁定条款**，确立「原地无缝切换引擎 + 后台静默上下文续接 + 旧锁定态平滑解封」；同时保留 P0 探针可靠性修复、单次后台子 Worker Run/Attempt 引擎冻结、新对话默认引擎语义、Matter 跨引擎 `matter_handoff_run` 及全部安全隔离红线。详见文末 [2026-12-10 · Item #327 修订](#item-327-seamless-runtime-switch-2026-12-10)。实现、存量解封与发布验收随实际代码候选另行登记。
+
+> **2026-12-20 · 纯 Rust NSH 发版防线演进交叉引用（Item #593 `e10438`）**：[ADR 166](./166-pure-rust-nsh-desktop-electron-retirement-and-cross-shell-upgrade.md) 在 `v0.2.0-rc.1` 彻底移除 Electron 后，将本篇 Gate 1–5 五道零泄漏发版防线完整迁至三端纯 Rust NSH 流水线（以 L1 `nsh_testing::Headless` + L2 三端全静默离屏 2x Retina 像素/WCAG/IME/零私有 API + L3 真包/确定性 SBOM/三端跨壳更新回环替代 Playwright-Electron 验收）；本篇多 Runtime 平权、原地无缝切引擎、单次 Worker Run 冻结、`Peer Core` 徽章留白与主人本地真包 UAT 闸口全部保持不变。
 
 ## 决策兼容面
 
