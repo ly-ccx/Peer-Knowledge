@@ -1,7 +1,7 @@
 # ADR 165 · 桌面薄壳化、`peer-native` 100% 业务收口、纯 Rust `LocalCoreClient` 与旧组件彻底退役
 
 创建时间：2026-12-18
-最后更新：2026-12-18
+最后更新：2026-12-20（Item #593 `e10438` 补充指向 Accepted ADR 166 的纯 Rust `longbridge/nsh v0.10.1` 原生桌面壳、`LocalCoreClient` 7 项增量与 `v0.2.0-rc.1` 彻底退役 Electron 交叉引用）。前次 2026-12-18
 决策日期：2026-12-18（Item #592，`e9876`）
 状态：Accepted（A 级，Item #592 `e9876`，2026-12-18 经主人正式拍板两项架构边界决策：① 直接并入 `PeerAgent/rc-55-train` 列车分支，按 4 个低风险原子波次完成 Electron 主进程残余业务逻辑 100% 下沉至 `peer-native` 并验收后再统一发布 `v0.1.0-rc.55`，全程严守 `crates/peer-store/src/matter/v10/schema.sql` 零字节改动；② 执行最大化减法退役边界，彻底退役内嵌浏览器密码库及自动填表 `password-vault`、Chrome Cookie 会话导入 `session-import`、旧 Gateway 远程访问 `remote-access:*`、Classic `goalPlans:*` 写路径与 5 个 Electron 主进程遗留 TS 包。代码实施、门禁验证与发布验收另记）
 级别：A-level
@@ -18,6 +18,8 @@
 - 衔接参考：[ADR 28](./28-openai-subscription-oauth.md)、[ADR 31](./31-mcp-connection-management.md)、[ADR 32](./32-mcp-authentication.md)、[ADR 54](./54-open-runtime-public-packages-and-release-policy.md)、[ADR 74](./74-deployment-surfaces-and-local-storage.md)、[ADR 85](./85-project-agent-hosts-inputs-and-surfaces.md)、[ADR 115](./115-input-prediction-and-draft-boundary.md)、[ADR 118](./118-openui-interactive-results-and-runtime-boundaries.md)、[ADR 149](./149-unified-rust-cdp-browser-use-2-0-and-multimodal-verification.md)、[Coding Agent 工程总纲](../architecture/00-engineering-philosophy.md)、[架构治理基线](../architecture/20-architecture-governance.md)、[Electron Main Process 架构治理方案](../architecture/electron-main-process-governance.md)、[发版流程](../../playbook/release-process.md)
 
 **源码法医审计基线**：本文全部量化统计与源码边界锚点均基于对 `Peer-Agent` 列车分支 `origin/PeerAgent/rc-55-train` 精确提交 `737372d1895fd9509f31c437732e55d144fcdab3`（Tree `c32d65e5c32356a52595de7254f3ff26f510f151`）全量 507 个主进程生产文件、85,486 行生产代码与 502 条 IPC 通道的 100% 只读法医清点，以及 `Peer-Knowledge` `origin/main` `c93c5dcbb0c8bfb7f38f5f84a625c4c6cc144fed`（截至 ADR 164）的跨 ADR 核验。
+
+> **2026-12-20 · 后续演进交叉引用（Item #593 `e10438`）**：[ADR 166](./166-pure-rust-nsh-desktop-electron-retirement-and-cross-shell-upgrade.md) 正式承接本篇 §8，定案 `v0.2.0-rc.1` 采用纯 Rust 模式 `longbridge/nsh v0.10.1`（关闭 QuickJS）三端同步替代 Electron、补齐 `LocalCoreClient` 7 项生产增量并在 Wave 7 物理删除 Electron 壳体与 950 文件 React Renderer；本篇确立的 Class A/B/C 三类边界、416 条 `peer-native` 单核收口、通用 `oauth.prompt`、P01 签名绑定、最大化减法退役边界与零字节 `v10/schema.sql` 改动红线保持不变。
 
 ---
 

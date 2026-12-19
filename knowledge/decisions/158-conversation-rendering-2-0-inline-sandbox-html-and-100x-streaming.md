@@ -2,13 +2,15 @@
 
 创建时间：2026-12-07
 
-最后更新：2026-12-10（Item #327 对齐 ADR 154 修订：用户对话线程改为原地无缝切换引擎 + 后台静默续接，仅单次 Worker Run 保持冻结；`::peer-canvas` 与 `report.md` 正文仍留在文件里，不内联进 ≤ 8 KB 静默摘要或 Matter 指针包。前次 2026-12-08 ADR 159。本文仍不登记已测帧时间。）
+最后更新：2026-12-20（Item #593 `e10438` 补充指向 Accepted ADR 166 交叉引用：纯 Rust NSH 桌面壳以 `nsh-base::TextView` 与隔离无桥 `web_view_html` 承载四层渲染、KaTeX、Mermaid 与离线 HTML/SVG Canvas，本篇沙箱安全红线与原生决策卡边界保持不变）。前次 2026-12-10（Item #327 对齐 ADR 154 修订：用户对话线程改为原地无缝切换引擎 + 后台静默续接，仅单次 Worker Run 保持冻结；`::peer-canvas` 与 `report.md` 正文仍留在文件里，不内联进 ≤ 8 KB 静默摘要或 Matter 指针包。更早 2026-12-08 ADR 159。本文仍不登记已测帧时间。）
 
 状态：Accepted（架构已定案。项目主人于 2026-12-07 批准 Peer 会话区渲染 2.0。Phase 1、Phase 2、Phase 3 的代码实现与发版验收进行中，待合入。页头 Accepted 只表示本架构决定已被接受。）
 
 级别：A。新增会话区渲染分层、内联沙箱的安全边界、流式性能契约，以及 Desktop / iOS / Android 共用的块与画布指令。审批权限、Evidence、WorkspacePages 右侧全宽画布的所有权、全局 Evidence 账本和 ADR 155 的原生应用壳保持原契约。
 
 源码审计基线：[Peer-Agent `origin/PeerAgent/dev/0.1.0` · `213953a46073b6c024985f6ae84d849730fd6b2e`](https://github.com/ly-ccx/Peer-Agent/tree/213953a46073b6c024985f6ae84d849730fd6b2e)。知识库基线为登记时的 `origin/main` `51878cbaa9a365a7de2be0d099df40563dcf7bc0`。诊断绑定该代码树。其后的开发线提交不自动改写本契约；实现候选要在自己的树上复核下列接缝仍然成立。本篇没有把后续提交里的未发布分支写成已完成。
+
+> **2026-12-20 · 纯 Rust NSH 渲染落点交叉引用（Item #593 `e10438`）**：[ADR 166](./166-pure-rust-nsh-desktop-electron-retirement-and-cross-shell-upgrade.md) 在 `v0.2.0-rc.1` 移除 Electron 后，将本篇会话区四层渲染落地至纯 Rust `nsh-base::TextView`（流式增量 Markdown、CJK、原生 RaTeX/KaTeX 与主题驱动代码高亮）及按需隔离无桥 `web_view_html`（`incognito(true)` + `allow_navigation(vec![])` + 每帧 128-bit CSPRNG CSP nonce + `512 KiB` 上限，承载离线 HTML/SVG Canvas 与 Mermaid 缓存渲染）；审批、提问与权限决策卡继续 100% 由宿主原生绘制，本篇零联网/零同源/零宿主桥安全红线保持不变。
 
 ## 1. 现状诊断
 

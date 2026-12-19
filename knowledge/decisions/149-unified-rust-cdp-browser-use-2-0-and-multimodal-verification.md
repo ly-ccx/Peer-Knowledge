@@ -2,7 +2,7 @@
 
 创建时间：2026-12-03
 
-最后更新：2026-12-05（更新后续立项编号并衔接 ADR 152 截图时效回执；Phase 1–3 契约见正文）
+最后更新：2026-12-20（Item #593 `e10438` 补充指向 Accepted ADR 166 交叉引用：`v0.2.0-rc.1` 彻底移除 Electron 1,800+ LOC 内嵌多标签浏览器与独立浏览器窗，Agent 网页操控 100% 收敛至本篇 `crates/peer-browser` Rust CDP，工作台收窄为轻量受控预览 `WebView`）。前次 2026-12-05（更新后续立项编号并衔接 ADR 152 截图时效回执；Phase 1–3 契约见正文）
 
 状态：Accepted。主人于 Item #154（`e2143`）批准完整方案、既有认证桥、测试基准及列车排期。Phase 0–3 纳入 `PeerAgent/rc-51-train`，随 ADR 146/147/148 合批，目标 `v0.1.0-rc.51`。代码实施、实机结果和发布回执按候选另记。
 
@@ -15,6 +15,8 @@ Amend：38 的动态页面关联、46 的目标身份、85 决策 5、145 D1/D3/
 关联：[ADR 63](63-user-artifact-evidence-boundary.md)、[ADR 109](109-resource-reference-preview-and-artifact-collaboration.md)、[ADR 125](125-resource-window-directory-tabs.md)、[ADR 126](126-execution-resource-claim-closure-and-unknown-retention.md)、[ADR 127](127-unknown-outcome-reconciliation-and-delegated-resolution.md)、[ADR 131](131-native-cli-contract-storage-and-recovery.md)、[ADR 132](132-mcp-vault-and-native-oauth.md)、[ADR 133 双宿主终局](133-unified-rust-core-and-dual-host-architecture.md)、[ADR 137](137-web-research-verifier-floor-and-preparation-recovery.md)、[ADR 142](142-channel-local-monthly-spend-budget-and-isolated-sync.md)、[ADR 146](146-builtin-global-peer-bot-and-cross-project-concierge.md)、[ADR 147](147-unified-matter-dossier-default-intake-and-verified-closure.md)，以及 148 的工作台、Pages、群聊与调度契约。Computer Use 混合架构是后续预研方向，后续按 ADR 图谱另行立项。Plan/Matter 视觉核对直接解析宿主截图时效回执。见 [ADR 152 D1](152-runtime-simplification-retire-evidence-ledger-stall-driven-execution-and-bot-autonomy.md#d1--退役全局-evidence-账本)。
 
 > **2026-12-03 · 多 Runtime**　D1/D2/D6 衔接。原生 Browser、目标、Vault Origin、交还与截图 Evidence 归 Peer；外部 Runtime 只能申请已投影的受控动作。 [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
+>
+> **2026-12-20 · 纯 Rust NSH 桌面聚焦减法交叉引用（Item #593 `e10438`）**：[ADR 166](./166-pure-rust-nsh-desktop-electron-retirement-and-cross-shell-upgrade.md) 在 `v0.2.0-rc.1` 彻底移除 Electron 1,800+ LOC 内嵌多标签浏览器控制面与独立 `NativeBrowserWindow` 复杂状态机；Agent 全部网页操控 100% 走本篇 `crates/peer-browser` Rust CDP，工作台浏览器 Tab 聚焦收窄为轻量受控预览 `WebView`，本篇受限 CDP、AXTree、Vault Origin 与多模态验收契约保持不变。
 
 ## 背景与现网源码基线
 

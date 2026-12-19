@@ -2,7 +2,7 @@
 
 创建时间：2026-11-30
 
-最后更新：2026-12-03（衔接 ADR 150）。上次登记：2026-11-30（定案）
+最后更新：2026-12-20（Item #593 `e10438` 补充指向 [ADR 166](./166-pure-rust-nsh-desktop-electron-retirement-and-cross-shell-upgrade.md) 交叉引用：纯 Rust NSH 桌面壳继续以按需隔离受控 `WebView` 保留本篇 Google AI Studio 账单校准，读写统一经 `llm.providers.list` 与 `usage.channelBudget.*` RPC 协作）。前次 2026-12-03（衔接 ADR 150）。更早 2026-11-30（定案）
 
 状态：Accepted（2026-11-30 项目主人采用混合方案，授权推进至 `PeerAgent/dev/0.1.0` 与下一 RC。实现、合流和发布验收另记）
 
@@ -13,6 +13,8 @@
 关联：[ADR 25 运行时用量账本](./25-runtime-usage-ledger.md) · [终局 ADR 133 全端统一 Rust Core](./133-unified-rust-core-and-dual-host-architecture.md) · [ADR 136 Gemini OAuth / Code Assist 退役](./136-retire-qoder-cli-provider-and-gemini-oauth.md) · [ADR 图谱](./00-adr-map.md)
 
 > **2026-12-03 · 多 Runtime**　D1–D5 的月预算、隔离校准锚点与有据 429 归因进入 UnifiedUsageSnapshot；L1/L2 的可追溯估值、L3 的订阅窗口与 L4 的厂商实账及预算分别呈现。 [ADR 150](150-pluggable-multi-runtime-harness-and-unified-usage-monitoring.md)
+>
+> **2026-12-20 · 纯 Rust NSH 隔离账单校准交叉引用（Item #593 `e10438`）**：[ADR 166](./166-pure-rust-nsh-desktop-electron-retirement-and-cross-shell-upgrade.md) 在 `v0.2.0-rc.1` 移除 Electron 后，继续以按需隔离受控 `WebView`（独立隔离会话存储、零宿主全量桥、用户亲手登录与显式确认）保留本篇 Google AI Studio 渠道账单校准，配置读写全部走 `LocalCoreClient` 的 `llm.providers.list` 与 `usage.channelBudget.*` RPC。
 
 ## 1. 背景与边界
 

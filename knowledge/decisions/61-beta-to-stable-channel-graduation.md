@@ -7,7 +7,9 @@ Accepted on 2026-08-03。设计决策已与产品方对齐，落地前仅作为�
 （见 §Implementation Notes）。本知识库仅存知识，代码改动一律在代码仓落地。
 
 - 创建时间：2026-08-03
-- 最后更新：2026-11-15（跨 ADR 对齐：将 `auto` 自动毕业规则由仅 `-beta` 扩展至 `-alpha` / `-beta` / `-rc` 全预发布通道，对齐 [ADR 54](54-open-runtime-public-packages-and-release-policy.md) 与 [ADR 108-cli](108-cli-basic-shell-commands.md)）
+- 最后更新：2026-12-20（Item #593 `e10438` 补充指向 [ADR 166](./166-pure-rust-nsh-desktop-electron-retirement-and-cross-shell-upgrade.md) 交叉引用：桌面端于 `v0.2.0-rc.1` 从 `electron-updater` 演进为 `nsh-updater` + 三端双清单过渡桥接，保留本篇 `auto`/`beta`/`stable` 单向自动毕业语义）。前次 2026-11-15（跨 ADR 对齐：将 `auto` 自动毕业规则由仅 `-beta` 扩展至 `-alpha` / `-beta` / `-rc` 全预发布通道，对齐 [ADR 54](54-open-runtime-public-packages-and-release-policy.md) 与 [ADR 108-cli](108-cli-basic-shell-commands.md)）
+
+> **2026-12-20 · 纯 Rust NSH 更新引擎与双清单桥接交叉引用（Item #593 `e10438`）**：[ADR 166](./166-pure-rust-nsh-desktop-electron-retirement-and-cross-shell-upgrade.md) 将桌面更新引擎演进为 `nsh-updater`（Ed25519 验签 + zstd 差分，读 `beta.json.sig` / `latest.json.sig`），并在 `v0.2.x` 过渡期并行发布 `beta-mac.yml` / `beta-linux.yml` / `beta.yml` 承接 `v0.1.0-rc.55` Electron 三端老用户一键跨壳跃迁；本篇 `auto` 通道单向毕业语义与三档通道偏好完整保留。
 
 ## Context
 

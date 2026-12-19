@@ -3,9 +3,11 @@
 > **2026-11-29 ADR 140 契约对齐。** §2 的 Rust 单核双宿主原则覆盖记忆策略、准入、索引与迁移。Desktop、CLI/TUI，以及 daemon、stdio 与 standalone 统一由 Rust Core 裁决和写入。Renderer 消费类型化投影与已提交回执，宿主按 v2 契约接纳受管 Markdown 的外部编辑。[ADR 140 §3.1–§3.2](./140-bot-layered-readable-memory-and-long-term-governance.md#31-数据根职责与单一真源)
 >
 > **2026-12-18 ADR 165 薄壳化终局收口（Item #592 `e9876`）。** [ADR 165](./165-thin-desktop-shell-rust-core-convergence-and-legacy-retirement.md) 在本篇单核原则基础上，冻结桌面外层壳 Class A/B/C 三类边界铁律，将 Electron 主进程残余业务逻辑 100% 下沉至 `peer-native`（并废除 4 项业务性反向 `host.*` 回调）、物理退役 5 个主进程遗留 TS 包（含 `@peer-agent/runtime-core` / `@peer-agent/runtime-sdk`）、清理 `password-vault` / Chrome Cookie 导入 / 旧 Gateway / Classic `goalPlans:*` 写路径，并交付面向未来原生桌面壳（SwiftUI / GPUI / Tauri）的纯 Rust 全双工 `LocalCoreClient`。
+>
+> **2026-12-20 ADR 166 纯 Rust NSH 原生桌面与 Electron 退役（Item #593 `e10438`）。** [ADR 166](./166-pure-rust-nsh-desktop-electron-retirement-and-cross-shell-upgrade.md) 承接 ADR 165，正式定案 `v0.2.0-rc.1` 基于 `longbridge/nsh v0.10.1`（关闭 QuickJS）三端同步交付纯 Rust 原生桌面壳并在 Wave 7 彻底移除 Electron，实现 Desktop + CLI + Core 全栈纯 Rust 统一；本篇 Rust Core 唯一真源与 `@peer-agent/protocol` / `@peer-agent/cli` 公开边界保持不变。
 
 创建时间：2026-11-16
-最后更新：2026-12-18（Item #592 `e9876` 补充指向 [ADR 165](./165-thin-desktop-shell-rust-core-convergence-and-legacy-retirement.md) 的桌面薄壳化、5 个遗留 TS 包退役与纯 Rust `LocalCoreClient` 交叉引用；原记录 2026-12-07 §2.2 Hook 审计改写入会话或 Plan/Matter 短诊断收据，不恢复全局 Evidence 账本；2026-12-01 按 [ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)同步 Desktop 窗口清单。整篇仍为 Accepted）
+最后更新：2026-12-20（Item #593 `e10438` 补充指向 [ADR 166](./166-pure-rust-nsh-desktop-electron-retirement-and-cross-shell-upgrade.md) 的纯 Rust NSH 原生桌面壳与 Electron 退役交叉引用；前次 2026-12-18 Item #592 `e9876` 补充指向 [ADR 165](./165-thin-desktop-shell-rust-core-convergence-and-legacy-retirement.md) 交叉引用；原记录 2026-12-07 §2.2 Hook 审计改写入会话或 Plan/Matter 短诊断收据，不恢复全局 Evidence 账本；2026-12-01 按 [ADR 85 修订](./85-project-agent-hosts-inputs-and-surfaces.md#2026-12-01-退役快速会话)同步 Desktop 窗口清单。整篇仍为 Accepted）
 状态：Accepted（2026-11-16 用户确定终局架构标准：后续以 Rust 为核心构建唯一运行时内核，桌面端复用同一套体系并叠加桌面专属效果；外部不另留 JS 薄壳嵌入 SDK；具体实现与发布验收逐项另记）
 级别：A（全产品运行时终局架构、Rust 单核收敛、Desktop/CLI 双宿主边界、公开 TS SDK 过渡与退场策略、在途方案冲突收口）
 关联：
