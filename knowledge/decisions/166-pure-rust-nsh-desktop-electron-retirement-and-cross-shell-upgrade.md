@@ -68,8 +68,8 @@
 **已核实的上游硬约束（须在实现中显式适配）**：
 - 最低操作系统版本：**macOS 14.0+**（因 `NSView` displayLink）、**Windows 10 1809+**、**Linux GTK 4.14+**；
 - Windows / Linux 不支持每窗口独立原生菜单栏（统一由自绘顶栏按钮与 `Menu.popup` 承接）；
-- Windows WebView2 受 DirectComposition 子窗口层级约束（与 §2 D4 聚焦减法定位天然契合）；
-- `nsh-base` 不内置 Mermaid 渲染器（通过 `TextView` `MarkdownPlugin` 离线无桥沙箱渲染缓存解决，见 §5 / §6）；
+- Windows WebView2 受 DirectComposition 子窗口层级约束（与 §2 D3 聚焦减法定位天然契合）；
+- `nsh-base` 不内置 Mermaid 渲染器（通过 `TextView` `MarkdownPlugin` 离线无桥沙箱渲染缓存解决，见 §6.3）；
 - `nsh-base/highlight` 默认依赖 `dep:two-face`（按 §7.4 许可证审计与上游拆分双轨处置）；
 - `nsh package --target macos` 自 `0.10.0` 起未传 `--sign` 不签名且不产出更新归档（#6154），生产打包统一使用仓库自有 `scripts/package-desktop-nsh.mjs` 确保零 QuickJS、P01 精确布局与 SBOM 确定性。
 
@@ -426,7 +426,7 @@ sequenceDiagram
 
 | 波次 | 核心实施范围与交付物 | 独立可测验收门禁（Definition of Done） |
 |---|---|---|
-| **Wave 0 · 底座升级、工作区并入与 `LocalCoreClient` 补齐** | 将 `apps/desktop-nsh` 并入主工作区并升级至 `longbridge/nsh = "=0.10.1"`，清除 `0.9.0` 配色 patch，落地 `two-face` SBOM 审计策略；补齐 `LocalCoreClient` 7 项增量与类型化 RPC 门面；搭好三端 CI 静默构建、2x Retina 离屏抓图、`contrast.py`、`private_api.py`、`sbom_audit.py` 流水线。 | `cargo test --workspace` 全绿；`LocalCoreClient` 控制面高优抢占 / `Lagged` 重建 / P01 移位重绑单测全绿；三端 CI（macOS / Windows / Linux X11+Wayland）空壳冒烟与静默截图全绿；`v10/schema.sql` diff 为空。 |
+| **Wave 0 · 底座升级、工作区并入与 `LocalCoreClient` 补齐** | 将 `apps/desktop-nsh` 纳入主仓构建体系（视 `edition = "2024"` / `resolver = "3"` 兼容性采用根工作区成员或 `workspace.exclude` 独立锁文件隔离，严保既有 `crates/` 与根 `Cargo.lock` 零破坏）并升级至 `longbridge/nsh = "=0.10.1"`，清除 `0.9.0` 配色 patch，落地 `two-face` SBOM 审计策略；补齐 `LocalCoreClient` 7 项增量与类型化 RPC 门面；搭好三端 CI 静默构建、2x Retina 离屏抓图、`contrast.py`、`private_api.py`、`sbom_audit.py` 流水线。 | `cargo test --workspace` 与 `apps/desktop-nsh` 全量单测全绿；`LocalCoreClient` 控制面高优抢占 / `Lagged` 重建 / P01 移位重绑单测全绿；三端 CI（macOS / Windows / Linux X11+Wayland）空壳冒烟与静默截图全绿；`v10/schema.sql` diff 为空。 |
 | **Wave 1 · Frost v2 主题层、原版猫猫 SVG 引擎、98 精工图标与三浮卡主骨架** | 落地 `ui/theme.rs`（Paper/Obsidian 精确 Token、零蓝焦点环、无描边分段、A×G 双级激活）、`ui/controls.rs`、`ui/icons.rs`（98 枚 SVG + 引擎品牌 SVG）与 `check-nsh-ui-conventions.py`；落地字节同源 `cat_avatar_svg()`（8 毛色 / 8 背景 / 5 表情 / 头颈配饰 / 引擎角标 & `Peer Core` 留白 / 右下状态点）；落地 Window Model v2 无边框主窗（`height=48`、`controls_offset=(16,18)`）与三浮卡骨架（含 `WorkspaceRoster` 置顶瓷砖/子任务抽屉/`RosterPeek`/右键菜单/分组/底部工具栏）。 | Paper/Obsidian 2x Retina 离屏截图与只读 `v0.1.0-rc.55` 逐区域像素+对比度审验通过；8 毛色×配饰×引擎角标回归全绿；`check-nsh-ui-conventions.py` 退出码 0。 |
 | **Wave 2 · 对话流核心、Composer 全能输入与群聊** | 基于 `nsh-base::TextView` 落地流式增量 Markdown + CJK + 原生 RaTeX/KaTeX + 主题代码高亮 + 静默编排轨（ADR 162）+ 自然时间轴（ADR 164）+ 原生拍板/交接/审批卡 + 万级消息虚拟列表锚点滚动；落地 Mermaid 离线沙箱插件与离线 HTML/SVG Canvas 沙箱（`incognito` + 128-bit CSP nonce + `512 KiB`）；落地全能 Composer（三合一引擎/模型/强度胶囊、工作树基线、拖拽/选择器/剪贴板截图附件、幽灵输入预测、IME 护栏、高优停止按钮）与多 Bot 群聊（`GroupThread` / `GroupEditor` / `@提及`）。 | `nsh_testing::Headless` 全流程测试（发送/流式中断/拍板/审批/群聊）全绿；macOS `NSTextInputClient` + Windows RichEdit IME 矩阵全绿；Canvas 攻击矩阵（`attacks.js`）100% 拦截。 |
 | **Wave 3 · 右栏工作现场（`MatterDetailView`）、工作台全量 Tab 与独立资源窗** | 落地右栏 `MatterDetailView` 三区单焦点 + 协作日志 + 并行运行 + `TaskWorkspaceView`；落地工作台全部 Tab（`plan` / `files` / `directories` / `documents`[Preview/Source/原生 `DiffView`] / `changes` / Pages / 按需 `Terminal` / 轻量受控预览 `WebView` / OpenUI 交互结果）+ 资源编辑草稿与提交连续性 + 划词反馈；落地 Window Model v2 独立 `NativeResourceWindow` 多窗与外部编辑器唤起（VS Code/Cursor/Zed/Xcode/Finder）。 | 多窗口开合/焦点隔离/关窗不退后台验证通过；大补丁 `DiffView` 帧率与对比度验收通过；端到端 `Matter` 交付→合回→冲突解决真 Core 门禁全绿。 |
